@@ -7,7 +7,8 @@
   },
   "instructions": [
     "AGENTS.md",
-    "docs/agent-system/organization.md"
+    "docs/agent-system/organization.md",
+    "docs/AVINYA_DIAGNOSTICS_MASTER_PROJECT.md"
   ],
   "permissions": [
     { "action": "shell", "resource": "git push --force*", "effect": "deny" },

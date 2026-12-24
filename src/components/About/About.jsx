@@ -12,12 +12,7 @@ const About = () => {
 	const { data: doctorData, isLoading: doctorIsLoading, isError: doctorIsError } = useGetDoctorsQuery({ limit: 4 });
 	const doctors = doctorData?.doctors;
 
-	const stats = [
-		{ icon: <FaUsers />, number: '2,500+', label: 'Happy Patients' },
-		{ icon: <FaStethoscope />, number: '50+', label: 'Expert Doctors' },
-		{ icon: <FaAward />, number: '15+', label: 'Years Experience' },
-		{ icon: <FaHeart />, number: '98%', label: 'Satisfaction Rate' }
-	];
+	const stats = [];
 
 	const values = [
 		{
@@ -74,9 +69,7 @@ const About = () => {
 								)}
 							</div>
 							<span className="about-doctor-card__shine" aria-hidden="true" />
-							<span className="about-doctor-card__chip">
-								<FaCertificate /> Board-certified
-							</span>
+							
 						</Link>
 						<div className="about-doctor-card__body">
 							<h5 className="about-doctor-card__name">{fullName}</h5>
@@ -111,15 +104,14 @@ const About = () => {
 							<h2 className="about-heading">Committed to providing exceptional healthcare</h2>
 							<p className="about-text">
 								We are a team of dedicated healthcare professionals committed to providing compassionate, 
-								patient-centered care. With over 15 years of experience, we combine medical excellence 
-								with genuine care for each patient's wellbeing.
+								patient-centered care. We combine medical excellence with genuine care for each patient's wellbeing.
 							</p>
 							<p className="about-text">
 								Our state-of-the-art facility offers comprehensive medical services, from preventive care 
 								to specialized treatments, all delivered by experienced doctors who truly care about your health.
 							</p>
 							<div className="about-features">
-								{['Board-certified physicians', 'Modern equipment', '24/7 Emergency care', 'Patient-focused approach'].map((feature, index) => (
+								{['Modern equipment', '24/7 Emergency care', 'Patient-focused approach'].map((feature, index) => (
 									<div className="about-feature-item" key={index}>
 										<FaCheckCircle className="about-feature-icon" />
 										<span>{feature}</span>
@@ -138,23 +130,6 @@ const About = () => {
 								</div>
 							</div>
 						</div>
-					</div>
-				</div>
-			</section>
-
-			{/* Stats Section */}
-			<section className="about-stats">
-				<div className="container">
-					<div className="row g-4">
-						{stats.map((stat, index) => (
-							<div className="col-sm-6 col-lg-3" key={index}>
-								<div className="about-stat-card">
-									<div className="about-stat-icon">{stat.icon}</div>
-									<h3>{stat.number}</h3>
-									<p>{stat.label}</p>
-								</div>
-							</div>
-						))}
 					</div>
 				</div>
 			</section>

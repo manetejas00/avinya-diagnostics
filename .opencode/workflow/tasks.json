@@ -2,7 +2,183 @@
   "schema_version": 1,
   "project": "multi-agent-website-organization",
   "created_at": "2026-12-24T17:46:55Z",
-  "updated_at": "2026-12-24T17:46:55Z",
+  "updated_at": "2026-12-25T00:25:00Z",
   "owner": "website-cto",
-  "tasks": []
+  "tasks": [
+    {
+      "id": "AUDIT-ARCH-01",
+      "title": "Repository architecture, routing and branding audit",
+      "department": "04 UI/UX + 03 Creative",
+      "assigned_agent": "information-architect",
+      "reviewing_agent": "website-cto",
+      "status": "VERIFIED",
+      "evidence": "Static inventory: 0 missing relative imports, 9 dead JS files, 29 duplicate CSS selectors, 1 Avinya mention (README), logo.png == favicon.ico (DoctorOnCall)"
+    },
+    {
+      "id": "AUDIT-SEO-01",
+      "title": "Technical SEO, AEO and content quality audit",
+      "department": "11 Technical SEO + 17 Editorial",
+      "assigned_agent": "technical-seo-director",
+      "reviewing_agent": "website-cto",
+      "status": "VERIFIED",
+      "evidence": "102 JSX scanned: 0 <main>, 5 <h1>, 50 <img> (26 alt=\"\"), 0 robots/sitemap/JSON-LD, 9 lorem lines, CRA metadata"
+    },
+    {
+      "id": "AUDIT-QUALITY-01",
+      "title": "Security, accessibility, performance and QA audit",
+      "department": "21 A11y + 20 Perf + 23 Security + 22 QA",
+      "assigned_agent": "security-director",
+      "reviewing_agent": "website-cto",
+      "status": "VERIFIED",
+      "evidence": "Static audit: CRITICAL unauthenticated PHI/destructive API routes, hardcoded JWT secrets in api/.env.example, email-verification bypass; HIGH wildcard CORS, IDOR, 51/51 unlabelled inputs, focus outline removed, 3.3MB images, 0 code splitting"
+    },
+    {
+      "id": "IMP-BRAND-01",
+      "title": "Metadata, manifest, robots/sitemap, official contact facts and brand instructions",
+      "department": "03 Creative + 11 Technical SEO",
+      "assigned_agent": "implementer-b1",
+      "reviewing_agent": "reviewer-c1",
+      "status": "READY",
+      "files": [
+        "public/index.html",
+        "public/manifest.json",
+        "public/robots.txt",
+        "public/sitemap.xml",
+        "docs/AVINYA_DIAGNOSTICS_MASTER_PROJECT.md",
+        "docs/agent-system/brand-governance.md",
+        ".opencode/opencode.jsonc"
+      ],
+      "acceptance": "Avinya Diagnostics title/description/slogan, confirmed phone and social URLs only, no invented email/address/website, no Tawk.to without consent"
+    },
+    {
+      "id": "IMP-COPY-01",
+      "title": "Public pages de-branding, remove lorem ipsum, fabricated stats and original-author contacts",
+      "department": "17 Editorial + 18 CRO",
+      "assigned_agent": "implementer-b2",
+      "reviewing_agent": "reviewer-c1",
+      "status": "READY",
+      "files": [
+        "src/components/Shared/TopHeader/TopHeader.jsx",
+        "src/components/Shared/Footer/Footer.jsx",
+        "src/components/Contact/Contact.jsx",
+        "src/components/About/About.jsx",
+        "src/components/Home/HeroSection/HeroSection.jsx",
+        "src/components/Service/Service.jsx",
+        "src/components/Blog/BlogDetails.jsx",
+        "src/components/Blog/BlogComment.jsx",
+        "src/constant/appointmentStatus.js",
+        "src/components/TrackAppointment/TrackAppointment.jsx"
+      ],
+      "acceptance": "No ujjal/DoctorOnCall/Sylhet/Dhaka/fake phone/lorem/fabricated stats; verified brand facts only; broken footer routes removed or fixed"
+    },
+    {
+      "id": "IMP-COPY-02",
+      "title": "Auth, dashboard, doctor profile, booking copy and broken route fixes",
+      "department": "04 UX + 17 Editorial + 11 SEO",
+      "assigned_agent": "implementer-b3",
+      "reviewing_agent": "reviewer-c1",
+      "status": "READY",
+      "files": [
+        "src/components/Login/SignInForm.jsx",
+        "src/components/Login/SignIn.jsx",
+        "src/components/Login/SignUp.jsx",
+        "src/components/UI/AdminSidebar.jsx",
+        "src/components/UI/AdminHeader.jsx",
+        "src/components/Booking/DoctorBooking/DoctorBooking.jsx",
+        "src/components/Booking/DoctorBooking/CheckoutPage.jsx",
+        "src/components/Doctor/Blogs/Blogs.jsx",
+        "src/components/Doctor/DoctorProfile/OverView.jsx",
+        "src/components/Doctor/DoctorProfile/Location.jsx",
+        "src/components/Doctor/DoctorProfile/DoctorProfileHero.jsx",
+        "src/components/Doctor/SearchDoctor/SearchContent.jsx",
+        "src/components/Home/BookOurDoctor/BookDoctor.jsx",
+        "src/components/Home/Testimonial/Testimonial.jsx",
+        "src/components/Booking/BookingInvoice/BookingInvoice.jsx"
+      ],
+      "acceptance": "No lorem/fake ratings/Harvard/Stanford/Austin/Georgia/Ryan Taylor; broken links fixed; no doctor/patient fabrication"
+    },
+    {
+      "id": "IMP-DESIGN-01",
+      "title": "Global design tokens, resolve conflicting App.css rules and logo sizing rules",
+      "department": "05 Design System",
+      "assigned_agent": "implementer-b4",
+      "reviewing_agent": "reviewer-c2",
+      "status": "READY",
+      "files": [
+        "src/App.css",
+        "src/components/Shared/Header/index.css",
+        "src/components/Shared/Footer/Footer.css",
+        "src/components/UI/AdminHeader.css",
+        "src/components/Doctor/Prescription/PrescriptionView.jsx"
+      ],
+      "acceptance": ":root tokens using navy #081638, orange #FF7800, green #42B000, medical blue #005BAA, white; no conflicting a/a:hover rules; logo sizing consistent without filter distortion"
+    },
+    {
+      "id": "IMP-API-01",
+      "title": "Backend branding, contact routing and config cleanup",
+      "department": "09 Backend + 23 Security + 26 DevOps",
+      "assigned_agent": "implementer-b5",
+      "reviewing_agent": "reviewer-c2",
+      "status": "READY",
+      "files": [
+        "api/src/app/modules/contact/contact.service.ts",
+        "api/template/resetPassword.html",
+        "api/src/helpers/uploadHelper.ts",
+        "api/README.md",
+        "api/package.json",
+        "package.json",
+        "project_setup.txt",
+        "entrypoint.sh",
+        "docker-compose.yml"
+      ],
+      "acceptance": "No ujjal/DoctorOnCall strings in active code; no fake email target; preserve LICENSE and README MIT attribution"
+    },
+    {
+      "id": "BLOCKED-LOGO-01",
+      "title": "Replace src/images/logo.png and public/favicon.ico with exact Avinya Diagnostics logo",
+      "department": "19 Media",
+      "assigned_agent": "website-cto",
+      "reviewing_agent": "independent-review-director",
+      "status": "BLOCKED",
+      "evidence": "User attached 1F4A41EB-B9DF-4A32-B96D-4F88D11FDE00.png inline but exact PNG file not on disk; user selected Save inside workspace. Do not substitute or redraw artwork."
+    },
+    {
+      "id": "VERIFY-BUILD-01",
+      "title": "Install dependencies, run production build and automated regression checks",
+      "department": "22 QA",
+      "assigned_agent": "tester-d1",
+      "reviewing_agent": "independent-review-director",
+      "status": "BACKLOG",
+      "acceptance": "npm run build passes; grep residual DoctorOnCall|ujjal|Lorem|555 returns 0 in active code; browser verification where possible"
+    },
+    {
+      "id": "SEC-API-01",
+      "title": "Fix CRITICAL API auth, ownership, email verification secrets and CORS",
+      "department": "23 Security + 09 Backend",
+      "assigned_agent": "implementer-sec1",
+      "reviewing_agent": "reviewer-c2",
+      "status": "IN_PROGRESS"
+    },
+    {
+      "id": "PERF-ROUTING-01",
+      "title": "React.lazy route splitting and env config precedence",
+      "department": "07 Frontend + 20 Performance",
+      "assigned_agent": "implementer-perf1",
+      "reviewing_agent": "reviewer-c2",
+      "status": "IN_PROGRESS"
+    },
+    {
+      "id": "A11Y-REMEDIATION-01",
+      "title": "Form labels, focus-visible, icon control names, contrast and heading hierarchy",
+      "department": "21 Accessibility",
+      "assigned_agent": "implementer-a11y1",
+      "reviewing_agent": "reviewer-c2",
+      "status": "BACKLOG",
+      "depends_on": [
+        "IMP-COPY-01",
+        "IMP-COPY-02",
+        "IMP-DESIGN-01"
+      ]
+    }
+  ]
 }

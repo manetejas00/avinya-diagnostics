@@ -1,7 +1,7 @@
 import React, { useEffect } from 'react';
 import Footer from '../Shared/Footer/Footer';
 import { useForm } from 'react-hook-form';
-import { FaMapMarkerAlt, FaEnvelope, FaPhoneAlt, FaClock, FaPaperPlane } from 'react-icons/fa';
+import { FaMapMarkerAlt, FaEnvelope, FaPhoneAlt, FaInstagram, FaFacebookF, FaClock, FaPaperPlane } from 'react-icons/fa';
 import Header from '../Shared/Header/Header';
 import './Contact.css';
 import SubHeader from '../Shared/SubHeader';
@@ -28,21 +28,22 @@ const Contact = () => {
 
 	const contactInfo = [
 		{
-			icon: <FaMapMarkerAlt />,
-			title: 'Visit us',
-			content: '1212 Kazi Nazrul Avenue, Sylhet, Bangladesh 3214'
-		},
-		{
 			icon: <FaPhoneAlt />,
 			title: 'Call us',
-			content: '+1 (555) 123-4567',
-			link: 'tel:+1 (555) 123-4567'
+			content: '+91 88888 87536',
+			link: 'tel:+918888887536'
 		},
 		{
-			icon: <FaEnvelope />,
-			title: 'Email us',
-			content: 'ujjalzaman@gmail.com',
-			link: 'mailto:ujjalzaman@gmail.com'
+			icon: <FaInstagram />,
+			title: 'Instagram',
+			content: '@avinya.diagnostics',
+			link: 'https://www.instagram.com/avinya.diagnostics/'
+		},
+		{
+			icon: <FaFacebookF />,
+			title: 'Facebook',
+			content: 'Avinya Diagnostics',
+			link: 'https://www.facebook.com/share/1FSycvCcWF/?mibextid=wwXIfr'
 		},
 		{
 			icon: <FaClock />,

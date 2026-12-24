@@ -1,27 +1,51 @@
 @import url('https://fonts.googleapis.com/css?family=Poppins:300,400,500,700,900');
 
+/* Avinya Diagnostics design tokens (reference palette from docs/AVINYA_DIAGNOSTICS_MASTER_PROJECT.md) */
+:root {
+    --color-navy: #081638;
+    --color-orange: #FF7800;
+    --color-medical-blue: #005BAA;
+    --color-green: #42B000;
+    --color-white: #FFFFFF;
+    --color-surface: #F8F9FA;
+    --color-text: #272B41;
+    /* Shared bounds so the multi-colour official logo keeps one consistent scale across surfaces */
+    --logo-max-height: 40px;
+    --logo-max-width: 180px;
+}
+
 * {
     box-sizing: border-box;
     margin: 0;
     padding: 0;
 }
 
+a,
+a:hover,
+a:active,
+a:focus {
+    text-decoration: none;
+    outline: none;
+}
+
 a {
-    color: #05335c;
-    text-decoration: none !important;
+    color: var(--color-medical-blue);
 }
 
 a:hover {
-    color: rgb(20, 104, 177);
-    text-decoration: none;
+    color: var(--color-navy);
 }
 
 body {
     overflow-x: hidden;
     font-family: 'Poppins', sans-serif;
     height: 100%;
-    color: #272b41;
-    background-color: #f8f9fa;
+    color: var(--color-text);
+    background-color: var(--color-surface);
+}
+
+button {
+    font-family: inherit;
 }
 
 h1,
@@ -30,7 +54,7 @@ h3,
 h4,
 h5,
 h6 {
-    color: #272b41;
+    color: var(--color-navy);
     font-weight: 500;
 }
 
@@ -64,30 +88,14 @@ h6 {
     font-size: 0.875rem;
 }
 
-a {
-    color: #2E3842;
-    text-decoration: none;
-}
-
-a:hover {
-    color: #09dca4;
-}
-
-a:hover,
-a:active,
-a:focus {
-    outline: none;
-    text-decoration: none;
-}
-
 .ant-radio-group {
     display: flex !important;
     flex-direction: column !important;
 }
 
 .card-label>label {
-    background-color: #f8f9fa;
-    color: #959595;
+    background-color: var(--color-surface);
+    color: var(--color-text);
     display: inline-block;
     font-size: 13px;
     font-weight: 500;
@@ -96,8 +104,8 @@ a:focus {
 }
 
 .card-label>input {
-    background-color: #fff;
-    border: 1px solid #dbdbdb;
+    background-color: var(--color-white);
+    border: 1px solid var(--color-navy);
     border-radius: 4px;
     box-shadow: 0 1px 3px 0 rgba(0, 0, 0, .05);
     display: block;
@@ -109,7 +117,7 @@ a:focus {
 }
 
 .btn-get-started {
-    font-family: "Raleway", sans-serif;
+    font-family: 'Poppins', sans-serif;
     text-transform: uppercase;
     font-weight: 500;
     font-size: 14px;
@@ -119,12 +127,12 @@ a:focus {
     margin-top: 30px;
     border-radius: 50px;
     transition: 0.5s;
-    color: #fff;
-    background: #1977cc;
+    color: var(--color-white);
+    background: var(--color-medical-blue);
 }
 
 .btn-get-started:hover {
-    background: #3291e6;
+    background: var(--color-navy);
 }
 
 .section-title h2 {
@@ -133,7 +141,7 @@ a:focus {
     font-weight: bold;
     padding-bottom: 20px;
     position: relative;
-    color: #2c4964;
+    color: var(--color-navy);
 }
 
 .section-title h2::before {
@@ -153,16 +161,16 @@ a:focus {
     display: block;
     width: 40px;
     height: 3px;
-    background: #1977cc;
+    background: var(--color-orange);
     bottom: 0;
     left: calc(50% - 20px);
 }
 
 .more-btn {
     display: inline-block;
-    border: 1px solid #3291e6;
+    border: 1px solid var(--color-medical-blue);
     padding: 6px 30px 8px 30px;
-    color: #3291e6;
+    color: var(--color-medical-blue);
     border-radius: 50px;
     transition: all ease-in-out 0.4s;
 }
@@ -172,8 +180,8 @@ a:focus {
 }
 
 .more-btn:hover {
-    color: #fff;
-    background: #3291e6;
+    color: var(--color-white);
+    background: var(--color-medical-blue);
 }
 
 .custom-blog-card:hover {
@@ -190,7 +198,7 @@ a:focus {
     font-size: 20px;
     font-weight: 600;
     text-transform: uppercase;
-    color: #2c4964;
+    color: var(--color-text);
 }
 
 .change-photo-btn {

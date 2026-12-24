@@ -1,23 +1,10 @@
 {
-  "short_name": "React App",
-  "name": "Create React App Sample",
-  "icons": [
-    {
-      "src": "favicon.ico",
-      "sizes": "64x64 32x32 24x24 16x16",
-      "type": "image/x-icon"
-    },
-    {
-      "type": "image/png",
-      "sizes": "192x192"
-    },
-    {
-      "type": "image/png",
-      "sizes": "512x512"
-    }
-  ],
-  "start_url": ".",
+  "name": "Avinya Diagnostics",
+  "short_name": "Avinya",
+  "description": "Avinya Diagnostics — Precision in Every Diagnosis. For general enquiries, contact +91 88888 87536.",
+  "icons": [],
+  "start_url": "/",
   "display": "standalone",
-  "theme_color": "#000000",
-  "background_color": "#ffffff"
+  "theme_color": "#081638",
+  "background_color": "#FFFFFF"
 }

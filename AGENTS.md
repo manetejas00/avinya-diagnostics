@@ -9,3 +9,14 @@ This project uses the OpenCode V2 multi-agent organization defined in the master
 - For every substantial section assign researcher (A), implementer (B), independent reviewer (C), tester (D), and department lead (E).
 - Follow the independent review loop; no success claim without evidence; preserve existing user files.
 - Config changes apply live; `/reload` forces a full reload. See `docs/agent-system/verification-procedures.md`.
+
+## Avinya Diagnostics brand rules (authoritative)
+
+Read `docs/AVINYA_DIAGNOSTICS_MASTER_PROJECT.md` and load the `avinya-brand-governance` skill before writing any user-facing content.
+
+- Brand: **Avinya Diagnostics**; slogan: **Precision in Every Diagnosis.**
+- Confirmed contact only: **+91 88888 87536**; Instagram **@avinya.diagnostics** (https://www.instagram.com/avinya.diagnostics/); Facebook **Avinya Diagnostics** (https://www.facebook.com/share/1FSycvCcWF/?mibextid=wwXIfr).
+- Never invent or publish email, website, address, WhatsApp label, incorporation/registration, licences, accreditations, services, prices, ratings, testimonials, clinicians or statistics.
+- Keep Avinya Diagnostics separate from Avinya Care Foundation; never use the Foundation's logo, registrations or donation links.
+- Preserve MIT attribution to the upstream Doctor-Appointment project in `LICENSE` and `README.md`.
+- Use only the exact approved Avinya Diagnostics logo when provided; do not redraw or substitute it.

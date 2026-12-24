@@ -4,7 +4,7 @@
 	font-weight: 600;
 	text-transform: uppercase;
 	letter-spacing: 0.1em;
-	color: #1977cc;
+	color: var(--color-navy);
 	margin-bottom: 0.75rem;
 }
 

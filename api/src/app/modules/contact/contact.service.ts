@@ -16,10 +16,15 @@ const contactUs = async (payload: ContactPayload): Promise<{ message: string }> 
     if (!email || !firstName || !lastName || !subject || !text) {
         throw new ApiError(httpStatus.INTERNAL_SERVER_ERROR, 'Mising Email required fields!');
     }
+    const contactToEmail = process.env.CONTACT_TO_EMAIL?.trim();
+    if (!contactToEmail) {
+        console.error('[contact] CONTACT_TO_EMAIL is not configured; set it in the API environment to receive contact messages.');
+        throw new ApiError(httpStatus.INTERNAL_SERVER_ERROR, 'Contact recipient is not configured.');
+    }
     try {
         const mailOptions = {
             from: `"${firstName + ' ' + lastName}" <${email}>`,
-            to: 'ujjalzaman+doctor@gmail.com',
+            to: contactToEmail,
             subject: subject,
             text: text
         };
