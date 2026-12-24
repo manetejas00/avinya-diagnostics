@@ -1,6 +1,8 @@
-# DoctorOnCall — Online doctor appointments
+# Avinya Diagnostics — Online doctor appointments
 
 **A full-stack web app where patients book visits, doctors manage schedules and prescriptions, and admins oversee the system — all in one place.**
+
+> Adapted from [Doctor-Appointment](https://github.com/Ujjalzaman/Doctor-Appointment) by Ujjalzaman, licensed under the [MIT License](LICENSE).
 
 [![Watch on YouTube](https://img.shields.io/badge/Watch_on-YouTube-red?logo=youtube)](https://youtu.be/L6cgb7I-Ap4)
 [![Live demo — Netlify](https://img.shields.io/badge/Live_demo-Netlify-00C7B7?logo=netlify)](https://dental-doctor-ujjal.netlify.app/)
