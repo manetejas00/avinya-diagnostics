@@ -201,20 +201,7 @@ Older setup steps are also shown in this video (database provider may differ; **
 3. Make changes, test with `npm start` (frontend) and `npm run dev` (API).  
 4. Commit and push, then open a **Pull Request** with a clear description.
 
----
-
-## Author & contact
-
-**Ujjal Zaman**
-
-- **Website / portfolio:** [ujjalzaman.com](https://ujjalzaman.com/)  
-- **Email:** [ujjalzaman@gmail.com](mailto:ujjalzaman@gmail.com)
-
-Have a product idea, a similar project, or want to collaborate? Reach out via the website or email — I’m happy to hear from you.
-
----
-
-## License & thanks
+Thank you for reading — and happy building.
 
 This repository is shared for learning and portfolio use. If you ship a public product, review dependencies’ licenses and add your own license file if needed.
 

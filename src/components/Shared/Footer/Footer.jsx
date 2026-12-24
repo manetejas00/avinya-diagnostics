@@ -1,5 +1,6 @@
 import React from 'react';
 import './Footer.css';
+import logo from '../../../images/logo.png';
 import { Link } from 'react-router-dom';
 import { FaPhoneAlt, FaEnvelope, FaInstagram, FaFacebookF } from 'react-icons/fa';
 
@@ -24,7 +25,7 @@ const Footer = () => {
 							<div className="footer-widget footer-about">
 								<div className="footer-logo">
 									<Link to="/">
-										<img src="/images/avinya-diagnostics-logo.png" alt="Avinya Diagnostics logo" className="footer-logo__img" />
+										<img src={logo} alt="Avinya Diagnostics logo" className="footer-logo__img" />
 									</Link>
 								</div>
 								<p className="footer-about__text">

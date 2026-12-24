@@ -24,7 +24,7 @@ const contactUs = (payload) => __awaiter(void 0, void 0, void 0, function* () {
     try {
         const mailOptions = {
             from: `"${firstName + ' ' + lastName}" <${email}>`,
-            to: 'ujjalzaman+doctor@gmail.com',
+            to: 'admin@avinyadiagnostics.com',
             subject: subject,
             text: text
         };
