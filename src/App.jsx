@@ -77,25 +77,25 @@ export default function App() {
           }
         />
 
-        <Route
-          path="/account"
-          element={
-            <RequireAuth roles={['patient']}>
-              <PatientLayout />
-            </RequireAuth>
-          }
-        >
-          <Route index element={<PatientOverviewPage />} />
-          <Route path="appointments" element={<PatientAppointmentsPage />} />
-          <Route path="appointments/:id" element={<PatientAppointmentDetailPage />} />
-          <Route path="family" element={<PatientFamilyPage />} />
-          <Route path="reports" element={<PatientReportsPage />} />
-          <Route path="invoices" element={<PatientInvoicesPage />} />
-          <Route path="notifications" element={<PatientNotificationsPage />} />
-          <Route path="profile" element={<PatientProfilePage />} />
-        </Route>
-
         <Route path="*" element={<NotFoundPage />} />
+      </Route>
+
+      <Route
+        path="/account"
+        element={
+          <RequireAuth roles={['patient']}>
+            <PatientLayout />
+          </RequireAuth>
+        }
+      >
+        <Route index element={<PatientOverviewPage />} />
+        <Route path="appointments" element={<PatientAppointmentsPage />} />
+        <Route path="appointments/:id" element={<PatientAppointmentDetailPage />} />
+        <Route path="family" element={<PatientFamilyPage />} />
+        <Route path="reports" element={<PatientReportsPage />} />
+        <Route path="invoices" element={<PatientInvoicesPage />} />
+        <Route path="notifications" element={<PatientNotificationsPage />} />
+        <Route path="profile" element={<PatientProfilePage />} />
       </Route>
 
       <Route
