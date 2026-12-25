@@ -26,3 +26,7 @@ Thumbs.db
 /build
 /api/.env
 .vercel
+
+# Python caches inside vendored skills
+__pycache__/
+*.pyc
