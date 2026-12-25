@@ -8,6 +8,8 @@ class Constants
         'booking_confirmed' => 'Booking Confirmed',
         'appointment_scheduled' => 'Appointment Scheduled',
         'collection_agent_assigned' => 'Collection Agent Assigned',
+        'collector_on_the_way' => 'Collector On The Way',
+        'collector_arrived' => 'Collector Arrived',
         'sample_collection_pending' => 'Sample Collection Pending',
         'sample_collected' => 'Sample Collected',
         'sample_received' => 'Sample Received at Laboratory',
@@ -23,6 +25,8 @@ class Constants
         'booking_confirmed' => 'Booking Confirmed',
         'appointment_scheduled' => 'Appointment Scheduled',
         'collection_agent_assigned' => 'Collection Agent Assigned',
+        'collector_on_the_way' => 'Collector On The Way',
+        'collector_arrived' => 'Collector Arrived',
         'sample_collection_pending' => 'Sample Collection Pending',
         'sample_collected' => 'Sample Collected',
         'sample_received' => 'Sample Received at Laboratory',
@@ -30,6 +34,12 @@ class Constants
         'quality_check' => 'Quality Check',
         'report_ready' => 'Report Ready',
         'report_delivered' => 'Report Delivered',
+    ];
+
+    public const PRICING_STATUSES = [
+        'valid' => 'Valid',
+        'below_minimum_margin' => 'Below minimum margin',
+        'incomplete' => 'Pricing incomplete',
     ];
 
     public const SAMPLE_COLLECTION_STATUSES = [
@@ -80,7 +90,6 @@ class Constants
         'crm' => 'CRM',
         'lab_technician' => 'Lab Technician',
         'collection_staff' => 'Sample Collection Staff',
-        'test_center' => 'Test Center',
         'patient' => 'Patient',
     ];
 
@@ -91,7 +100,6 @@ class Constants
         'crm',
         'lab_technician',
         'collection_staff',
-        'test_center',
     ];
 
     // ------------------------------------------------------------------
@@ -206,5 +214,10 @@ class Constants
     public static function collectionMethodLabel(string $method): string
     {
         return self::COLLECTION_METHODS[$method] ?? $method;
+    }
+
+    public static function pricingStatusLabel(string $status): string
+    {
+        return self::PRICING_STATUSES[$status] ?? ucwords(str_replace('_', ' ', $status));
     }
 }

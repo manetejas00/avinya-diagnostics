@@ -75,7 +75,8 @@ class TestService
         $rows = Database::fetchAll(
             "SELECT t.id, t.category_id, c.name AS category_name, c.slug AS category_slug,
                     t.code, t.name, t.description, t.sample_type, t.preparation_instructions,
-                    t.report_turnaround_hours, t.price, t.home_collection_available, t.is_popular
+                    t.report_turnaround_hours, t.price, t.standard_amount, t.discount_amount, t.discount_percent,
+                    t.home_collection_available, t.is_popular
              FROM tests t
              JOIN test_categories c ON c.id = t.category_id
              WHERE {$whereSql}
@@ -83,6 +84,7 @@ class TestService
              LIMIT {$perPage} OFFSET {$offset}",
             $params
         );
+        $rows = array_map(static fn (array $row): array => array_merge($row, PricingService::publicRow($row)), $rows);
 
         return ['items' => $rows, 'pagination' => Pagination::meta($total, $page, $perPage)];
     }
@@ -92,7 +94,8 @@ class TestService
         $test = Database::fetchOne(
             "SELECT t.id, t.category_id, c.name AS category_name, c.slug AS category_slug,
                     t.code, t.name, t.description, t.sample_type, t.preparation_instructions,
-                    t.report_turnaround_hours, t.price, t.home_collection_available, t.is_popular, t.status
+                    t.report_turnaround_hours, t.price, t.standard_amount, t.discount_amount, t.discount_percent,
+                    t.home_collection_available, t.is_popular, t.status
              FROM tests t
              JOIN test_categories c ON c.id = t.category_id
              WHERE t.id = ? AND t.status = 'active' AND t.deleted_at IS NULL",
@@ -101,6 +104,7 @@ class TestService
         if ($test === null) {
             throw new HttpException('Test not found.', 404);
         }
+        $test = array_merge($test, PricingService::publicRow($test));
         $test['packages'] = Database::fetchAll(
             "SELECT p.id, p.name, p.slug, p.price
              FROM test_package_items tpi
@@ -119,7 +123,8 @@ class TestService
         $ids = array_map(static fn ($p) => (int) $p['id'], $packages);
         $placeholders = implode(',', array_fill(0, count($ids), '?'));
         $items = Database::fetchAll(
-            "SELECT tpi.package_id, t.id, t.code, t.name, t.sample_type, t.price, c.name AS category_name
+            "SELECT tpi.package_id, t.id, t.code, t.name, t.sample_type, t.price, t.standard_amount,
+                    t.discount_amount, t.discount_percent, c.name AS category_name
              FROM test_package_items tpi
              JOIN tests t ON t.id = tpi.test_id
              JOIN test_categories c ON c.id = t.category_id
@@ -129,7 +134,9 @@ class TestService
         );
         $grouped = [];
         foreach ($items as $item) {
-            $grouped[(int) $item['package_id']][] = $item;
+            $packageId = (int) $item['package_id'];
+            unset($item['package_id']);
+            $grouped[$packageId][] = array_merge($item, PricingService::publicRow($item));
         }
         foreach ($packages as &$package) {
             $package['items'] = $grouped[(int) $package['id']] ?? [];
@@ -286,6 +293,34 @@ class TestService
             $where[] = 't.status = ?';
             $params[] = (string) $filters['status'];
         }
+        $pricingStatus = (string) ($filters['pricing_status'] ?? '');
+        if ($pricingStatus !== '' && in_array($pricingStatus, ['valid', 'below_minimum_margin', 'incomplete'], true)) {
+            $where[] = 't.pricing_status = ?';
+            $params[] = $pricingStatus;
+        }
+        if (!empty($filters['margin_below'])) {
+            $where[] = "t.pricing_status = 'below_minimum_margin'";
+        }
+        if (!empty($filters['no_discount'])) {
+            $where[] = '(t.discount_amount IS NULL OR t.discount_amount <= 0)';
+        }
+        if (!empty($filters['above_standard'])) {
+            $where[] = '(t.standard_amount IS NOT NULL AND t.standard_amount > 0 AND t.price > t.standard_amount)';
+        }
+        if (!empty($filters['pricing_issues'])) {
+            $where[] = "t.pricing_status <> 'valid'";
+        }
+
+        $sort = (string) ($filters['sort'] ?? 'id_desc');
+        $orderBy = match ($sort) {
+            'name' => 't.name ASC',
+            'price_asc' => 't.price ASC',
+            'price_desc' => 't.price DESC',
+            'margin_asc' => 't.profit_margin_percent IS NULL, t.profit_margin_percent ASC',
+            'margin_desc' => 't.profit_margin_percent IS NULL, t.profit_margin_percent DESC',
+            'discount_desc' => 't.discount_percent IS NULL, t.discount_percent DESC',
+            default => 't.id DESC',
+        };
 
         $whereSql = implode(' AND ', $where);
         $total = (int) (Database::fetchOne(
@@ -298,10 +333,11 @@ class TestService
              FROM tests t
              JOIN test_categories c ON c.id = t.category_id
              WHERE {$whereSql}
-             ORDER BY t.id DESC
+             ORDER BY {$orderBy}
              LIMIT {$perPage} OFFSET {$offset}",
             $params
         );
+        $rows = array_map(static fn (array $row): array => PricingService::adminRow($row), $rows);
 
         return ['items' => $rows, 'pagination' => Pagination::meta($total, $page, $perPage)];
     }
@@ -317,7 +353,29 @@ class TestService
         if ($row === null) {
             throw new HttpException('Test not found.', 404);
         }
-        return $row;
+        return PricingService::adminRow($row);
+    }
+
+    private static function pricingInputFromRequest(array $input, ?array $existing = null): array
+    {
+        $computeInput = [
+            'net_amount' => array_key_exists('net_amount', $input) ? $input['net_amount'] : ($existing['net_amount'] ?? null),
+            'standard_amount' => array_key_exists('standard_amount', $input) ? $input['standard_amount'] : ($existing['standard_amount'] ?? null),
+            'markup_percent' => array_key_exists('markup_percent', $input) ? $input['markup_percent'] : ($existing['markup_percent'] ?? PricingService::DEFAULT_MARKUP_PERCENT),
+        ];
+        $sellingProvided = null;
+        if (array_key_exists('selling_amount', $input)) {
+            $sellingProvided = $input['selling_amount'];
+        } elseif (array_key_exists('price', $input)) {
+            $sellingProvided = $input['price'];
+        }
+        $computeInput['existing_selling'] = $existing['price'] ?? null;
+        if ($sellingProvided !== null && $sellingProvided !== '') {
+            $computeInput['selling_amount'] = $sellingProvided;
+        } elseif ($existing === null) {
+            $computeInput['selling_amount'] = 0;
+        }
+        return $computeInput;
     }
 
     public static function adminTestCreate(array $input): array
@@ -329,10 +387,17 @@ class TestService
         }
         self::adminCategoryFind((int) $input['category_id']);
 
+        $status = (string) ($input['status'] ?? 'active');
+        $computed = PricingService::compute(self::pricingInputFromRequest($input));
+        PricingService::assertSavable($computed, null, $status, $input);
+        $pricing = PricingService::storageColumns($computed);
+
         $id = Database::insert(
             'INSERT INTO tests (category_id, code, name, description, sample_type, preparation_instructions,
-                report_turnaround_hours, price, home_collection_available, is_popular, status, created_at, updated_at)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW(), NOW())',
+                report_turnaround_hours, price, net_amount, standard_amount, markup_percent, profit_amount,
+                profit_margin_percent, discount_amount, discount_percent, pricing_status,
+                home_collection_available, is_popular, status, created_at, updated_at)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW(), NOW())',
             [
                 (int) $input['category_id'],
                 $code,
@@ -341,10 +406,18 @@ class TestService
                 $input['sample_type'],
                 $input['preparation_instructions'] ?? null,
                 (int) ($input['report_turnaround_hours'] ?? 24),
-                (float) ($input['price'] ?? 0),
+                $pricing['price'],
+                $pricing['net_amount'],
+                $pricing['standard_amount'],
+                $pricing['markup_percent'],
+                $pricing['profit_amount'],
+                $pricing['profit_margin_percent'],
+                $pricing['discount_amount'],
+                $pricing['discount_percent'],
+                $pricing['pricing_status'],
                 !empty($input['home_collection_available']) ? 1 : 0,
                 !empty($input['is_popular']) ? 1 : 0,
-                $input['status'] ?? 'active',
+                $status,
             ]
         );
         return self::adminTestFind($id);
@@ -362,10 +435,16 @@ class TestService
             self::adminCategoryFind((int) $input['category_id']);
         }
 
+        $status = (string) ($input['status'] ?? $test['status']);
+        $computed = PricingService::compute(self::pricingInputFromRequest($input, $test));
+        PricingService::assertSavable($computed, $test, $status, $input);
+        $pricing = PricingService::storageColumns($computed);
+
         Database::execute(
             'UPDATE tests SET category_id = ?, code = ?, name = ?, description = ?, sample_type = ?,
-                preparation_instructions = ?, report_turnaround_hours = ?, price = ?,
-                home_collection_available = ?, is_popular = ?, status = ?, updated_at = NOW()
+                preparation_instructions = ?, report_turnaround_hours = ?, price = ?, net_amount = ?, standard_amount = ?,
+                markup_percent = ?, profit_amount = ?, profit_margin_percent = ?, discount_amount = ?, discount_percent = ?,
+                pricing_status = ?, home_collection_available = ?, is_popular = ?, status = ?, updated_at = NOW()
              WHERE id = ?',
             [
                 (int) ($input['category_id'] ?? $test['category_id']),
@@ -375,14 +454,182 @@ class TestService
                 $input['sample_type'] ?? $test['sample_type'],
                 array_key_exists('preparation_instructions', $input) ? $input['preparation_instructions'] : $test['preparation_instructions'],
                 (int) ($input['report_turnaround_hours'] ?? $test['report_turnaround_hours']),
-                (float) ($input['price'] ?? $test['price']),
+                $pricing['price'],
+                $pricing['net_amount'],
+                $pricing['standard_amount'],
+                $pricing['markup_percent'],
+                $pricing['profit_amount'],
+                $pricing['profit_margin_percent'],
+                $pricing['discount_amount'],
+                $pricing['discount_percent'],
+                $pricing['pricing_status'],
                 array_key_exists('home_collection_available', $input) ? (!empty($input['home_collection_available']) ? 1 : 0) : (int) $test['home_collection_available'],
                 array_key_exists('is_popular', $input) ? (!empty($input['is_popular']) ? 1 : 0) : (int) $test['is_popular'],
-                $input['status'] ?? $test['status'],
+                $status,
                 $id,
             ]
         );
         return self::adminTestFind($id);
+    }
+
+    public static function adminBulkPricing(array $ids, float $markupPercent, array $actor): array
+    {
+        $ids = array_values(array_unique(array_map('intval', $ids)));
+        if ($ids === []) {
+            throw new HttpException('Select at least one test to update.', 422, ['ids' => 'Select at least one test.']);
+        }
+        if (count($ids) > 500) {
+            throw new HttpException('Select up to 500 tests at a time.', 422, ['ids' => 'Too many tests selected.']);
+        }
+        if ($markupPercent < 0 || $markupPercent > 1000) {
+            throw new HttpException('Markup percentage must be between 0 and 1000.', 422, ['markup_percent' => 'Enter a valid markup percentage.']);
+        }
+
+        return Database::transaction(function () use ($ids, $markupPercent, $actor): array {
+            $updated = [];
+            $skipped = [];
+            foreach ($ids as $id) {
+                $test = Database::fetchOne('SELECT * FROM tests WHERE id = ? AND deleted_at IS NULL', [$id]);
+                if ($test === null) {
+                    $skipped[] = ['id' => $id, 'name' => null, 'code' => null, 'reason' => 'Test not found'];
+                    continue;
+                }
+                if ($test['net_amount'] === null || (float) $test['net_amount'] <= 0) {
+                    $skipped[] = ['id' => $id, 'name' => $test['name'], 'code' => $test['code'], 'reason' => 'Net amount missing'];
+                    continue;
+                }
+                $computed = PricingService::compute([
+                    'net_amount' => $test['net_amount'],
+                    'standard_amount' => $test['standard_amount'],
+                    'markup_percent' => $markupPercent,
+                ]);
+                if ($computed['pricing_status'] !== 'valid') {
+                    $skipped[] = ['id' => $id, 'name' => $test['name'], 'code' => $test['code'], 'reason' => 'Profit margin below 20%'];
+                    continue;
+                }
+                $pricing = PricingService::storageColumns($computed);
+                Database::execute(
+                    'UPDATE tests SET price = ?, net_amount = ?, standard_amount = ?, markup_percent = ?, profit_amount = ?,
+                        profit_margin_percent = ?, discount_amount = ?, discount_percent = ?, pricing_status = ?, updated_at = NOW()
+                     WHERE id = ?',
+                    [
+                        $pricing['price'],
+                        $pricing['net_amount'],
+                        $pricing['standard_amount'],
+                        $pricing['markup_percent'],
+                        $pricing['profit_amount'],
+                        $pricing['profit_margin_percent'],
+                        $pricing['discount_amount'],
+                        $pricing['discount_percent'],
+                        $pricing['pricing_status'],
+                        $id,
+                    ]
+                );
+                $updated[] = [
+                    'id' => $id,
+                    'name' => $test['name'],
+                    'code' => $test['code'],
+                    'selling_amount' => $computed['selling_amount'],
+                    'profit_margin_percent' => $computed['profit_margin_percent'],
+                ];
+            }
+            return [
+                'updated' => $updated,
+                'skipped' => $skipped,
+                'updated_count' => count($updated),
+                'skipped_count' => count($skipped),
+            ];
+        });
+    }
+
+    /**
+     * Re-price a cart client-side selection against current catalogue prices and availability.
+     */
+    public static function publicCartQuote(array $testIds, array $packageIds): array
+    {
+        $testIds = array_values(array_unique(array_map('intval', $testIds)));
+        $packageIds = array_values(array_unique(array_map('intval', $packageIds)));
+        $items = [];
+        $missing = [];
+
+        if ($testIds !== []) {
+            $placeholders = implode(',', array_fill(0, count($testIds), '?'));
+            $rows = Database::fetchAll(
+                "SELECT t.id, t.code, t.name, t.sample_type, t.report_turnaround_hours, t.price, t.standard_amount,
+                        t.discount_amount, t.discount_percent, t.home_collection_available, c.name AS category_name
+                 FROM tests t
+                 JOIN test_categories c ON c.id = t.category_id
+                 WHERE t.id IN ({$placeholders}) AND t.status = 'active' AND t.deleted_at IS NULL
+                   AND c.status = 'active' AND c.deleted_at IS NULL",
+                $testIds
+            );
+            $foundTestIds = [];
+            foreach ($rows as $row) {
+                $foundTestIds[] = (int) $row['id'];
+                $items[] = array_merge(
+                    ['type' => 'test', 'id' => (int) $row['id']],
+                    PricingService::publicRow($row),
+                    [
+                        'code' => $row['code'],
+                        'name' => $row['name'],
+                        'sample_type' => $row['sample_type'],
+                        'category_name' => $row['category_name'],
+                        'report_turnaround_hours' => (int) $row['report_turnaround_hours'],
+                        'home_collection_available' => (int) $row['home_collection_available'],
+                        'available' => true,
+                    ]
+                );
+            }
+            foreach (array_diff($testIds, $foundTestIds) as $missingId) {
+                $missing[] = ['type' => 'test', 'id' => (int) $missingId];
+            }
+        }
+
+        if ($packageIds !== []) {
+            $placeholders = implode(',', array_fill(0, count($packageIds), '?'));
+            $rows = Database::fetchAll(
+                "SELECT id, name, slug, price, report_turnaround_hours, home_collection_available
+                 FROM test_packages
+                 WHERE id IN ({$placeholders}) AND status = 'active' AND deleted_at IS NULL",
+                $packageIds
+            );
+            $foundPackageIds = [];
+            foreach ($rows as $row) {
+                $foundPackageIds[] = (int) $row['id'];
+                $items[] = [
+                    'type' => 'package',
+                    'id' => (int) $row['id'],
+                    'code' => null,
+                    'name' => $row['name'],
+                    'slug' => $row['slug'],
+                    'sample_type' => 'Multiple sample types',
+                    'report_turnaround_hours' => (int) $row['report_turnaround_hours'],
+                    'home_collection_available' => (int) $row['home_collection_available'],
+                    'price' => (float) $row['price'],
+                    'selling_amount' => (float) $row['price'],
+                    'standard_amount' => null,
+                    'discount_amount' => null,
+                    'discount_percent' => null,
+                    'discount_available' => false,
+                    'available' => true,
+                ];
+            }
+            foreach (array_diff($packageIds, $foundPackageIds) as $missingId) {
+                $missing[] = ['type' => 'package', 'id' => (int) $missingId];
+            }
+        }
+
+        $subtotal = 0.0;
+        foreach ($items as $item) {
+            $subtotal += (float) $item['price'];
+        }
+
+        return [
+            'items' => $items,
+            'missing' => $missing,
+            'item_count' => count($items),
+            'subtotal' => round($subtotal, 2),
+        ];
     }
 
     public static function adminTestDelete(int $id): void

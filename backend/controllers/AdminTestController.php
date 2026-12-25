@@ -61,6 +61,34 @@ class AdminTestController
     }
 
     // -------------------- Tests --------------------
+    private const INTERNAL_PRICING_FIELDS = [
+        'net_amount', 'markup_percent', 'profit_amount', 'profit_margin_percent',
+        'pricing_status', 'pricing_status_label',
+    ];
+
+    private const PRICING_INPUT_KEYS = ['net_amount', 'standard_amount', 'markup_percent', 'selling_amount', 'price'];
+
+    private function stripInternalPricing(array $row): array
+    {
+        if (Auth::hasPermission('pricing.view')) {
+            return $row;
+        }
+        foreach (self::INTERNAL_PRICING_FIELDS as $field) {
+            unset($row[$field]);
+        }
+        return $row;
+    }
+
+    private function assertCanChangePricing(array $input): void
+    {
+        foreach (self::PRICING_INPUT_KEYS as $key) {
+            if (array_key_exists($key, $input)) {
+                Auth::requirePermission('pricing.manage');
+                return;
+            }
+        }
+    }
+
     private function validateTestPayload(array $input): void
     {
         Validator::validateOrFail($input, [
@@ -71,14 +99,32 @@ class AdminTestController
             'sample_type' => 'required|string|max:100',
             'preparation_instructions' => 'max:5000',
             'report_turnaround_hours' => 'required|integer|min:1|max:720',
-            'price' => 'required|numeric',
+            'price' => 'numeric',
+            'selling_amount' => 'numeric',
+            'net_amount' => 'numeric',
+            'standard_amount' => 'numeric',
+            'markup_percent' => 'numeric',
             'home_collection_available' => 'boolean',
             'is_popular' => 'boolean',
             'status' => 'in:active,inactive',
         ]);
-        $price = $input['price'];
-        if (!is_numeric($price) || (float) $price < 0 || (float) $price > 1000000) {
-            throw new HttpException('Price must be between 0 and 1,000,000.', 422, ['price' => 'Enter a valid non-negative price.']);
+        $errors = [];
+        foreach (['price' => 'Price', 'selling_amount' => 'Selling amount'] as $key => $label) {
+            if (isset($input[$key]) && $input[$key] !== '' && (!is_numeric($input[$key]) || (float) $input[$key] < 0 || (float) $input[$key] > 1000000)) {
+                $errors[$key] = $label . ' must be between 0 and 1,000,000.';
+            }
+        }
+        if (isset($input['net_amount']) && $input['net_amount'] !== '' && (!is_numeric($input['net_amount']) || (float) $input['net_amount'] < 0 || (float) $input['net_amount'] > 1000000)) {
+            $errors['net_amount'] = 'Net amount must be between 0 and 1,000,000.';
+        }
+        if (isset($input['standard_amount']) && $input['standard_amount'] !== '' && (!is_numeric($input['standard_amount']) || (float) $input['standard_amount'] < 0 || (float) $input['standard_amount'] > 1000000)) {
+            $errors['standard_amount'] = 'Standard amount must be between 0 and 1,000,000.';
+        }
+        if (isset($input['markup_percent']) && $input['markup_percent'] !== '' && (!is_numeric($input['markup_percent']) || (float) $input['markup_percent'] < 0 || (float) $input['markup_percent'] > 1000)) {
+            $errors['markup_percent'] = 'Markup percentage must be between 0 and 1000.';
+        }
+        if ($errors !== []) {
+            throw new HttpException('Please correct the highlighted pricing fields.', 422, $errors);
         }
     }
 
@@ -87,23 +133,30 @@ class AdminTestController
         Auth::requirePermission('tests.view');
         [$page, $perPage, $offset] = Pagination::params(15);
         $result = TestService::adminTests(Request::query(), $page, $perPage, $offset);
-        Response::paginated($result['items'], $result['pagination']);
+        $items = array_map(fn (array $row): array => $this->stripInternalPricing($row), $result['items']);
+        Response::paginated($items, $result['pagination']);
     }
 
     public function testShow(array $params = []): void
     {
         Auth::requirePermission('tests.view');
-        Response::success(TestService::adminTestFind((int) ($params['id'] ?? 0)));
+        Response::success($this->stripInternalPricing(TestService::adminTestFind((int) ($params['id'] ?? 0))));
     }
 
     public function testStore(array $params = []): void
     {
         $user = Auth::requirePermission('tests.manage');
         $input = Request::body();
+        $this->assertCanChangePricing($input);
         $this->validateTestPayload($input);
         $test = TestService::adminTestCreate($input);
-        Audit::log((int) $user['id'], 'test.created', 'tests', $test['id'], ['code' => $test['code']]);
-        Response::created($test, 'Test created.');
+        Audit::log((int) $user['id'], 'test.created', 'tests', $test['id'], [
+            'code' => $test['code'],
+            'price' => $test['price'] ?? null,
+            'net_amount' => $test['net_amount'] ?? null,
+            'pricing_status' => $test['pricing_status'] ?? null,
+        ]);
+        Response::created($this->stripInternalPricing($test), 'Test created.');
     }
 
     public function testUpdate(array $params = []): void
@@ -112,6 +165,7 @@ class AdminTestController
         $id = (int) ($params['id'] ?? 0);
         $existing = TestService::adminTestFind($id);
         $input = Request::body();
+        $this->assertCanChangePricing($input);
         $merged = array_merge([
             'category_id' => $existing['category_id'],
             'code' => $existing['code'],
@@ -127,8 +181,39 @@ class AdminTestController
         ], $input);
         $this->validateTestPayload($merged);
         $test = TestService::adminTestUpdate($id, $input);
-        Audit::log((int) $user['id'], 'test.updated', 'tests', $id, ['code' => $test['code']]);
-        Response::success($test, 'Test updated.');
+        Audit::log((int) $user['id'], 'test.updated', 'tests', $id, [
+            'code' => $test['code'],
+            'price' => $test['price'] ?? null,
+            'net_amount' => $test['net_amount'] ?? null,
+            'markup_percent' => $test['markup_percent'] ?? null,
+            'pricing_status' => $test['pricing_status'] ?? null,
+        ]);
+        Response::success($this->stripInternalPricing($test), 'Test updated.');
+    }
+
+    public function bulkPricing(array $params = []): void
+    {
+        $user = Auth::requirePermission('pricing.manage');
+        $input = Request::body();
+        $ids = $input['ids'] ?? [];
+        if (!is_array($ids)) {
+            throw new HttpException('Selected tests must be a list.', 422, ['ids' => 'Invalid test selection.']);
+        }
+        if (!isset($input['markup_percent']) || !is_numeric($input['markup_percent'])) {
+            throw new HttpException('Enter a valid markup percentage.', 422, ['markup_percent' => 'Markup percentage is required.']);
+        }
+        $result = TestService::adminBulkPricing($ids, round((float) $input['markup_percent'], 2), $user);
+        Audit::log((int) $user['id'], 'tests.bulk_pricing', 'tests', null, [
+            'markup_percent' => round((float) $input['markup_percent'], 2),
+            'updated' => array_column($result['updated'], 'id'),
+            'skipped' => array_column($result['skipped'], 'id'),
+        ]);
+        $message = sprintf(
+            'Pricing updated for %d test(s)%s.',
+            $result['updated_count'],
+            $result['skipped_count'] > 0 ? '; ' . $result['skipped_count'] . ' skipped' : ''
+        );
+        Response::success($result, $message);
     }
 
     public function testDelete(array $params = []): void
