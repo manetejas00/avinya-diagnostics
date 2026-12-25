@@ -32,18 +32,16 @@ import StatusBadge from '../../components/common/StatusBadge';
 import ProgressTracker from '../../components/common/ProgressTracker';
 import Modal from '../../components/common/Modal';
 import InvoiceModal from '../../components/common/InvoiceModal';
+import PriceBlock from '../../components/common/PriceBlock';
 import { BRAND } from '../../lib/brand';
 import { openPrintWindow, escapeHtml } from '../../lib/print';
 
 export default function AdminAppointmentDetailPage() {
   const { id } = useParams();
   const { user, hasPermission } = useAuth();
-  const lockedCenter = user?.role_name === 'test_center';
-  const canViewCenters = hasPermission('centers.view');
   const { data: appt, loading, error, reload } = useApi(`/admin/appointments/${id}`);
   const { data: meta } = useApi('/public/meta');
   const { data: staffList } = useApi('/admin/collection-staff');
-  const { data: adminCenters } = useApi(canViewCenters ? '/admin/test-centers' : null);
 
   // Status update
   const [statusValue, setStatusValue] = useState('');
@@ -68,7 +66,6 @@ export default function AdminAppointmentDetailPage() {
   const [editForm, setEditForm] = useState({
     appointment_date: '',
     time_slot_id: '',
-    test_center_id: '',
     collection_method: 'lab_visit',
     collection_address: '',
     special_instructions: '',
@@ -79,7 +76,7 @@ export default function AdminAppointmentDetailPage() {
   const editSlotsUrl = editOpen && editForm.appointment_date ? '/public/time-slots' : null;
   const { data: editAvailability, loading: editSlotsLoading, error: editSlotsError, reload: reloadEditSlots } = useApi(
     editSlotsUrl,
-    { date: editForm.appointment_date, test_center_id: editForm.test_center_id || undefined }
+    { date: editForm.appointment_date }
   );
 
   // Payment modal
@@ -113,13 +110,6 @@ export default function AdminAppointmentDetailPage() {
   const latestPayment = appt?.payments?.[0] || null;
   const report = appt?.report || null;
   const sample = appt?.sample_collection || null;
-  const centerOptions = useMemo(() => {
-    const list = canViewCenters ? (adminCenters || []) : (meta?.test_centers || []);
-    if (appt && appt.test_center_id && !list.some((c) => Number(c.id) === Number(appt.test_center_id))) {
-      return [{ id: appt.test_center_id, name: appt.test_center?.name || `Test center #${appt.test_center_id}`, city: appt.test_center?.city, status: 'inactive' }, ...list];
-    }
-    return list;
-  }, [canViewCenters, adminCenters, meta, appt]);
   const canCancel = appt && !['cancelled', 'report_ready', 'report_delivered'].includes(appt.status);
   const canReschedule = appt && !['cancelled', 'report_delivered'].includes(appt.status);
 
@@ -199,7 +189,6 @@ export default function AdminAppointmentDetailPage() {
     setEditForm({
       appointment_date: startDate,
       time_slot_id: startDate === appt.appointment_date ? appt.time_slot_id : '',
-      test_center_id: appt.test_center_id ? String(appt.test_center_id) : '',
       collection_method: appt.collection_method,
       collection_address: appt.collection_address || '',
       special_instructions: appt.special_instructions || '',
@@ -213,7 +202,6 @@ export default function AdminAppointmentDetailPage() {
     e.preventDefault();
     const errs = {};
     if (!editForm.appointment_date) errs.appointment_date = 'Date is required.';
-    if (!editForm.test_center_id) errs.test_center_id = 'Test center is required.';
     if (!editForm.time_slot_id) errs.time_slot_id = 'Select a time slot.';
     if (editForm.collection_method === 'home_collection' && editForm.collection_address.trim().length < 5) {
       errs.collection_address = 'Enter the collection address.';
@@ -227,7 +215,6 @@ export default function AdminAppointmentDetailPage() {
       const payload = {
         appointment_date: editForm.appointment_date,
         time_slot_id: Number(editForm.time_slot_id),
-        test_center_id: Number(editForm.test_center_id),
         collection_method: editForm.collection_method,
         collection_address: editForm.collection_method === 'home_collection' ? editForm.collection_address.trim() : undefined,
         special_instructions: editForm.special_instructions.trim() || undefined,
@@ -241,6 +228,20 @@ export default function AdminAppointmentDetailPage() {
       setEditError(getErrorMessage(err));
     } finally {
       setEditSaving(false);
+    }
+  };
+
+  const collectorStatusAction = async (status) => {
+    setStatusSaving(true);
+    setStatusError('');
+    try {
+      await api.post(`/admin/appointments/${id}/status`, { status });
+      toast.success('Collection status updated.');
+      reload();
+    } catch (err) {
+      setStatusError(getErrorMessage(err));
+    } finally {
+      setStatusSaving(false);
     }
   };
 
@@ -395,6 +396,7 @@ export default function AdminAppointmentDetailPage() {
           <div><strong>${escapeHtml(appt.patient_name)}</strong></div>
           <div>${escapeHtml(appt.patient_mobile || '')}</div>
           <div>${escapeHtml(appt.patient_email || '')}</div>
+          ${appt.contact_name && appt.contact_name !== appt.patient_name ? `<div>Contact: ${escapeHtml(appt.contact_name)} · ${escapeHtml(appt.contact_mobile || '')}</div>` : ''}
         </div>
         <div class="box">
           <h4>Appointment</h4>
@@ -447,7 +449,7 @@ export default function AdminAppointmentDetailPage() {
           <h1 className="page-title">{appt.appointment_ref}</h1>
           <p className="page-sub">
             {appt.patient_name} · {formatDate(appt.appointment_date)} · {appt.time_slot_label}
-            {appt.test_center?.name ? ` · ${appt.test_center.name}` : ''} · Booked {formatDateTime(appt.created_at)}
+            {appt.contact_name && appt.contact_name !== appt.patient_name ? ` · Contact ${appt.contact_name}` : ''} · Booked {formatDateTime(appt.created_at)}
           </p>
         </div>
         <div className="head-actions">
@@ -502,7 +504,14 @@ export default function AdminAppointmentDetailPage() {
                           <div className="cell-sub">{item.item_type === 'package' ? 'Test package' : `Lab test${item.test_code ? ` · ${item.test_code}` : ''}`}</div>
                         </td>
                         <td>{item.sample_type || '—'}</td>
-                        <td style={{ textAlign: 'right' }}>{formatCurrency(item.price)}</td>
+                        <td style={{ textAlign: 'right' }}>
+                          <PriceBlock
+                            price={item.price}
+                            standard_amount={item.standard_amount}
+                            discount_percent={item.discount_percent}
+                            size="sm"
+                          />
+                        </td>
                       </tr>
                     ))}
                   </tbody>
@@ -685,6 +694,34 @@ export default function AdminAppointmentDetailPage() {
         </div>
 
         <aside className="stack">
+          {user?.role_name === 'collection_staff' && appt.status !== 'cancelled' && (
+            <div className="panel">
+              <div className="panel-head"><h2>Collection status</h2></div>
+              <div className="panel-body">
+                <p className="small-muted" style={{ marginBottom: '0.6rem' }}>
+                  Update your collection progress. Current status: <strong>{appt.status_label}</strong>
+                </p>
+                {appt.collection_method !== 'home_collection' ? (
+                  <p className="small-muted">On-the-way and arrived statuses apply to home collection bookings only.</p>
+                ) : (
+                  <div className="form-actions">
+                    {appt.status !== 'collector_on_the_way' && (
+                      <button type="button" className="btn btn-secondary btn-sm" onClick={() => collectorStatusAction('collector_on_the_way')} disabled={statusSaving}>
+                        On the way
+                      </button>
+                    )}
+                    {appt.status !== 'collector_arrived' && (
+                      <button type="button" className="btn btn-secondary btn-sm" onClick={() => collectorStatusAction('collector_arrived')} disabled={statusSaving}>
+                        Arrived
+                      </button>
+                    )}
+                  </div>
+                )}
+                {statusError && <div className="alert alert-error mt-1" role="alert">{statusError}</div>}
+              </div>
+            </div>
+          )}
+
           {hasPermission('appointments.status') && appt.status !== 'cancelled' && (
             <div className="panel">
               <div className="panel-head"><h2>Update status</h2></div>
@@ -760,11 +797,17 @@ export default function AdminAppointmentDetailPage() {
             <div className="panel-head"><h2><CalendarDays size={16} style={{ verticalAlign: '-3px', marginRight: 5 }} />Appointment</h2></div>
             <div className="panel-body">
               <div className="info-list">
-                <div className="row"><dt>Test center</dt><dd>{appt.test_center?.name || '—'}{appt.test_center?.city ? ` · ${appt.test_center.city}` : ''}</dd></div>
                 <div className="row"><dt>Date</dt><dd>{formatDate(appt.appointment_date)}</dd></div>
                 <div className="row"><dt>Time slot</dt><dd>{appt.time_slot_label}</dd></div>
                 <div className="row"><dt>Collection method</dt><dd>{appt.collection_method_label}</dd></div>
+                {appt.contact_name && <div className="row"><dt>Contact name</dt><dd>{appt.contact_name}</dd></div>}
+                {appt.contact_mobile && <div className="row"><dt>Contact mobile</dt><dd>{appt.contact_mobile}</dd></div>}
+                {appt.alternate_mobile && <div className="row"><dt>Alternate mobile</dt><dd>{appt.alternate_mobile}</dd></div>}
                 {appt.collection_address && <div className="row"><dt>Address</dt><dd>{appt.collection_address}</dd></div>}
+                {appt.collection_fee > 0 && <div className="row"><dt>Home collection fee</dt><dd>{formatCurrency(appt.collection_fee)}</dd></div>}
+                {appt.latitude !== null && appt.latitude !== undefined && (
+                  <div className="row"><dt>Location</dt><dd>{appt.latitude}, {appt.longitude}</dd></div>
+                )}
                 {appt.special_instructions && <div className="row"><dt>Special instructions</dt><dd>{appt.special_instructions}</dd></div>}
                 <div className="row"><dt>Booked by</dt><dd>{appt.booked_by_name || '—'}</dd></div>
                 <div className="row"><dt>Created</dt><dd>{formatDateTime(appt.created_at)}</dd></div>
@@ -859,31 +902,6 @@ export default function AdminAppointmentDetailPage() {
           {editError && <div className="alert alert-error" role="alert">{editError}</div>}
           <div className="form-grid">
             <div className="field">
-              <label htmlFor="rs-center">Test center *</label>
-              <select
-                id="rs-center"
-                className={`select ${editErrors.test_center_id ? 'has-error' : ''}`}
-                value={editForm.test_center_id}
-                disabled={lockedCenter}
-                onChange={(e) => {
-                  const newCenter = e.target.value;
-                  setEditForm((prev) => ({
-                    ...prev,
-                    test_center_id: newCenter,
-                    time_slot_id: newCenter === String(appt.test_center_id) ? prev.time_slot_id : '',
-                  }));
-                  setEditErrors((prev) => ({ ...prev, test_center_id: undefined, time_slot_id: undefined }));
-                }}
-              >
-                <option value="">Select a test center…</option>
-                {centerOptions.map((c) => (
-                  <option key={c.id} value={c.id}>{c.name}{c.city ? ` — ${c.city}` : ''}</option>
-                ))}
-              </select>
-              {editErrors.test_center_id && <span className="field-error">{editErrors.test_center_id}</span>}
-              {lockedCenter && <span className="hint">Test center accounts cannot move appointments to another center.</span>}
-            </div>
-            <div className="field">
               <label htmlFor="rs-date">Appointment date *</label>
               <input
                 id="rs-date"
@@ -921,7 +939,12 @@ export default function AdminAppointmentDetailPage() {
           {editSlotsError && <ErrorState error={editSlotsError} onRetry={reloadEditSlots} />}
           {editAvailability && !editSlotsLoading && !editSlotsError && (
             <>
-              {editAvailability.daily_remaining === 0 && <div className="alert alert-warn">Daily capacity is full for this date.</div>}
+              {editAvailability.blocked && (
+                <div className="alert alert-warn">
+                  No appointments are available on {formatDate(editForm.appointment_date)}{editAvailability.blocked_reason ? ` — ${editAvailability.blocked_reason}` : ''}. Choose another date.
+                </div>
+              )}
+              {!editAvailability.blocked && editAvailability.daily_remaining === 0 && <div className="alert alert-warn">Daily capacity is full for this date.</div>}
               <div className="slot-grid mb-2">
                 {editAvailability.slots.map((slot) => {
                   const isCurrent = Number(slot.id) === Number(appt.time_slot_id) && editForm.appointment_date === appt.appointment_date;

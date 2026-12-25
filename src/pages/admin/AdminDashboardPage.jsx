@@ -16,6 +16,7 @@ import {
   YAxis,
 } from 'recharts';
 import {
+  AlertTriangle,
   CalendarDays,
   CheckCircle2,
   ClipboardList,
@@ -24,6 +25,7 @@ import {
   FlaskConical,
   IndianRupee,
   Microscope,
+  Truck,
   XCircle,
 } from 'lucide-react';
 import useApi from '../../hooks/useApi';
@@ -32,22 +34,40 @@ import { ErrorState, LoadingState } from '../../components/common/States';
 import StatusBadge from '../../components/common/StatusBadge';
 
 const ICONS = {
+  total_tests: FlaskConical,
   total_appointments: CalendarDays,
   todays_appointments: Clock,
   upcoming_appointments: CalendarDays,
+  upcoming_home_collections: Truck,
   completed_appointments: CheckCircle2,
   cancelled_appointments: XCircle,
   pending_sample_collections: ClipboardList,
-  samples_received: FlaskConical,
+  completed_collections: CheckCircle2,
+  samples_received: Microscope,
   tests_in_progress: Microscope,
   reports_pending: FileText,
+  reports_ready: FileText,
   reports_completed: FileText,
   total_revenue: IndianRupee,
+  pricing_issues: AlertTriangle,
+  tests_below_minimum_margin: AlertTriangle,
   assigned_collections: ClipboardList,
   pending_collections: Clock,
   collected: CheckCircle2,
   not_collected: XCircle,
   todays_collections: CalendarDays,
+};
+
+const CARD_LINKS = {
+  total_tests: '/admin/tests',
+  total_appointments: '/admin/appointments',
+  upcoming_home_collections: '/admin/home-collections',
+  completed_collections: '/admin/home-collections',
+  samples_received: '/admin/samples',
+  reports_ready: '/admin/reports',
+  total_revenue: '/admin/payments',
+  pricing_issues: '/admin/pricing',
+  tests_below_minimum_margin: '/admin/pricing?pricing_status=below_minimum_margin',
 };
 
 const PIE_COLORS = ['#f26b0f', '#0b4ea2', '#3a9d32', '#f7a766', '#122a58', '#6f9fe0', '#8bc77f', '#f9c08c', '#0b1c3f'];
@@ -103,17 +123,25 @@ export default function AdminDashboardPage() {
       <div className="stats-grid">
         {cards.map((card) => {
           const Icon = ICONS[card.key] || CalendarDays;
-          return (
-            <div className="stat-card" key={card.key}>
+          const link = CARD_LINKS[card.key];
+          const body = (
+            <>
               <span className="stat-icon"><Icon size={19} /></span>
               <div>
                 <div className="stat-label">{card.label}</div>
                 <div className="stat-value">
                   {card.format === 'currency' ? formatCurrency(card.value) : card.value}
                 </div>
-                <div className="stat-hint">From database</div>
+                <div className="stat-hint">{link ? 'View details' : 'From database'}</div>
               </div>
-            </div>
+            </>
+          );
+          return link ? (
+            <Link to={link} className="stat-card stat-card-link" key={card.key} style={{ textDecoration: 'none', color: 'inherit' }}>
+              {body}
+            </Link>
+          ) : (
+            <div className="stat-card" key={card.key}>{body}</div>
           );
         })}
       </div>

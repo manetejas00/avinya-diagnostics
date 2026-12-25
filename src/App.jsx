@@ -16,6 +16,7 @@ import PackagesPage from './pages/public/PackagesPage';
 import PackageDetailPage from './pages/public/PackageDetailPage';
 import BookAppointmentPage from './pages/public/BookAppointmentPage';
 import HomeCollectionPage from './pages/public/HomeCollectionPage';
+import CartPage from './pages/public/CartPage';
 import ContactPage from './pages/public/ContactPage';
 import FaqsPage from './pages/public/FaqsPage';
 import TrackPage from './pages/public/TrackPage';
@@ -46,7 +47,9 @@ import AdminCategoriesPage from './pages/admin/AdminCategoriesPage';
 import AdminPackagesPage from './pages/admin/AdminPackagesPage';
 import AdminPatientsPage from './pages/admin/AdminPatientsPage';
 import AdminUsersPage from './pages/admin/AdminUsersPage';
-import AdminTestCentersPage from './pages/admin/AdminTestCentersPage';
+import AdminPricingPage from './pages/admin/AdminPricingPage';
+import AdminHomeCollectionsPage from './pages/admin/AdminHomeCollectionsPage';
+import AdminCollectorsPage from './pages/admin/AdminCollectorsPage';
 import AdminSettingsPage from './pages/admin/AdminSettingsPage';
 import AdminFaqsPage from './pages/admin/AdminFaqsPage';
 import AdminContactMessagesPage from './pages/admin/AdminContactMessagesPage';
@@ -80,6 +83,7 @@ export default function App() {
         <Route path="/packages" element={<PackagesPage />} />
         <Route path="/packages/:id" element={<PackageDetailPage />} />
         <Route path="/home-collection" element={<HomeCollectionPage />} />
+        <Route path="/cart" element={<CartPage />} />
         <Route path="/contact" element={<ContactPage />} />
         <Route path="/faqs" element={<FaqsPage />} />
         <Route path="/track" element={<TrackPage />} />
@@ -132,15 +136,17 @@ export default function App() {
         <Route path="appointments" element={<RequireAuth permission="appointments.view"><AdminAppointmentsPage /></RequireAuth>} />
         <Route path="appointments/new" element={<RequireAuth permission="appointments.create"><AdminAppointmentNewPage /></RequireAuth>} />
         <Route path="appointments/:id" element={<RequireAuth permission="appointments.view"><AdminAppointmentDetailPage /></RequireAuth>} />
+        <Route path="home-collections" element={<RequireAuth permission="appointments.view"><AdminHomeCollectionsPage /></RequireAuth>} />
         <Route path="samples" element={<RequireAuth permission="samples.view"><AdminSamplesPage /></RequireAuth>} />
         <Route path="reports" element={<RequireAuth permission="reports.view"><AdminReportsPage /></RequireAuth>} />
         <Route path="payments" element={<RequireAuth permission="payments.view"><AdminPaymentsPage /></RequireAuth>} />
         <Route path="tests" element={<RequireAuth permission="tests.view"><AdminTestsPage /></RequireAuth>} />
+        <Route path="pricing" element={<RequireAuth permission="pricing.view"><AdminPricingPage /></RequireAuth>} />
         <Route path="categories" element={<RequireAuth permission="tests.view"><AdminCategoriesPage /></RequireAuth>} />
         <Route path="packages" element={<RequireAuth permission="tests.view"><AdminPackagesPage /></RequireAuth>} />
         <Route path="patients" element={<RequireAuth permission="patients.view"><AdminPatientsPage /></RequireAuth>} />
         <Route path="users" element={<RequireAuth permission="users.view"><AdminUsersPage /></RequireAuth>} />
-        <Route path="test-centers" element={<RequireAuth permission="centers.view"><AdminTestCentersPage /></RequireAuth>} />
+        <Route path="collectors" element={<RequireAuth permission="users.view"><AdminCollectorsPage /></RequireAuth>} />
         <Route path="settings" element={<RequireAuth permission="settings.view"><AdminSettingsPage /></RequireAuth>} />
         <Route path="faqs" element={<RequireAuth permission="settings.view"><AdminFaqsPage /></RequireAuth>} />
         <Route path="contact-messages" element={<RequireAuth permission="contact.view"><AdminContactMessagesPage /></RequireAuth>} />

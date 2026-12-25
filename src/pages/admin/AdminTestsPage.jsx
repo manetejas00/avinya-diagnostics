@@ -5,10 +5,12 @@ import { FlaskConical, Pencil, Plus, Search, Trash2 } from 'lucide-react';
 import useApi from '../../hooks/useApi';
 import { useAuth } from '../../context/AuthContext';
 import api, { formatCurrency, getErrorMessage, getFieldErrors } from '../../lib/api';
+import { computePricing, markupFromSelling, sellingFromMarkup, MIN_PROFIT_MARGIN_PERCENT } from '../../lib/pricing';
 import { EmptyState, ErrorState, LoadingState } from '../../components/common/States';
 import StatusBadge from '../../components/common/StatusBadge';
 import Pagination from '../../components/common/Pagination';
 import Modal from '../../components/common/Modal';
+import PricingCalculator from '../../components/common/PricingCalculator';
 
 const emptyTest = {
   category_id: '',
@@ -18,7 +20,10 @@ const emptyTest = {
   sample_type: '',
   preparation_instructions: '',
   report_turnaround_hours: 24,
-  price: '',
+  net_amount: '',
+  standard_amount: '',
+  markup_percent: 50,
+  selling_amount: '',
   home_collection_available: true,
   is_popular: false,
   status: 'active',
@@ -37,6 +42,7 @@ export function CatalogueTabs({ active }) {
 export default function AdminTestsPage() {
   const { hasPermission } = useAuth();
   const canManage = hasPermission('tests.manage');
+  const canPrice = hasPermission('pricing.manage');
   const [searchInput, setSearchInput] = useState('');
   const [filters, setFilters] = useState({ search: '', status: '', category_id: '' });
   const [page, setPage] = useState(1);
@@ -79,7 +85,10 @@ export default function AdminTestsPage() {
       sample_type: test.sample_type || '',
       preparation_instructions: test.preparation_instructions || '',
       report_turnaround_hours: test.report_turnaround_hours,
-      price: test.price,
+      net_amount: test.net_amount ?? '',
+      standard_amount: test.standard_amount ?? '',
+      markup_percent: test.markup_percent ?? 50,
+      selling_amount: test.selling_amount ?? test.price ?? '',
       home_collection_available: Number(test.home_collection_available) === 1,
       is_popular: Number(test.is_popular) === 1,
       status: test.status,
@@ -95,6 +104,21 @@ export default function AdminTestsPage() {
     setErrors((prev) => ({ ...prev, [name]: undefined }));
   };
 
+  const onPricingFieldChange = (field, value) => {
+    setForm((prev) => {
+      const next = { ...prev, [field]: value };
+      if (field === 'net_amount' || field === 'markup_percent') {
+        const selling = sellingFromMarkup(next.net_amount, next.markup_percent);
+        if (selling !== '') next.selling_amount = selling;
+      } else if (field === 'selling_amount') {
+        const markup = markupFromSelling(next.net_amount, next.selling_amount);
+        if (markup !== '') next.markup_percent = markup;
+      }
+      return next;
+    });
+    setErrors((prev) => ({ ...prev, [field]: undefined, price: undefined, selling_amount: undefined }));
+  };
+
   const save = async (e) => {
     e.preventDefault();
     const errs = {};
@@ -102,8 +126,19 @@ export default function AdminTestsPage() {
     if (!form.code.trim()) errs.code = 'Code is required.';
     if (!form.name.trim()) errs.name = 'Name is required.';
     if (!form.sample_type.trim()) errs.sample_type = 'Sample type is required.';
-    if (form.price === '' || Number.isNaN(Number(form.price)) || Number(form.price) < 0) errs.price = 'Enter a valid price.';
     if (!form.report_turnaround_hours || Number(form.report_turnaround_hours) < 1) errs.report_turnaround_hours = 'Enter turnaround hours.';
+    if (canPrice) {
+      const calc = computePricing(form);
+      const legacyIncomplete = Boolean(editing && editing.status === 'active' && editing.pricing_status === 'incomplete');
+      if (calc.status === 'below_minimum_margin') {
+        const msg = `Profit margin is ${calc.margin.toFixed(2)}%, below the minimum ${MIN_PROFIT_MARGIN_PERCENT}%. Increase the markup or selling amount.`;
+        errs.selling_amount = msg;
+        errs.markup_percent = msg;
+      }
+      if (calc.status === 'incomplete' && form.status === 'active' && !legacyIncomplete) {
+        errs.net_amount = 'Enter the Net Amount so a valid profit margin can be calculated before publishing this test.';
+      }
+    }
     setErrors(errs);
     if (Object.keys(errs).length) return;
 
@@ -118,11 +153,16 @@ export default function AdminTestsPage() {
         sample_type: form.sample_type.trim(),
         preparation_instructions: form.preparation_instructions.trim() || undefined,
         report_turnaround_hours: Number(form.report_turnaround_hours),
-        price: Number(form.price),
         home_collection_available: form.home_collection_available ? 1 : 0,
         is_popular: form.is_popular ? 1 : 0,
         status: form.status,
       };
+      if (canPrice) {
+        payload.net_amount = form.net_amount === '' ? null : Number(form.net_amount);
+        payload.standard_amount = form.standard_amount === '' ? null : Number(form.standard_amount);
+        payload.markup_percent = Number(form.markup_percent);
+        payload.selling_amount = form.selling_amount === '' ? 0 : Number(form.selling_amount);
+      }
       if (editing) await api.put(`/admin/tests/${editing.id}`, payload);
       else await api.post('/admin/tests', payload);
       toast.success(editing ? 'Test updated.' : 'Test created.');
@@ -210,7 +250,9 @@ export default function AdminTestsPage() {
                     <th>Test</th>
                     <th>Category</th>
                     <th>Sample type</th>
-                    <th style={{ textAlign: 'right' }}>Price</th>
+                    <th style={{ textAlign: 'right' }}>Selling price</th>
+                    {canPrice && <th style={{ textAlign: 'right' }}>Margin</th>}
+                    {canPrice && <th>Pricing</th>}
                     <th>Turnaround</th>
                     <th>Home collection</th>
                     <th>Status</th>
@@ -227,6 +269,18 @@ export default function AdminTestsPage() {
                       <td>{t.category_name}</td>
                       <td>{t.sample_type}</td>
                       <td style={{ textAlign: 'right', fontWeight: 700 }}>{formatCurrency(t.price)}</td>
+                      {canPrice && (
+                        <td style={{ textAlign: 'right' }}>
+                          {t.profit_margin_percent !== null && t.profit_margin_percent !== undefined ? `${Number(t.profit_margin_percent).toFixed(2)}%` : '—'}
+                        </td>
+                      )}
+                      {canPrice && (
+                        <td>
+                          <span className={`pricing-pill pricing-pill-${t.pricing_status === 'valid' ? 'valid' : t.pricing_status === 'below_minimum_margin' ? 'danger' : 'warn'}`}>
+                            {t.pricing_status_label}
+                          </span>
+                        </td>
+                      )}
                       <td>~{t.report_turnaround_hours}h</td>
                       <td><StatusBadge status={Number(t.home_collection_available) === 1 ? 'active' : 'inactive'} label={Number(t.home_collection_available) === 1 ? 'Available' : 'Lab visit only'} /></td>
                       <td><StatusBadge status={t.status} /></td>
@@ -294,11 +348,6 @@ export default function AdminTestsPage() {
               {errors.sample_type && <span className="field-error">{errors.sample_type}</span>}
             </div>
             <div className="field">
-              <label htmlFor="t-price">Price (₹) *</label>
-              <input id="t-price" name="price" type="number" step="0.01" min="0" className={`input ${errors.price ? 'has-error' : ''}`} value={form.price} onChange={onChange} />
-              {errors.price && <span className="field-error">{errors.price}</span>}
-            </div>
-            <div className="field">
               <label htmlFor="t-tat">Report turnaround (hours) *</label>
               <input id="t-tat" name="report_turnaround_hours" type="number" min="1" max="720" className={`input ${errors.report_turnaround_hours ? 'has-error' : ''}`} value={form.report_turnaround_hours} onChange={onChange} />
               {errors.report_turnaround_hours && <span className="field-error">{errors.report_turnaround_hours}</span>}
@@ -314,6 +363,18 @@ export default function AdminTestsPage() {
               <label htmlFor="t-prep">Preparation instructions</label>
               <textarea id="t-prep" name="preparation_instructions" className="textarea" value={form.preparation_instructions} onChange={onChange} maxLength={5000} placeholder="Fasting advice, sample collection notes, etc." />
             </div>
+            {canPrice && (
+              <div className="field span-2">
+                <PricingCalculator value={form} errors={errors} onFieldChange={onPricingFieldChange} disabled={saving} />
+              </div>
+            )}
+            {!canPrice && (
+              <div className="field span-2">
+                <div className="alert alert-info" style={{ marginBottom: 0 }}>
+                  <span>Pricing fields (Net Amount, Markup, Profit, Margin) are visible to administrators with pricing permission only. Current selling price: {formatCurrency(editing?.price ?? 0)}.</span>
+                </div>
+              </div>
+            )}
             <div className="field">
               <label className="check-row">
                 <input type="checkbox" name="home_collection_available" checked={form.home_collection_available} onChange={onChange} /> Home collection available

@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
-import { Clock, Pencil, Plus, Save, Settings, Trash2 } from 'lucide-react';
+import { CalendarOff, Clock, Pencil, Plus, Save, Settings, Trash2 } from 'lucide-react';
 import useApi from '../../hooks/useApi';
 import { useAuth } from '../../context/AuthContext';
-import api, { formatTime, getErrorMessage, getFieldErrors } from '../../lib/api';
+import api, { formatDate, formatTime, getErrorMessage, getFieldErrors, todayISO } from '../../lib/api';
 import { ErrorState, LoadingState } from '../../components/common/States';
 import StatusBadge from '../../components/common/StatusBadge';
 import Modal from '../../components/common/Modal';
@@ -32,6 +32,8 @@ export default function AdminSettingsPage() {
         facebook_url: settings.facebook_url || '',
         lab_address: settings.lab_address || '',
         lab_email: settings.lab_email || '',
+        lab_operating_hours: settings.lab_operating_hours || '',
+        report_contact_info: settings.report_contact_info || '',
         daily_capacity: settings.daily_capacity,
         home_collection_enabled: Boolean(settings.home_collection_enabled),
         home_collection_charge: settings.home_collection_charge,
@@ -158,6 +160,49 @@ export default function AdminSettingsPage() {
     }
   };
 
+  // Holidays / unavailable dates
+  const { data: blockedDates, loading: blockedLoading, error: blockedError, reload: reloadBlocked } = useApi('/admin/blocked-dates');
+  const [blockedForm, setBlockedForm] = useState({ blocked_date: '', reason: '' });
+  const [blockedFormError, setBlockedFormError] = useState('');
+  const [blockedSaving, setBlockedSaving] = useState(false);
+  const [blockedDeleteId, setBlockedDeleteId] = useState(null);
+
+  const addBlockedDate = async (e) => {
+    e.preventDefault();
+    if (!blockedForm.blocked_date) {
+      setBlockedFormError('Choose a date to mark unavailable.');
+      return;
+    }
+    setBlockedSaving(true);
+    setBlockedFormError('');
+    try {
+      await api.post('/admin/blocked-dates', {
+        blocked_date: blockedForm.blocked_date,
+        reason: blockedForm.reason.trim() || undefined,
+      });
+      toast.success('Date marked unavailable.');
+      setBlockedForm({ blocked_date: '', reason: '' });
+      reloadBlocked();
+    } catch (err) {
+      setBlockedFormError(getErrorMessage(err, 'Could not block this date.'));
+    } finally {
+      setBlockedSaving(false);
+    }
+  };
+
+  const removeBlockedDate = async (id) => {
+    setBlockedDeleteId(id);
+    try {
+      await api.delete(`/admin/blocked-dates/${id}`);
+      toast.success('Blocked date removed.');
+      reloadBlocked();
+    } catch (err) {
+      toast.error(getErrorMessage(err, 'Could not remove the blocked date.'));
+    } finally {
+      setBlockedDeleteId(null);
+    }
+  };
+
   return (
     <>
       <div className="page-head">
@@ -170,6 +215,7 @@ export default function AdminSettingsPage() {
       <div className="tabs">
         <button type="button" className={`tab ${tab === 'settings' ? 'active' : ''}`} onClick={() => setTab('settings')}>Laboratory settings</button>
         <button type="button" className={`tab ${tab === 'slots' ? 'active' : ''}`} onClick={() => setTab('slots')}>Time slots</button>
+        <button type="button" className={`tab ${tab === 'holidays' ? 'active' : ''}`} onClick={() => setTab('holidays')}>Holidays &amp; unavailable dates</button>
       </div>
 
       {tab === 'settings' && (
@@ -216,6 +262,15 @@ export default function AdminSettingsPage() {
                           <label htmlFor="s-address">Laboratory address (optional)</label>
                           <textarea id="s-address" name="lab_address" className="textarea" value={form.lab_address} onChange={onChange} disabled={!canManage} maxLength={500} placeholder="Only publish an address if officially confirmed" />
                           <span className="hint">Leave blank if the laboratory address is not yet confirmed for public display.</span>
+                        </div>
+                        <div className="field span-2">
+                          <label htmlFor="s-hours">Operating hours (optional)</label>
+                          <input id="s-hours" name="lab_operating_hours" className="input" value={form.lab_operating_hours} onChange={onChange} disabled={!canManage} maxLength={190} placeholder="e.g. Mon–Sat, 7:00 AM – 8:00 PM" />
+                          <span className="hint">Shown as laboratory information where configured. Leave blank if not confirmed.</span>
+                        </div>
+                        <div className="field span-2">
+                          <label htmlFor="s-report-contact">Report contact information (optional)</label>
+                          <textarea id="s-report-contact" name="report_contact_info" className="textarea" value={form.report_contact_info} onChange={onChange} disabled={!canManage} maxLength={500} placeholder="Contact details printed on reports / invoices for report queries" />
                         </div>
                       </div>
                     </div>
@@ -333,6 +388,92 @@ export default function AdminSettingsPage() {
             </div>
           </div>
           <p className="small-muted">Slots with existing appointments cannot be deleted; mark them inactive instead.</p>
+        </>
+      )}
+
+      {tab === 'holidays' && (
+        <>
+          {canManage && (
+            <div className="panel">
+              <div className="panel-head">
+                <h2><CalendarOff size={17} style={{ verticalAlign: '-3px', marginRight: 5 }} />Mark a date unavailable (laboratory holiday)</h2>
+              </div>
+              <div className="panel-body">
+                <form className="filters-row" onSubmit={addBlockedDate} noValidate>
+                  <div className="field">
+                    <label className="field-label" htmlFor="bd-date">Date *</label>
+                    <input
+                      id="bd-date"
+                      type="date"
+                      className="input"
+                      min={todayISO()}
+                      value={blockedForm.blocked_date}
+                      onChange={(e) => { setBlockedForm((p) => ({ ...p, blocked_date: e.target.value })); setBlockedFormError(''); }}
+                    />
+                  </div>
+                  <div className="field" style={{ flex: '1 1 260px' }}>
+                    <label className="field-label" htmlFor="bd-reason">Reason (optional)</label>
+                    <input
+                      id="bd-reason"
+                      className="input"
+                      value={blockedForm.reason}
+                      onChange={(e) => setBlockedForm((p) => ({ ...p, reason: e.target.value }))}
+                      maxLength={190}
+                      placeholder="e.g. Public holiday, maintenance"
+                    />
+                  </div>
+                  <button type="submit" className="btn btn-primary" disabled={blockedSaving}>
+                    <Plus size={15} /> {blockedSaving ? 'Saving…' : 'Mark unavailable'}
+                  </button>
+                </form>
+                {blockedFormError && <div className="alert alert-error mt-1" role="alert">{blockedFormError}</div>}
+                <p className="small-muted" style={{ marginTop: '0.6rem', marginBottom: 0 }}>
+                  Customers cannot book any collection on these dates. Home collections already scheduled on a newly blocked date are not cancelled automatically — reschedule or cancel them from the booking.
+                </p>
+              </div>
+            </div>
+          )}
+
+          <div className="panel">
+            <div className="panel-head"><h2>Unavailable dates</h2></div>
+            <div className="panel-body" style={{ padding: 0 }}>
+              {blockedLoading && <LoadingState label="Loading blocked dates…" />}
+              {blockedError && <ErrorState error={blockedError} onRetry={reloadBlocked} />}
+              {!blockedLoading && !blockedError && blockedDates && (
+                <div className="table-wrap" style={{ border: 'none', boxShadow: 'none', borderRadius: 0 }}>
+                  <table className="data-table">
+                    <thead>
+                      <tr>
+                        <th>Date</th>
+                        <th>Reason</th>
+                        <th>Added by</th>
+                        <th>Added at</th>
+                        <th />
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {blockedDates.length === 0 && <tr><td colSpan={5} className="table-empty">No blocked dates configured.</td></tr>}
+                      {blockedDates.map((b) => (
+                        <tr key={b.id}>
+                          <td className="cell-strong">{formatDate(b.blocked_date)}</td>
+                          <td>{b.reason || '—'}</td>
+                          <td>{b.created_by_name || '—'}</td>
+                          <td>{formatDate(b.created_at)}</td>
+                          <td>
+                            {canManage && (
+                              <button type="button" className="btn btn-danger btn-sm" onClick={() => removeBlockedDate(b.id)} disabled={blockedDeleteId === b.id}>
+                                <Trash2 size={13} /> Remove
+                              </button>
+                            )}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </div>
+          </div>
         </>
       )}
 

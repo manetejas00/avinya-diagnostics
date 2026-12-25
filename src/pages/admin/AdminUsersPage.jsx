@@ -14,7 +14,6 @@ const emptyUser = {
   email: '',
   phone: '',
   role_id: '',
-  test_center_id: '',
   status: 'active',
   password: '',
   password_confirmation: '',
@@ -35,7 +34,6 @@ export default function AdminUsersPage() {
     per_page: 15,
   });
   const { data: roles } = useApi('/admin/roles');
-  const { data: centers } = useApi(hasPermission('centers.view') ? '/admin/test-centers' : null);
 
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState(null);
@@ -69,12 +67,6 @@ export default function AdminUsersPage() {
     return list.filter((r) => !['super_admin', 'lab_admin'].includes(r.name));
   }, [roles, currentUser]);
 
-  const selectedRole = useMemo(
-    () => (roles || []).find((r) => Number(r.id) === Number(form.role_id)),
-    [roles, form.role_id]
-  );
-  const needsCenter = selectedRole?.name === 'test_center';
-
   const openNew = () => {
     setEditing(null);
     setForm({ ...emptyUser, role_id: pickableRoles[0]?.id || '' });
@@ -90,7 +82,6 @@ export default function AdminUsersPage() {
       email: u.email,
       phone: u.phone || '',
       role_id: u.role_id,
-      test_center_id: u.test_center_id ? String(u.test_center_id) : '',
       status: u.status,
       password: '',
       password_confirmation: '',
@@ -113,7 +104,6 @@ export default function AdminUsersPage() {
     else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) errs.email = 'Enter a valid email address.';
     if (!form.phone.trim()) errs.phone = 'Phone is required.';
     if (!form.role_id) errs.role_id = 'Select a role.';
-    if (needsCenter && !form.test_center_id) errs.test_center_id = 'Select a test center for this account.';
     if (!editing) {
       if (!form.password) errs.password = 'Password is required.';
       else if (form.password.length < 8) errs.password = 'Password must be at least 8 characters.';
@@ -131,7 +121,6 @@ export default function AdminUsersPage() {
           email: form.email.trim(),
           phone: form.phone.trim(),
           role_id: Number(form.role_id),
-          test_center_id: needsCenter ? Number(form.test_center_id) : undefined,
           status: form.status,
         });
       } else {
@@ -140,7 +129,6 @@ export default function AdminUsersPage() {
           email: form.email.trim(),
           phone: form.phone.trim(),
           role_id: Number(form.role_id),
-          test_center_id: needsCenter ? Number(form.test_center_id) : undefined,
           status: form.status,
           password: form.password,
           password_confirmation: form.password_confirmation,
@@ -208,7 +196,7 @@ export default function AdminUsersPage() {
       <div className="page-head">
         <div>
           <h1 className="page-title">Staff &amp; users</h1>
-          <p className="page-sub">Manage Admin, CRM, Test Center, lab technician and sample collection staff accounts.</p>
+          <p className="page-sub">Manage Admin, CRM, lab technician and sample collection staff accounts.</p>
         </div>
         <div className="head-actions">
           {canManage && <button type="button" className="btn btn-primary" onClick={openNew}><Plus size={15} /> New staff user</button>}
@@ -257,7 +245,6 @@ export default function AdminUsersPage() {
                     <th>Email</th>
                     <th>Phone</th>
                     <th>Role</th>
-                    <th>Test center</th>
                     <th>Status</th>
                     <th>Collection profile</th>
                     <th>Last login</th>
@@ -274,7 +261,6 @@ export default function AdminUsersPage() {
                       <td>{u.email}</td>
                       <td>{u.phone || '—'}</td>
                       <td><span className="badge badge-teal">{u.role_label}</span></td>
-                      <td>{u.test_center_id ? (u.test_center_name || `Center #${u.test_center_id}`) : '—'}</td>
                       <td><StatusBadge status={u.status} /></td>
                       <td>
                         {u.collection_staff_id ? (
@@ -380,29 +366,8 @@ export default function AdminUsersPage() {
                 )}
               </select>
               {errors.role_id && <span className="field-error">{errors.role_id}</span>}
-              <span className="hint">Collection staff get a collection profile; Test Center accounts are linked to one center.</span>
+              <span className="hint">Collection staff get a collection profile automatically and can be assigned to home collections.</span>
             </div>
-            {needsCenter && (
-              <div className="field">
-                <label htmlFor="us-center">Test center *</label>
-                <select
-                  id="us-center"
-                  name="test_center_id"
-                  className={`select ${errors.test_center_id ? 'has-error' : ''}`}
-                  value={form.test_center_id}
-                  onChange={onChange}
-                >
-                  <option value="">Select a test center…</option>
-                  {(centers || []).map((c) => (
-                    <option key={c.id} value={c.id}>
-                      {c.name}{c.city ? ` — ${c.city}` : ''}{c.status !== 'active' ? ' (inactive)' : ''}
-                    </option>
-                  ))}
-                </select>
-                {errors.test_center_id && <span className="field-error">{errors.test_center_id}</span>}
-                <span className="hint">This account will only see and manage appointments belonging to this center.</span>
-              </div>
-            )}
             <div className="field">
               <label htmlFor="us-status">Status</label>
               <select id="us-status" name="status" className="select" value={form.status} onChange={onChange} disabled={Boolean(editing && editing.id === currentUser?.id)}>

@@ -7,13 +7,23 @@ import useApi from '../../hooks/useApi';
 import { ErrorState, LoadingState } from '../../components/common/States';
 import { useAuth } from '../../context/AuthContext';
 
+const EMPTY_HOME_ADDRESS = {
+  contact_mobile: '',
+  address_flat: '',
+  address_building: '',
+  address_street: '',
+  address_area: '',
+  address_city: '',
+  address_state: '',
+  address_pincode: '',
+};
+
 export default function AdminAppointmentNewPage() {
-  const { user, hasPermission } = useAuth();
+  const { hasPermission } = useAuth();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const prePatientId = searchParams.get('patient_id');
   const preLeadId = searchParams.get('lead_id');
-  const lockedCenter = user?.role_name === 'test_center';
 
   const [patientMode, setPatientMode] = useState('existing');
   const [patientSearch, setPatientSearch] = useState('');
@@ -26,10 +36,9 @@ export default function AdminAppointmentNewPage() {
   const [packageIds, setPackageIds] = useState([]);
 
   const [date, setDate] = useState(todayISO());
-  const [centerId, setCenterId] = useState(lockedCenter ? String(user?.test_center_id || '') : '');
   const [slotId, setSlotId] = useState(null);
   const [method, setMethod] = useState('lab_visit');
-  const [address, setAddress] = useState('');
+  const [homeAddress, setHomeAddress] = useState(EMPTY_HOME_ADDRESS);
   const [instructions, setInstructions] = useState('');
   const [paymentMethod, setPaymentMethod] = useState('pay_at_lab');
 
@@ -43,8 +52,7 @@ export default function AdminAppointmentNewPage() {
   const patientsSearchUrl = patientMode === 'existing' && patientQuery.trim() ? '/admin/patients' : null;
   const { data: patientResults, loading: patientsLoading } = useApi(patientsSearchUrl, { search: patientQuery.trim(), per_page: 10 });
   const slotsUrl = date ? '/public/time-slots' : null;
-  const { data: availability, loading: slotsLoading, error: slotsError, reload: reloadSlots } = useApi(slotsUrl, { date, test_center_id: centerId || undefined });
-  const centers = meta?.test_centers || [];
+  const { data: availability, loading: slotsLoading, error: slotsError, reload: reloadSlots } = useApi(slotsUrl, { date });
 
   // Only active tests (admin tests endpoint includes inactive)
   const tests = useMemo(() => (testsData?.items || []).filter((t) => t.status === 'active'), [testsData]);
@@ -60,12 +68,6 @@ export default function AdminAppointmentNewPage() {
       .catch(() => {});
     return () => { active = false; };
   }, [prePatientId, selectedPatient]);
-
-  useEffect(() => {
-    if (lockedCenter && !centerId && user?.test_center_id) {
-      setCenterId(String(user.test_center_id));
-    }
-  }, [lockedCenter, centerId, user?.test_center_id]);
 
   useEffect(() => {
     if (!availability) return;
@@ -106,6 +108,10 @@ export default function AdminAppointmentNewPage() {
 
   const toggleTest = (id) => setTestIds((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
   const togglePackage = (id) => setPackageIds((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
+  const setHomeField = (key, value) => {
+    setHomeAddress((prev) => ({ ...prev, [key]: value }));
+    setErrors((prev) => ({ ...prev, [key]: undefined }));
+  };
 
   const submit = async (e) => {
     e.preventDefault();
@@ -119,10 +125,18 @@ export default function AdminAppointmentNewPage() {
       else if (!/^[0-9+\-\s]{7,20}$/.test(newPatient.mobile.trim())) next.mobile = 'Enter a valid mobile number.';
     }
     if (testIds.length + packageIds.length === 0) next.items = 'Select at least one test or package.';
-    if (!centerId) next.test_center_id = 'Select a test center.';
     if (!date) next.appointment_date = 'Appointment date is required.';
     if (!slotId) next.time_slot_id = 'Select an available time slot.';
-    if (method === 'home_collection' && address.trim().length < 5) next.collection_address = 'Enter the collection address.';
+    if (method === 'home_collection') {
+      const mobile = homeAddress.contact_mobile.trim() || (patientMode === 'existing' ? selectedPatient?.mobile : newPatient.mobile) || '';
+      if (!mobile) next.contact_mobile = 'Enter the contact mobile number for collection.';
+      if (!homeAddress.address_flat.trim()) next.address_flat = 'Flat / house number is required.';
+      if (!homeAddress.address_area.trim()) next.address_area = 'Area / locality is required.';
+      if (!homeAddress.address_city.trim()) next.address_city = 'City is required.';
+      if (!homeAddress.address_state.trim()) next.address_state = 'State is required.';
+      if (!homeAddress.address_pincode.trim()) next.address_pincode = 'PIN code is required.';
+      else if (!/^[1-9][0-9]{5}$/.test(homeAddress.address_pincode.trim())) next.address_pincode = 'Enter a valid 6-digit PIN code.';
+    }
     setErrors(next);
     if (Object.keys(next).length > 0) return;
 
@@ -131,15 +145,25 @@ export default function AdminAppointmentNewPage() {
       const payload = {
         appointment_date: date,
         time_slot_id: Number(slotId),
-        test_center_id: Number(centerId),
         collection_method: method,
-        collection_address: method === 'home_collection' ? address.trim() : undefined,
         special_instructions: instructions.trim() || undefined,
         payment_method: paymentMethod,
         test_ids: testIds.map(Number),
         package_ids: packageIds.map(Number),
         lead_id: preLeadId ? Number(preLeadId) : undefined,
       };
+      if (method === 'home_collection') {
+        Object.assign(payload, {
+          contact_mobile: homeAddress.contact_mobile.trim() || (patientMode === 'existing' ? selectedPatient?.mobile : newPatient.mobile) || undefined,
+          address_flat: homeAddress.address_flat.trim(),
+          address_building: homeAddress.address_building.trim() || undefined,
+          address_street: homeAddress.address_street.trim() || undefined,
+          address_area: homeAddress.address_area.trim(),
+          address_city: homeAddress.address_city.trim(),
+          address_state: homeAddress.address_state.trim(),
+          address_pincode: homeAddress.address_pincode.trim(),
+        });
+      }
       if (patientMode === 'existing') {
         payload.patient_id = Number(selectedPatient.id);
       } else {
@@ -338,32 +362,6 @@ export default function AdminAppointmentNewPage() {
               <div className="panel-body">
                 <div className="form-grid">
                   <div className="field">
-                    <label htmlFor="aa-center">Test center *</label>
-                    <select
-                      id="aa-center"
-                      className={`select ${errors.test_center_id ? 'has-error' : ''}`}
-                      value={centerId}
-                      disabled={lockedCenter}
-                      onChange={(e) => {
-                        setCenterId(e.target.value);
-                        setSlotId(null);
-                        setErrors((prev) => ({ ...prev, test_center_id: undefined, time_slot_id: undefined }));
-                      }}
-                    >
-                      <option value="">Select a test center…</option>
-                      {centers.map((center) => (
-                        <option key={center.id} value={center.id}>
-                          {center.name}{center.city ? ` — ${center.city}` : ''}
-                        </option>
-                      ))}
-                      {lockedCenter && centerId && !centers.some((c) => Number(c.id) === Number(centerId)) && (
-                        <option value={centerId}>{user?.test_center_name || `Test center #${centerId}`}</option>
-                      )}
-                    </select>
-                    {errors.test_center_id && <span className="field-error">{errors.test_center_id}</span>}
-                    {lockedCenter && <span className="hint">Appointments are always created for your own test center.</span>}
-                  </div>
-                  <div className="field">
                     <label htmlFor="aa-date"><CalendarDays size={14} style={{ verticalAlign: '-2px', marginRight: 4 }} />Appointment date *</label>
                     <input id="aa-date" type="date" className={`input ${errors.appointment_date ? 'has-error' : ''}`} min={todayISO()} value={date} onChange={(e) => { setDate(e.target.value); setSlotId(null); setErrors((prev) => ({ ...prev, appointment_date: undefined })); }} />
                     {errors.appointment_date && <span className="field-error">{errors.appointment_date}</span>}
@@ -383,18 +381,64 @@ export default function AdminAppointmentNewPage() {
                   </div>
                 </div>
                 {method === 'home_collection' && (
-                  <div className="field">
-                    <label htmlFor="aa-address"><MapPin size={14} style={{ verticalAlign: '-2px', marginRight: 4 }} />Collection address *</label>
-                    <textarea id="aa-address" className={`textarea ${errors.collection_address ? 'has-error' : ''}`} value={address} onChange={(e) => setAddress(e.target.value)} maxLength={500} placeholder="House / flat, building, area, city, state, pincode" />
-                    {errors.collection_address && <span className="field-error">{errors.collection_address}</span>}
-                  </div>
+                  <>
+                    <div className="form-section-title" style={{ marginTop: '0.8rem' }}>
+                      <MapPin size={15} style={{ verticalAlign: '-2px', marginRight: 5 }} />
+                      Home collection address
+                    </div>
+                    <div className="form-grid">
+                      <div className="field">
+                        <label htmlFor="aa-contact-mobile">Contact mobile *</label>
+                        <input id="aa-contact-mobile" className={`input ${errors.contact_mobile ? 'has-error' : ''}`} value={homeAddress.contact_mobile} onChange={(e) => setHomeField('contact_mobile', e.target.value)} placeholder={patientMode === 'existing' ? (selectedPatient?.mobile || '') : (newPatient.mobile || '')} maxLength={20} inputMode="tel" />
+                        {errors.contact_mobile && <span className="field-error">{errors.contact_mobile}</span>}
+                      </div>
+                      <div className="field">
+                        <label htmlFor="aa-flat">Flat / house number *</label>
+                        <input id="aa-flat" className={`input ${errors.address_flat ? 'has-error' : ''}`} value={homeAddress.address_flat} onChange={(e) => setHomeField('address_flat', e.target.value)} maxLength={100} />
+                        {errors.address_flat && <span className="field-error">{errors.address_flat}</span>}
+                      </div>
+                      <div className="field">
+                        <label htmlFor="aa-building">Building / society</label>
+                        <input id="aa-building" className="input" value={homeAddress.address_building} onChange={(e) => setHomeField('address_building', e.target.value)} maxLength={150} />
+                      </div>
+                      <div className="field">
+                        <label htmlFor="aa-street">Street</label>
+                        <input id="aa-street" className="input" value={homeAddress.address_street} onChange={(e) => setHomeField('address_street', e.target.value)} maxLength={190} />
+                      </div>
+                      <div className="field">
+                        <label htmlFor="aa-area">Area / locality *</label>
+                        <input id="aa-area" className={`input ${errors.address_area ? 'has-error' : ''}`} value={homeAddress.address_area} onChange={(e) => setHomeField('address_area', e.target.value)} maxLength={150} />
+                        {errors.address_area && <span className="field-error">{errors.address_area}</span>}
+                      </div>
+                      <div className="field">
+                        <label htmlFor="aa-city">City *</label>
+                        <input id="aa-city" className={`input ${errors.address_city ? 'has-error' : ''}`} value={homeAddress.address_city} onChange={(e) => setHomeField('address_city', e.target.value)} maxLength={100} />
+                        {errors.address_city && <span className="field-error">{errors.address_city}</span>}
+                      </div>
+                      <div className="field">
+                        <label htmlFor="aa-state">State *</label>
+                        <input id="aa-state" className={`input ${errors.address_state ? 'has-error' : ''}`} value={homeAddress.address_state} onChange={(e) => setHomeField('address_state', e.target.value)} maxLength={100} />
+                        {errors.address_state && <span className="field-error">{errors.address_state}</span>}
+                      </div>
+                      <div className="field">
+                        <label htmlFor="aa-pincode">PIN code *</label>
+                        <input id="aa-pincode" className={`input ${errors.address_pincode ? 'has-error' : ''}`} value={homeAddress.address_pincode} onChange={(e) => setHomeField('address_pincode', e.target.value.replace(/\D/g, '').slice(0, 6))} maxLength={6} inputMode="numeric" />
+                        {errors.address_pincode && <span className="field-error">{errors.address_pincode}</span>}
+                      </div>
+                    </div>
+                  </>
                 )}
                 <div className="form-section-title"><Clock size={15} style={{ verticalAlign: '-2px', marginRight: 5 }} />Available time slots</div>
                 {slotsLoading && <LoadingState label="Checking slots…" />}
                 {slotsError && <ErrorState error={slotsError} onRetry={reloadSlots} />}
                 {availability && !slotsLoading && !slotsError && (
                   <>
-                    {availability.daily_remaining === 0 && <div className="alert alert-warn">Daily capacity is full for this date.</div>}
+                    {availability.blocked && (
+                      <div className="alert alert-warn">
+                        No appointments are available on {formatDate(date)}{availability.blocked_reason ? ` — ${availability.blocked_reason}` : ''}. Choose another date.
+                      </div>
+                    )}
+                    {!availability.blocked && availability.daily_remaining === 0 && <div className="alert alert-warn">Daily capacity is full for this date.</div>}
                     <div className="slot-grid">
                       {availability.slots.map((slot) => (
                         <button
