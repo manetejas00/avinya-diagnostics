@@ -53,11 +53,13 @@ class UserService
         )['c'] ?? 0);
 
         $rows = Database::fetchAll(
-            "SELECT u.id, u.name, u.email, u.phone, u.role_id, r.name AS role_name, r.label AS role_label,
+            "SELECT u.id, u.name, u.email, u.phone, u.role_id, u.test_center_id, tc.name AS test_center_name,
+                    r.name AS role_name, r.label AS role_label,
                     u.status, u.is_demo, u.last_login_at, u.created_at, u.updated_at,
                     cs.id AS collection_staff_id, cs.status AS collection_staff_status, cs.mobile AS collection_staff_mobile
              FROM users u
              JOIN roles r ON r.id = u.role_id
+             LEFT JOIN test_centers tc ON tc.id = u.test_center_id AND tc.deleted_at IS NULL
              LEFT JOIN collection_staff cs ON cs.user_id = u.id AND cs.deleted_at IS NULL
              WHERE {$whereSql}
              ORDER BY u.id DESC
@@ -71,11 +73,13 @@ class UserService
     public static function find(int $id): array
     {
         $user = Database::fetchOne(
-            'SELECT u.id, u.name, u.email, u.phone, u.role_id, r.name AS role_name, r.label AS role_label,
+            'SELECT u.id, u.name, u.email, u.phone, u.role_id, u.test_center_id, tc.name AS test_center_name,
+                    r.name AS role_name, r.label AS role_label,
                     u.status, u.is_demo, u.last_login_at, u.created_at, u.updated_at,
                     cs.id AS collection_staff_id, cs.status AS collection_staff_status, cs.mobile AS collection_staff_mobile
              FROM users u
              JOIN roles r ON r.id = u.role_id
+             LEFT JOIN test_centers tc ON tc.id = u.test_center_id AND tc.deleted_at IS NULL
              LEFT JOIN collection_staff cs ON cs.user_id = u.id AND cs.deleted_at IS NULL
              WHERE u.id = ? AND u.deleted_at IS NULL',
             [$id]
@@ -140,6 +144,15 @@ class UserService
         $role = self::findRole((int) $input['role_id']);
         self::assertCanManageRole($actor, (string) $role['name']);
 
+        $testCenterId = null;
+        if ($role['name'] === 'test_center') {
+            if (empty($input['test_center_id']) || !ctype_digit((string) $input['test_center_id'])) {
+                throw new HttpException('Select a test center for this Test Center account.', 422, ['test_center_id' => 'Test center is required.']);
+            }
+            $center = TestCenterService::find((int) $input['test_center_id']);
+            $testCenterId = (int) $center['id'];
+        }
+
         $email = strtolower(trim((string) $input['email']));
         $existing = Database::fetchOne('SELECT id FROM users WHERE email = ?', [$email]);
         if ($existing !== null) {
@@ -147,12 +160,13 @@ class UserService
         }
 
         $status = $input['status'] ?? 'active';
-        $userId = Database::transaction(function () use ($input, $role, $email, $status): int {
+        $userId = Database::transaction(function () use ($input, $role, $testCenterId, $email, $status): int {
             $id = Database::insert(
-                'INSERT INTO users (role_id, name, email, phone, password_hash, status, is_demo, created_at, updated_at)
-                 VALUES (?, ?, ?, ?, ?, ?, 0, NOW(), NOW())',
+                'INSERT INTO users (role_id, test_center_id, name, email, phone, password_hash, status, is_demo, created_at, updated_at)
+                 VALUES (?, ?, ?, ?, ?, ?, ?, 0, NOW(), NOW())',
                 [
                     (int) $role['id'],
+                    $testCenterId,
                     trim((string) $input['name']),
                     $email,
                     trim((string) $input['phone']),
@@ -173,6 +187,7 @@ class UserService
         Audit::log((int) $actor['id'], 'user.created', 'users', $userId, [
             'role' => $role['name'],
             'email' => $email,
+            'test_center_id' => $testCenterId,
         ]);
 
         return self::find($userId);
@@ -186,6 +201,21 @@ class UserService
         $role = isset($input['role_id']) ? self::findRole((int) $input['role_id']) : null;
         $newRoleName = $role['name'] ?? (string) $user['role_name'];
         self::assertCanManageRole($actor, $newRoleName);
+
+        $testCenterId = $user['test_center_id'] !== null ? (int) $user['test_center_id'] : null;
+        if (array_key_exists('test_center_id', $input)) {
+            $rawCenter = $input['test_center_id'];
+            $testCenterId = ($rawCenter === '' || $rawCenter === null) ? null : (int) $rawCenter;
+        }
+        if ($newRoleName === 'test_center') {
+            if ($testCenterId === null || $testCenterId < 1) {
+                throw new HttpException('Select a test center for this Test Center account.', 422, ['test_center_id' => 'Test center is required.']);
+            }
+            $center = TestCenterService::find($testCenterId);
+            $testCenterId = (int) $center['id'];
+        } else {
+            $testCenterId = null;
+        }
 
         $selfEdit = (int) $actor['id'] === $id;
         if ($selfEdit && ($role !== null && (int) $role['id'] !== (int) $user['role_id'])) {
@@ -219,11 +249,12 @@ class UserService
         $name = trim((string) ($input['name'] ?? $user['name']));
         $phone = trim((string) ($input['phone'] ?? ($user['phone'] ?? '')));
 
-        Database::transaction(function () use ($id, $user, $role, $newRoleName, $newStatus, $name, $email, $phone): void {
+        Database::transaction(function () use ($id, $user, $role, $newRoleName, $newStatus, $name, $email, $phone, $testCenterId): void {
             Database::execute(
-                'UPDATE users SET role_id = ?, name = ?, email = ?, phone = ?, status = ?, updated_at = NOW() WHERE id = ?',
+                'UPDATE users SET role_id = ?, test_center_id = ?, name = ?, email = ?, phone = ?, status = ?, updated_at = NOW() WHERE id = ?',
                 [
                     (int) ($role['id'] ?? $user['role_id']),
+                    $testCenterId,
                     $name,
                     $email,
                     $phone !== '' ? $phone : null,
@@ -265,6 +296,7 @@ class UserService
             'role' => $newRoleName,
             'status' => $newStatus,
             'email' => $email,
+            'test_center_id' => $testCenterId,
         ]);
 
         return self::find($id);

@@ -12,12 +12,13 @@ SET @demo_hash = '$2y$12$k9BrC9QpDSBdcNXXicwede9XGwmUJ4pz9u/2A19lYrNlphM.JnCTy';
 -- Roles & permissions
 -- ---------------------------------------------------------------------------
 INSERT INTO roles (id, name, label, description) VALUES
-(1, 'super_admin', 'Super Admin', 'Full system access including settings and audit logs'),
-(2, 'lab_admin', 'Laboratory Admin', 'Manages tests, appointments, staff, reports and settings'),
-(3, 'receptionist', 'Receptionist', 'Creates and manages bookings, patients and payments'),
+(1, 'super_admin', 'Super Admin', 'Full system access including settings, centres and audit logs'),
+(2, 'lab_admin', 'Admin', 'Manages all laboratory data, centres, staff, appointments, reports and settings; can view audit logs'),
+(3, 'crm', 'CRM', 'Manages CRM leads, front-desk bookings, patients, payments and contact enquiries'),
 (4, 'lab_technician', 'Lab Technician', 'Processes samples and uploads/verifies reports'),
 (5, 'collection_staff', 'Sample Collection Staff', 'Handles assigned home sample collections'),
-(6, 'patient', 'Patient', 'Views own bookings, reports and invoices');
+(6, 'patient', 'Patient', 'User account that books test appointments and views own records'),
+(7, 'test_center', 'Test Center', 'Manages appointments assigned to their own test centre only');
 
 INSERT INTO permissions (code, label) VALUES
 ('dashboard.view', 'View dashboard'),
@@ -48,27 +49,31 @@ INSERT INTO permissions (code, label) VALUES
 ('contact.manage', 'Manage contact messages'),
 ('audit.view', 'View audit logs'),
 ('crm.view', 'View CRM leads and activities'),
-('crm.manage', 'Manage CRM leads, activities and conversions');
+('crm.manage', 'Manage CRM leads, activities and conversions'),
+('centers.view', 'View test centers'),
+('centers.manage', 'Manage test centers');
 
 -- super_admin: all permissions
 INSERT INTO role_permissions (role_id, permission_id)
 SELECT 1, id FROM permissions;
 
--- lab_admin
+-- lab_admin (Admin)
 INSERT INTO role_permissions (role_id, permission_id)
 SELECT 2, id FROM permissions WHERE code IN (
   'dashboard.view','appointments.view','appointments.create','appointments.manage','appointments.assign','appointments.status','appointments.export',
   'tests.view','tests.manage','samples.view','samples.assign','samples.update',
   'reports.view','reports.manage','reports.verify','reports.publish',
   'payments.view','payments.manage','users.view','users.manage','patients.view','patients.manage',
-  'settings.view','settings.manage','contact.view','contact.manage','audit.view','crm.view','crm.manage'
+  'settings.view','settings.manage','contact.view','contact.manage','audit.view','crm.view','crm.manage',
+  'centers.view','centers.manage'
 );
 
--- receptionist
+-- crm (replaces the old receptionist role; no audit log access)
 INSERT INTO role_permissions (role_id, permission_id)
 SELECT 3, id FROM permissions WHERE code IN (
   'dashboard.view','appointments.view','appointments.create','appointments.manage','appointments.assign','appointments.status','appointments.export',
-  'tests.view','patients.view','patients.manage','payments.view','payments.manage','reports.view','contact.view','crm.view','crm.manage'
+  'tests.view','patients.view','patients.manage','payments.view','payments.manage','reports.view','contact.view','contact.manage',
+  'crm.view','crm.manage','centers.view'
 );
 
 -- lab_technician
@@ -84,7 +89,22 @@ SELECT 5, id FROM permissions WHERE code IN (
   'dashboard.view','appointments.view','samples.view','samples.update'
 );
 
--- patient has no admin permissions; patient API routes enforce ownership by role.
+-- test_center: manages appointments that belong to the user's own test centre only
+INSERT INTO role_permissions (role_id, permission_id)
+SELECT 7, id FROM permissions WHERE code IN (
+  'appointments.view','appointments.create','appointments.manage','appointments.assign','appointments.status','appointments.export',
+  'tests.view','patients.view'
+);
+
+-- patient (User) has no admin permissions; patient API routes enforce ownership by role.
+
+-- ---------------------------------------------------------------------------
+-- Test centers (fictional demo centers; replace before production use)
+-- ---------------------------------------------------------------------------
+INSERT INTO test_centers (id, name, code, city, address, phone, email, status) VALUES
+(1, 'Demo Test Center North', 'DTC-N', 'Demo City', 'Fictional demo location - North zone', '9000000301', 'center1@demo.avinya.test', 'active'),
+(2, 'Demo Test Center Central', 'DTC-C', 'Demo City', 'Fictional demo location - Central zone', '9000000302', 'center2@demo.avinya.test', 'active'),
+(3, 'Demo Test Center South', 'DTC-S', 'Demo City', 'Fictional demo location - South zone', '9000000303', 'center3@demo.avinya.test', 'active');
 
 -- ---------------------------------------------------------------------------
 -- Users (DEMO ACCOUNTS — password Demo@1234)
@@ -92,8 +112,8 @@ SELECT 5, id FROM permissions WHERE code IN (
 INSERT INTO users (id, role_id, name, email, phone, password_hash, status, is_demo) VALUES
 (1, 1, 'Demo Super Admin', 'superadmin@demo.avinya.test', '9000000001', @demo_hash, 'active', 1),
 (2, 2, 'Demo Lab Admin', 'labadmin@demo.avinya.test', '9000000002', @demo_hash, 'active', 1),
-(3, 3, 'Demo Receptionist One', 'reception1@demo.avinya.test', '9000000003', @demo_hash, 'active', 1),
-(4, 3, 'Demo Receptionist Two', 'reception2@demo.avinya.test', '9000000004', @demo_hash, 'active', 1),
+(3, 3, 'Demo CRM One', 'reception1@demo.avinya.test', '9000000003', @demo_hash, 'active', 1),
+(4, 3, 'Demo CRM Two', 'reception2@demo.avinya.test', '9000000004', @demo_hash, 'active', 1),
 (5, 4, 'Demo Lab Technician One', 'tech1@demo.avinya.test', '9000000005', @demo_hash, 'active', 1),
 (6, 4, 'Demo Lab Technician Two', 'tech2@demo.avinya.test', '9000000006', @demo_hash, 'active', 1),
 (7, 4, 'Demo Lab Technician Three', 'tech3@demo.avinya.test', '9000000007', @demo_hash, 'active', 1),
@@ -122,6 +142,12 @@ INSERT INTO users (id, role_id, name, email, phone, password_hash, status, is_de
 (30, 6, 'Demo Patient 18', 'patient18@demo.avinya.test', '9000000118', @demo_hash, 'active', 1),
 (31, 6, 'Demo Patient 19', 'patient19@demo.avinya.test', '9000000119', @demo_hash, 'active', 1),
 (32, 6, 'Demo Patient 20', 'patient20@demo.avinya.test', '9000000120', @demo_hash, 'active', 1);
+
+-- Demo Test Center administrators (one per centre; each sees only its own centre's appointments)
+INSERT INTO users (id, role_id, test_center_id, name, email, phone, password_hash, status, is_demo) VALUES
+(33, 7, 1, 'Demo Test Center North Admin', 'center1@demo.avinya.test', '9000000301', @demo_hash, 'active', 1),
+(34, 7, 2, 'Demo Test Center Central Admin', 'center2@demo.avinya.test', '9000000302', @demo_hash, 'active', 1),
+(35, 7, 3, 'Demo Test Center South Admin', 'center3@demo.avinya.test', '9000000303', @demo_hash, 'active', 1);
 
 -- ---------------------------------------------------------------------------
 -- Patients (20 fictional patients, linked to patient users above)
@@ -272,13 +298,14 @@ INSERT INTO seed_appts VALUES
 (30, -12, 5, 'home_collection', 'online', 'paid', 'report_delivered', 5);
 
 INSERT INTO appointments (
-  appointment_ref, patient_id, booked_by_user_id, appointment_date, time_slot_id,
+  appointment_ref, patient_id, test_center_id, booked_by_user_id, appointment_date, time_slot_id,
   collection_method, collection_address, special_instructions, payment_method, payment_status,
   status, collection_agent_id, expected_report_at, cancelled_at, cancellation_reason, created_at
 )
 SELECT
   CONCAT('TPL-', YEAR(CURDATE()), '-', LPAD(s.n, 6, '0')),
   ((s.n - 1) % 20) + 1,
+  ((s.n - 1) % 3) + 1,
   (SELECT user_id FROM patients p WHERE p.id = ((s.n - 1) % 20) + 1),
   DATE_ADD(CURDATE(), INTERVAL s.day_offset DAY),
   s.slot_id,

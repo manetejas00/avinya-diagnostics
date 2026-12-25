@@ -10,7 +10,8 @@ export const BRAND = {
 export const STAFF_ROLES = [
   'super_admin',
   'lab_admin',
-  'receptionist',
+  'crm',
   'lab_technician',
   'collection_staff',
+  'test_center',
 ];

@@ -49,14 +49,17 @@ Status codes: `200` OK, `201` Created, `204` CORS preflight, `400` bad request, 
 
 | Role | Permissions |
 |---|---|
-| `super_admin` | All permissions |
-| `lab_admin` | dashboard.view, appointments.view/create/manage/assign/status/export, tests.view/manage, samples.view/assign/update, reports.view/manage/verify/publish, payments.view/manage, users.view/manage, patients.view/manage, settings.view/manage, contact.view/manage, audit.view, crm.view/manage |
-| `receptionist` | dashboard.view, appointments.view/create/manage/assign/status/export, tests.view, patients.view/manage, payments.view/manage, reports.view, contact.view, crm.view/manage |
+| `super_admin` | All permissions (everything, every center, audit logs) |
+| `lab_admin` (Admin) | dashboard.view, appointments.view/create/manage/assign/status/export, tests.view/manage, samples.view/assign/update, reports.view/manage/verify/publish, payments.view/manage, users.view/manage, patients.view/manage, settings.view/manage, contact.view/manage, audit.view, crm.view/manage, centers.view/manage |
+| `crm` (CRM) | dashboard.view, appointments.view/create/manage/assign/status/export, tests.view, patients.view/manage, payments.view/manage, reports.view, contact.view/manage, crm.view/manage, centers.view (no audit.view) |
+| `test_center` (Test Center) | appointments.view/create/manage/assign/status/export, tests.view, patients.view — **all appointment access forced to the account's own `test_center_id`**; no dashboard, CRM, payments, settings, users or audit logs; center fixed on create/update |
 | `lab_technician` | dashboard.view, appointments.view/status, tests.view, samples.view/update, reports.view/manage/verify |
 | `collection_staff` | dashboard.view, appointments.view (own only), samples.view/update (own only; collected/not_collected/rescheduled only) |
-| `patient` | Ownership-scoped patient routes only (no admin permissions) |
+| `patient` (User) | Ownership-scoped patient routes only (no admin permissions); books test appointments choosing an active test center |
 
-Permission codes: `dashboard.view`, `appointments.view`, `appointments.create`, `appointments.manage`, `appointments.assign`, `appointments.status`, `appointments.export`, `tests.view`, `tests.manage`, `samples.view`, `samples.assign`, `samples.update`, `reports.view`, `reports.manage`, `reports.verify`, `reports.publish`, `payments.view`, `payments.manage`, `users.view`, `users.manage`, `patients.view`, `patients.manage`, `settings.view`, `settings.manage`, `contact.view`, `contact.manage`, `audit.view`, `crm.view`, `crm.manage`.
+Permission codes: `dashboard.view`, `appointments.view`, `appointments.create`, `appointments.manage`, `appointments.assign`, `appointments.status`, `appointments.export`, `tests.view`, `tests.manage`, `samples.view`, `samples.assign`, `samples.update`, `reports.view`, `reports.manage`, `reports.verify`, `reports.publish`, `payments.view`, `payments.manage`, `users.view`, `users.manage`, `patients.view`, `patients.manage`, `settings.view`, `settings.manage`, `contact.view`, `contact.manage`, `audit.view`, `crm.view`, `crm.manage`, `centers.view`, `centers.manage`.
+
+**Role scoping notes:** `audit.view` is granted **only** to `super_admin` and `lab_admin` (Admin). `test_center` accounts only receive appointments belonging to their assigned `test_center_id` in list/export/detail/status/assign/update/cancel; another center's appointment returns `404`. Admin, CRM and Super Admin see appointments across all centers and can filter by `test_center_id`.
 
 ### Rate limits (per IP / user, stored in `rate_limits`)
 
@@ -98,17 +101,20 @@ Active package detail by numeric ID or slug, with included item details.
 ### `GET /public/faqs`
 Active FAQs ordered by `sort_order`.
 
-### `GET /public/time-slots?date=YYYY-MM-DD`
-Returns `date`, `is_past_date`, `daily_capacity`, `daily_booked`, `daily_remaining`, and active `slots` each with `max_appointments`, `booked`, `remaining`, `available` (false for past dates, full slots or when daily capacity reached).
+### `GET /public/test-centers`
+Active test centers (`id`, `name`, `code`, `city`, `address`, `phone`, `email`) ordered by name.
+
+### `GET /public/time-slots?date=YYYY-MM-DD&test_center_id={optional}`
+Returns `date`, `test_center_id`, `is_past_date`, `daily_capacity`, `daily_booked`, `daily_remaining`, and active `slots` each with `max_appointments`, `booked`, `remaining`, `available` (false for past dates, full slots or when daily capacity reached). When `test_center_id` is supplied, slot and daily counts are scoped to that active center (unknown/inactive center → `422`); without it, counts are combined across centers.
 
 ### `GET /public/meta`
-Status/label dictionaries for the UI: appointment statuses, tracking flow, sample statuses, lab sample statuses, report statuses, payment methods/statuses, collection methods, role labels, public settings.
+Status/label dictionaries for the UI: appointment statuses, tracking flow, sample statuses, lab sample statuses, report statuses, payment methods/statuses, collection methods, role labels, active `test_centers`, public settings.
 
 ### `POST /public/contact`
 Body: `name`, `email`, optional `phone`, `subject`, `message` (10–3000 chars). Rate-limited. Stores in `contact_messages`; `201` on success.
 
 ### `GET /public/track/{ref}?mobile={registeredMobile}`
-Public appointment tracking. Requires appointment reference and matching patient mobile (last 10 digits or full digits match). Rate-limited. Returns a privacy-limited payload: reference, patient name, tests, booking/appointment date, slot, collection method, status + label, last status timestamp, expected report availability (null if cancelled), cancellation reason (if cancelled), sample status, `report_available` boolean, 10-step `progress`, public `history` (status, label, timestamp — no internal notes). `404` on mismatch/not found.
+Public appointment tracking. Requires appointment reference and matching patient mobile (last 10 digits or full digits match). Rate-limited. Returns a privacy-limited payload: reference, patient name, tests, booking/appointment date, slot, `test_center` (`id`, `name`, `city`, `address`, `phone`), collection method, status + label, last status timestamp, expected report availability (null if cancelled), cancellation reason (if cancelled), sample status, `report_available` boolean, 10-step `progress`, public `history` (status, label, timestamp — no internal notes). `404` on mismatch/not found.
 
 ---
 
@@ -163,6 +169,7 @@ All return `401` unauthenticated, `403` for non-patient roles, `404` when the re
 {
   "appointment_date": "2026-12-26",
   "time_slot_id": 1,
+  "test_center_id": 2,
   "collection_method": "home_collection",
   "collection_address": "House/flat, street, city, state, pincode",
   "special_instructions": "Optional",
@@ -175,13 +182,14 @@ All return `401` unauthenticated, `403` for non-patient roles, `404` when the re
 Rules enforced server-side inside a transaction:
 
 1. Date must be today or future; slot must be active.
-2. Slot capacity: active (non-cancelled) appointments for date+slot < `time_slots.max_appointments`.
-3. Daily capacity: active appointments for date < `laboratory_settings.daily_capacity`.
-4. Duplicate prevention: same patient + date + slot + non-cancelled booking → `409`.
-5. At least one test/package; all selected items must exist, be active and not soft-deleted; max 30 tests + 10 packages.
-6. Home collection requires address, global `home_collection_enabled=1`, and every selected test/package to allow home collection.
-7. Total = sum of item prices + (`home_collection_charge` when home collection). Online payment is **simulated**: booking is created with payment status `paid` and a `SIM-<ref>` reference. Cash / Pay at Lab start as `pending`.
-8. Generates `TPL-YYYY-000001` from `appointment_sequences` (row-locked), creates snapshot rows in `appointment_tests`, status history, `sample_collections` + tracking (`pending`), invoice, payment, pending report record, and a patient notification.
+2. Test center: `test_center_id` is required, must exist and be `active`. Admin/CRM choose any active center; Test Center accounts always get their own center forced by the server.
+3. Slot capacity: active (non-cancelled) appointments for date+slot+**center** < `time_slots.max_appointments`.
+4. Daily capacity: active appointments for date+**center** < `laboratory_settings.daily_capacity`.
+5. Duplicate prevention: same patient + date + slot + non-cancelled booking → `409`.
+6. At least one test/package; all selected items must exist, be active and not soft-deleted; max 30 tests + 10 packages.
+7. Home collection requires address, global `home_collection_enabled=1`, and every selected test/package to allow home collection.
+8. Total = sum of item prices + (`home_collection_charge` when home collection). Online payment is **simulated**: booking is created with payment status `paid` and a `SIM-<ref>` reference. Cash / Pay at Lab start as `pending`.
+9. Generates `TPL-YYYY-000001` from `appointment_sequences` (row-locked), creates snapshot rows in `appointment_tests`, status history, `sample_collections` + tracking (`pending`), invoice, payment, pending report record, and a patient notification naming the chosen center.
 
 Admin manual booking additionally accepts `patient_id` **or** `patient: { full_name, mobile, email?, gender?, date_of_birth? }` (new patient created atomically with the booking).
 
@@ -189,7 +197,7 @@ Admin manual booking additionally accepts `patient_id` **or** `patient: { full_n
 
 ## 5. Admin / laboratory staff endpoints
 
-All endpoints below require a staff role + the specific permission noted; for `collection_staff`, appointment/sample access is restricted to records assigned to that staff member.
+All endpoints below require a staff role + the specific permission noted; for `collection_staff`, appointment/sample access is restricted to records assigned to that staff member. For `test_center`, all appointment endpoints are automatically restricted to the staff member's `test_center_id` (requests for another center's appointment return `404`; list and export only include that center; create forces the own center). Admin/Super Admin/CRM can filter by `test_center_id` and see all centers.
 
 ### Dashboard
 
@@ -201,11 +209,11 @@ All endpoints below require a staff role + the specific permission noted; for `c
 
 | Method | Path | Permission | Description |
 |---|---|---|---|
-| GET | `/admin/appointments` | appointments.view | Paginated list. Query: `search` (ref/patient/mobile/email), `status`, `date`, `payment_status`, `collection_method`, `agent_id`, `test_id`, `test_search`, `page`, `per_page` |
-| POST | `/admin/appointments` | appointments.create | Create manual booking (existing or new patient) |
-| GET | `/admin/appointments/export` | appointments.export | CSV download of filtered appointments (UTF-8 BOM; same filters as list) |
-| GET | `/admin/appointments/{id}` | appointments.view | Full detail (items, progress, history, sample/tracking, lab sample, report + files, invoice, payments) |
-| PUT | `/admin/appointments/{id}` | appointments.manage | Edit/reschedule date, slot, collection method/address, instructions. Revalidates capacity/duplicates excluding self; syncs sample schedule if not yet collected. Disallowed for cancelled/delivered appointments. |
+| GET | `/admin/appointments` | appointments.view | Paginated list. Query: `search` (ref/patient/mobile/email), `status`, `date`, `payment_status`, `collection_method`, `agent_id`, `test_id`, `test_search`, `test_center_id` (ignored/overridden for Test Center accounts), `page`, `per_page` |
+| POST | `/admin/appointments` | appointments.create | Create manual booking (existing or new patient). Requires `test_center_id` (active center); Test Center accounts have their own center forced; `lead_id` not allowed for Test Center accounts |
+| GET | `/admin/appointments/export` | appointments.export | CSV download of filtered appointments (UTF-8 BOM, includes Test Center column; center-scoped for Test Center accounts) |
+| GET | `/admin/appointments/{id}` | appointments.view | Full detail (test center, items, progress, history, sample/tracking, lab sample, report + files, invoice, payments); other-center appointments are `404` for Test Center accounts |
+| PUT | `/admin/appointments/{id}` | appointments.manage | Edit/reschedule date, slot, `test_center_id` (Admin/CRM only), collection method/address, instructions. Revalidates per-center capacity/duplicates excluding self; Test Center accounts cannot move appointments to another center |
 | POST | `/admin/appointments/{id}/status` | appointments.status | Body: `status`, optional `note`. Validates gates and syncs operational records (see status rules). |
 | POST | `/admin/appointments/{id}/assign-agent` | appointments.assign | Body: `staff_id`, optional `note`. Updates appointment + sample staff, advances to `collection_agent_assigned` if earlier. |
 | POST | `/admin/appointments/{id}/cancel` | appointments.manage or appointments.status | Body: optional `reason`. Not allowed for report-ready/delivered; sets cancelled timestamp/reason; notifies patient. |
@@ -309,17 +317,28 @@ All report actions are audited (`report.uploaded`, `report.verified`, `report.pu
 | GET | `/admin/faqs` | settings.view | All FAQs |
 | POST | `/admin/faqs` | settings.manage | Create (`question`, `answer`, `category`, `sort_order`, `status`) |
 | PUT / DELETE | `/admin/faqs/{id}` | settings.manage | Update / delete |
-| GET | `/admin/audit-logs` | audit.view | Paginated audit entries; query `action` (substring), `entity_type`, `page`, `per_page` |
+| GET | `/admin/audit-logs` | audit.view | Paginated audit entries; query `action` (substring), `entity_type`, `page`, `per_page`. **Granted only to Admin (`lab_admin`) and Super Admin** — CRM, Test Center, Lab Technician and Collection Staff receive `403`. |
+
+### Test centers
+
+| Method | Path | Permission | Description |
+|---|---|---|---|
+| GET | `/admin/test-centers` | centers.view | All non-deleted centers with `appointment_count` and `user_count` (Admin, Super Admin, CRM) |
+| POST | `/admin/test-centers` | centers.manage | Create center: `name`, `code` (unique, uppercased), `city`, `address`, `phone`, `email`, `status` (`active|inactive`) |
+| PUT | `/admin/test-centers/{id}` | centers.manage | Update center; only active centers can be chosen for new bookings |
+| DELETE | `/admin/test-centers/{id}` | centers.manage | Soft-delete; `409` if the center has appointments or assigned staff accounts (mark inactive instead) |
+
+Public: `GET /public/test-centers` returns active centers; `GET /public/meta` includes `test_centers`. `GET /public/time-slots?date=YYYY-MM-DD&test_center_id=ID` returns slot/daily availability scoped to that center when `test_center_id` is provided (otherwise combined). `GET /public/track/{ref}` and appointment payloads include `test_center { id, name, city, address, phone }`. Staff users (`POST/PUT /admin/users`) accept `test_center_id`, required when the role is `test_center`.
 
 Dashboard chart payload keys: `daily_bookings` (last 14 days), `weekly_bookings` (last 8 ISO weeks), `monthly_bookings` (last 12 months), `status_distribution`, `popular_tests` (top 8), `revenue_monthly` (last 12 months paid totals). All values are aggregated from MySQL via PHP (never hardcoded).
 
 ### CRM (leads, follow-ups and conversion)
 
-Requires staff authentication. `crm.view` grants read access; `crm.manage` grants create/update/delete/convert and activity writes. Seeded to `super_admin` (all), `lab_admin` and `receptionist`. Public contact-form submissions automatically create a new `website` lead linked to the contact message.
+Requires staff authentication. `crm.view` grants read access; `crm.manage` grants create/update/delete/convert and activity writes. Seeded to `super_admin` (all), `lab_admin` (Admin) and `crm` (CRM). Public contact-form submissions automatically create a new `website` lead linked to the contact message. Test Center accounts have no CRM permissions (`403`).
 
 | Method | Path | Permission | Description |
 |---|---|---|---|
-| GET | `/admin/crm/meta` | crm.view | Dictionaries: `lead_statuses`, `lead_sources`, `lead_priorities`, `activity_types`, `creatable_activity_types`, and assignable `staff` (active super_admin / lab_admin / receptionist) |
+| GET | `/admin/crm/meta` | crm.view | Dictionaries: `lead_statuses`, `lead_sources`, `lead_priorities`, `activity_types`, `creatable_activity_types`, and assignable `staff` (active super_admin / lab_admin / crm) |
 | GET | `/admin/crm/summary` | crm.view | CRM dashboard: 8 `cards` (`total_leads`, `new_leads`, `active_pipeline`, `converted_leads`, `conversion_rate`, `follow_ups_due`, `overdue_follow_ups`, `pipeline_value`), `secondary` (`open_tasks`, `leads_this_month`, `lost_leads`, `won_value`), `charts` (`leads_by_status`, `leads_by_source`, `monthly_leads`), `upcoming_follow_ups` (8) and `recent_leads` (6) |
 | GET | `/admin/crm/leads` | crm.view | Paginated leads. Query: `search` (name/mobile/email/lead_ref/notes), `status`, `source`, `priority`, `assigned_to` (user id), `due` (`overdue|today|upcoming`), `page`, `per_page` |
 | POST | `/admin/crm/leads` | crm.manage | Create lead: `full_name`, `mobile` or `email` (at least one), `email`, `city`, `source`, `status` (converted not allowed here), `priority`, `assigned_to_user_id`, `test_id`, `package_id`, `interest_notes`, `estimated_value`, `lost_reason`, optional initial `note`. Generates `LEAD-YYYY-000001` via `crm_lead_sequences`. |

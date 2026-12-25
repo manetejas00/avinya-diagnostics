@@ -42,8 +42,10 @@ export default function LoginPage() {
         if (from && (from.startsWith('/account') || from.startsWith('/book'))) navigate(from, { replace: true });
         else navigate('/account', { replace: true });
       } else {
-        if (from && from.startsWith('/admin')) navigate(from, { replace: true });
-        else navigate('/admin', { replace: true });
+        const hasDashboard = Array.isArray(user.permissions) && user.permissions.includes('dashboard.view');
+        const landing = hasDashboard ? '/admin' : '/admin/appointments';
+        if (from && from.startsWith('/admin') && (from !== '/admin' || hasDashboard)) navigate(from, { replace: true });
+        else navigate(landing, { replace: true });
       }
     } catch (error) {
       const fieldErrors = getFieldErrors(error);

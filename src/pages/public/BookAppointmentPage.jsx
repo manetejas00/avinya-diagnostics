@@ -32,6 +32,7 @@ export default function BookAppointmentPage() {
   const [testIds, setTestIds] = useState([]);
   const [packageIds, setPackageIds] = useState([]);
   const [date, setDate] = useState(todayISO());
+  const [centerId, setCenterId] = useState('');
   const [slotId, setSlotId] = useState(null);
   const [method, setMethod] = useState('lab_visit');
   const [address, setAddress] = useState('');
@@ -62,11 +63,13 @@ export default function BookAppointmentPage() {
     loading: slotsLoading,
     error: slotsError,
     reload: reloadSlots,
-  } = useApi(slotsUrl, { date });
+  } = useApi(slotsUrl, { date, test_center_id: centerId || undefined });
 
   const tests = testsData?.items || [];
   const packageList = packages || [];
   const settings = meta?.settings || {};
+  const centers = meta?.test_centers || [];
+  const selectedCenter = centers.find((c) => Number(c.id) === Number(centerId));
 
   useEffect(() => {
     if (preloaded.current) return;
@@ -167,6 +170,7 @@ export default function BookAppointmentPage() {
     const errors = {};
     if (!date) errors.appointment_date = 'Please choose an appointment date.';
     else if (date < todayISO()) errors.appointment_date = 'Choose today or a future date.';
+    if (!centerId) errors.test_center_id = 'Please select a test center.';
     if (!slotId) errors.time_slot_id = 'Please choose an available time slot.';
     if (method === 'home_collection') {
       if (!homeCollectionEnabled) errors.collection_method = 'Home sample collection is currently unavailable.';
@@ -188,6 +192,7 @@ export default function BookAppointmentPage() {
       const payload = {
         appointment_date: date,
         time_slot_id: Number(slotId),
+        test_center_id: Number(centerId),
         collection_method: method,
         collection_address: method === 'home_collection' ? address.trim() : undefined,
         special_instructions: instructions.trim() || undefined,
@@ -202,7 +207,7 @@ export default function BookAppointmentPage() {
       const errs = getFieldErrors(error);
       setFieldErrors(errs);
       setFormError(getErrorMessage(error, 'Could not book the appointment.'));
-      if (errs.time_slot_id || errs.appointment_date) {
+      if (errs.time_slot_id || errs.appointment_date || errs.test_center_id) {
         reloadSlots();
         setStep(2);
       } else if (errs.items) {
@@ -360,6 +365,34 @@ export default function BookAppointmentPage() {
                   <div className="panel-body">
                     <div className="form-grid">
                       <div className="field">
+                        <label htmlFor="book-center">Test center *</label>
+                        <select
+                          id="book-center"
+                          className={`select ${fieldErrors.test_center_id ? 'has-error' : ''}`}
+                          value={centerId}
+                          onChange={(e) => {
+                            setCenterId(e.target.value);
+                            setSlotId(null);
+                            setFieldErrors((prev) => ({ ...prev, test_center_id: undefined, time_slot_id: undefined }));
+                          }}
+                        >
+                          <option value="">Select a test center…</option>
+                          {centers.map((center) => (
+                            <option key={center.id} value={center.id}>
+                              {center.name}{center.city ? ` — ${center.city}` : ''}
+                            </option>
+                          ))}
+                        </select>
+                        {fieldErrors.test_center_id && <span className="field-error">{fieldErrors.test_center_id}</span>}
+                        {centers.length === 0 && <span className="field-error">No test centers are currently available for booking.</span>}
+                        {selectedCenter && (
+                          <span className="hint">
+                            {selectedCenter.address || selectedCenter.city || 'Selected center'}
+                            {selectedCenter.phone ? ` · ${selectedCenter.phone}` : ''}
+                          </span>
+                        )}
+                      </div>
+                      <div className="field">
                         <label htmlFor="book-date"><CalendarDays size={14} style={{ verticalAlign: '-2px', marginRight: 4 }} />Appointment date *</label>
                         <input
                           id="book-date"
@@ -507,6 +540,7 @@ export default function BookAppointmentPage() {
                       <div className="row"><dt>Patient</dt><dd>{profile?.full_name || '—'} {profile?.mobile ? `· ${profile.mobile}` : ''}</dd></div>
                       <div className="row"><dt>Appointment date</dt><dd>{formatDate(date)}</dd></div>
                       <div className="row"><dt>Time slot</dt><dd>{selectedSlot?.label || '—'}</dd></div>
+                      <div className="row"><dt>Test center</dt><dd>{selectedCenter ? `${selectedCenter.name}${selectedCenter.city ? ` · ${selectedCenter.city}` : ''}` : '—'}</dd></div>
                       <div className="row"><dt>Collection method</dt><dd>{method === 'home_collection' ? 'Home sample collection' : 'Lab visit'}</dd></div>
                       {method === 'home_collection' && (
                         <div className="row"><dt>Collection address</dt><dd>{address.trim()}</dd></div>

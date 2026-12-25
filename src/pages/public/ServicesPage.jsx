@@ -94,15 +94,15 @@ export default function ServicesPage() {
             <div>
               <span className="section-eyebrow">For Laboratory Teams</span>
               <h2 className="section-title">Role-based laboratory management</h2>
-              <p className="section-sub">Separate access levels for administrators, receptionists, lab technicians and sample collection staff.</p>
+              <p className="section-sub">Separate access levels for Admins, the CRM team, test centers, lab technicians and sample collection staff.</p>
             </div>
           </div>
           <div className="grid-4">
             {[
-              { icon: ShieldCheck, title: 'Lab administrators', text: 'Manage the test catalogue, staff, settings, reports and appointments.' },
-              { icon: CalendarCheck, title: 'Receptionists', text: 'Create bookings for walk-in patients, record payments and print receipts.' },
-              { icon: Microscope, title: 'Lab technicians', text: 'Update testing and quality check statuses, upload and verify reports.' },
-              { icon: Home, title: 'Collection staff', text: 'See assigned collections and mark samples as collected, not collected or rescheduled.' },
+              { icon: ShieldCheck, title: 'Admins & Super Admin', text: 'Manage the catalogue, staff, centers, settings, reports and every appointment across all centers.' },
+              { icon: CalendarCheck, title: 'CRM team', text: 'Handle leads, bookings for walk-in patients, payments, receipts and contact enquiries.' },
+              { icon: Microscope, title: 'Test centers', text: 'Each center account only sees and manages appointments assigned to its own center.' },
+              { icon: Home, title: 'Lab & collection staff', text: 'Technicians update testing and reports; collection staff mark their assigned collections.' },
             ].map(({ icon: Icon, title, text }) => (
               <div className="feature-card" key={title}>
                 <span className="feature-icon"><Icon size={20} /></span>

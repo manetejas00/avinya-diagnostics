@@ -76,10 +76,11 @@ class Constants
 
     public const ROLES = [
         'super_admin' => 'Super Admin',
-        'lab_admin' => 'Laboratory Admin',
-        'receptionist' => 'Receptionist',
+        'lab_admin' => 'Admin',
+        'crm' => 'CRM',
         'lab_technician' => 'Lab Technician',
         'collection_staff' => 'Sample Collection Staff',
+        'test_center' => 'Test Center',
         'patient' => 'Patient',
     ];
 
@@ -87,9 +88,10 @@ class Constants
     public const STAFF_ROLES = [
         'super_admin',
         'lab_admin',
-        'receptionist',
+        'crm',
         'lab_technician',
         'collection_staff',
+        'test_center',
     ];
 
     // ------------------------------------------------------------------
@@ -147,7 +149,7 @@ class Constants
     public const CRM_ASSIGNABLE_ROLES = [
         'super_admin',
         'lab_admin',
-        'receptionist',
+        'crm',
     ];
 
     public static function crmLeadStatusLabel(string $status): string

@@ -12,6 +12,14 @@ class AdminAppointmentController
         return null;
     }
 
+    private function centerRestriction(array $user): ?int
+    {
+        if ($user['role_name'] === 'test_center') {
+            return (int) ($user['test_center_id'] ?? 0);
+        }
+        return null;
+    }
+
     private function assertCanViewAppointment(array $user, array $appt): void
     {
         if ($user['role_name'] === 'collection_staff') {
@@ -20,13 +28,19 @@ class AdminAppointmentController
                 throw new HttpException('You can only view appointments assigned to you.', 403);
             }
         }
+        if ($user['role_name'] === 'test_center') {
+            $centerId = (int) ($user['test_center_id'] ?? 0);
+            if ($centerId < 1 || (int) ($appt['test_center_id'] ?? 0) !== $centerId) {
+                throw new HttpException('Appointment not found.', 404);
+            }
+        }
     }
 
     public function index(array $params = []): void
     {
         $user = Auth::requirePermission('appointments.view');
         [$page, $perPage, $offset] = Pagination::params(15);
-        $result = AppointmentService::listAdmin(Request::query(), $page, $perPage, $offset, $this->staffRestriction($user));
+        $result = AppointmentService::listAdmin(Request::query(), $page, $perPage, $offset, $this->staffRestriction($user), $this->centerRestriction($user));
         Response::paginated($result['items'], $result['pagination']);
     }
 
@@ -42,6 +56,14 @@ class AdminAppointmentController
     {
         $user = Auth::requirePermission('appointments.create');
         $input = Request::body();
+
+        if ($user['role_name'] === 'test_center') {
+            $centerId = (int) ($user['test_center_id'] ?? 0);
+            if ($centerId < 1) {
+                throw new HttpException('Your test center account is not linked to a test center. Contact an administrator.', 403);
+            }
+            $input['test_center_id'] = $centerId;
+        }
 
         $newPatient = null;
         if (!empty($input['patient_id'])) {
@@ -68,6 +90,9 @@ class AdminAppointmentController
         if ($leadId !== null && $leadId < 1) {
             throw new HttpException('Invalid CRM lead selected.', 422, ['lead_id' => 'Invalid lead.']);
         }
+        if ($leadId !== null && $user['role_name'] === 'test_center') {
+            throw new HttpException('Test center accounts cannot manage CRM leads.', 403);
+        }
 
         $actor = $user;
         $appt = Database::transaction(function () use ($input, $newPatient, $actor, $leadId): array {
@@ -86,50 +111,64 @@ class AdminAppointmentController
     public function update(array $params = []): void
     {
         $user = Auth::requirePermission('appointments.manage');
-        $appt = AppointmentService::update((int) ($params['id'] ?? 0), Request::body(), $user);
+        $id = (int) ($params['id'] ?? 0);
+        $existing = AppointmentService::findDetailed($id);
+        $this->assertCanViewAppointment($user, $existing);
+        $input = Request::body();
+        if ($user['role_name'] === 'test_center') {
+            // Test center staff cannot move an appointment to another center.
+            $input['test_center_id'] = (int) ($user['test_center_id'] ?? 0);
+        }
+        $appt = AppointmentService::update($id, $input, $user);
         Response::success($appt, 'Appointment updated successfully.');
     }
 
     public function status(array $params = []): void
     {
         $user = Auth::requirePermission('appointments.status');
+        $id = (int) ($params['id'] ?? 0);
+        $this->assertCanViewAppointment($user, AppointmentService::findDetailed($id));
         $input = Request::body();
         Validator::validateOrFail($input, [
             'status' => 'required|in:' . implode(',', array_keys(Constants::APPOINTMENT_STATUSES)),
             'note' => 'max:255',
         ]);
         $note = isset($input['note']) ? trim((string) $input['note']) : null;
-        $appt = AppointmentService::updateStatus((int) ($params['id'] ?? 0), (string) $input['status'], $note, $user);
+        $appt = AppointmentService::updateStatus($id, (string) $input['status'], $note, $user);
         Response::success($appt, 'Appointment status updated.');
     }
 
     public function assignAgent(array $params = []): void
     {
         $user = Auth::requirePermission('appointments.assign');
+        $id = (int) ($params['id'] ?? 0);
+        $this->assertCanViewAppointment($user, AppointmentService::findDetailed($id));
         $input = Request::body();
         Validator::validateOrFail($input, [
             'staff_id' => 'required|integer',
             'note' => 'max:255',
         ]);
         $note = isset($input['note']) ? trim((string) $input['note']) : null;
-        $appt = AppointmentService::assignAgent((int) ($params['id'] ?? 0), (int) $input['staff_id'], $note, $user);
+        $appt = AppointmentService::assignAgent($id, (int) $input['staff_id'], $note, $user);
         Response::success($appt, 'Collection staff assigned.');
     }
 
     public function cancel(array $params = []): void
     {
         $user = Auth::requireAnyPermission(['appointments.manage', 'appointments.status']);
+        $id = (int) ($params['id'] ?? 0);
+        $this->assertCanViewAppointment($user, AppointmentService::findDetailed($id));
         $input = Request::body();
         Validator::validateOrFail($input, ['reason' => 'max:255']);
         $reason = isset($input['reason']) ? trim((string) $input['reason']) : null;
-        $appt = AppointmentService::cancel((int) ($params['id'] ?? 0), $reason, $user, false);
+        $appt = AppointmentService::cancel($id, $reason, $user, false);
         Response::success($appt, 'Appointment cancelled.');
     }
 
     public function export(array $params = []): void
     {
         $user = Auth::requirePermission('appointments.export');
-        $rows = AppointmentService::exportRows(Request::query(), $this->staffRestriction($user));
+        $rows = AppointmentService::exportRows(Request::query(), $this->staffRestriction($user), $this->centerRestriction($user));
 
         $filename = 'appointments-' . date('Ymd-His') . '.csv';
         while (ob_get_level() > 0) {
@@ -147,7 +186,7 @@ class AdminAppointmentController
         }
         fwrite($out, "\xEF\xBB\xBF");
         fputcsv($out, [
-            'Appointment ID', 'Patient Name', 'Patient Mobile', 'Patient Email', 'Appointment Date',
+            'Appointment ID', 'Test Center', 'Patient Name', 'Patient Mobile', 'Patient Email', 'Appointment Date',
             'Time Slot', 'Collection Method', 'Collection Address', 'Tests / Packages', 'Status',
             'Payment Method', 'Payment Status', 'Total Amount', 'Collection Agent', 'Special Instructions',
             'Booked At', 'Expected Report At', 'Cancelled At', 'Cancellation Reason',
@@ -155,6 +194,7 @@ class AdminAppointmentController
         foreach ($rows as $row) {
             fputcsv($out, [
                 $row['appointment_ref'],
+                $row['test_center_name'] ?? '',
                 $row['patient_name'],
                 $row['patient_mobile'],
                 $row['patient_email'],

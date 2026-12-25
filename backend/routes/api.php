@@ -20,6 +20,7 @@ $router->get('/public/packages', [PublicController::class, 'packages']);
 $router->get('/public/packages/{id}', [PublicController::class, 'package']);
 $router->get('/public/faqs', [PublicController::class, 'faqs']);
 $router->get('/public/time-slots', [PublicController::class, 'timeSlots']);
+$router->get('/public/test-centers', [PublicController::class, 'testCenters']);
 $router->get('/public/meta', [PublicController::class, 'meta']);
 $router->post('/public/contact', [PublicController::class, 'contact']);
 $router->get('/public/track/{ref}', [PublicController::class, 'track']);
@@ -142,6 +143,12 @@ $router->put('/admin/users/{id}', [AdminUserController::class, 'update']);
 $router->delete('/admin/users/{id}', [AdminUserController::class, 'delete']);
 $router->post('/admin/users/{id}/reset-password', [AdminUserController::class, 'resetPassword']);
 $router->get('/admin/roles', [AdminUserController::class, 'roles']);
+
+// Test centers
+$router->get('/admin/test-centers', [AdminTestCenterController::class, 'index']);
+$router->post('/admin/test-centers', [AdminTestCenterController::class, 'store']);
+$router->put('/admin/test-centers/{id}', [AdminTestCenterController::class, 'update']);
+$router->delete('/admin/test-centers/{id}', [AdminTestCenterController::class, 'delete']);
 
 // Settings, FAQs, contact messages, audit logs
 $router->get('/admin/settings', [AdminSettingsController::class, 'show']);

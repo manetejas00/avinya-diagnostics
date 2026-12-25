@@ -183,6 +183,13 @@ else
   if [[ -f "$stage/database/migrations/2026_12_25_001_crm_schema.sql" ]]; then
     "${MYSQL[@]}" < "$stage/database/migrations/2026_12_25_001_crm_schema.sql"
   fi
+  if [[ -f "$stage/database/migrations/2026_12_25_003_roles_test_centers.sql" ]]; then
+    has_center_col=$("${MYSQL[@]}" -N -B -e "SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'appointments' AND column_name = 'test_center_id'")
+    if [[ "$has_center_col" == "0" ]]; then
+      echo "==> Applying roles / test centers migration (003)"
+      "${MYSQL[@]}" < "$stage/database/migrations/2026_12_25_003_roles_test_centers.sql"
+    fi
+  fi
 fi
 
 # Metadata kept beside public_html for reference/migrations.

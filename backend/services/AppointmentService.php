@@ -12,6 +12,7 @@ class AppointmentService
         Validator::validateOrFail($input, [
             'appointment_date' => 'required|date',
             'time_slot_id' => 'required|integer',
+            'test_center_id' => 'required|integer',
             'collection_method' => 'required|in:lab_visit,home_collection',
             'collection_address' => 'max:500',
             'special_instructions' => 'max:1000',
@@ -40,6 +41,9 @@ class AppointmentService
         if ($patient === null) {
             throw new HttpException('Please select a valid patient.', 422, ['patient_id' => 'Patient not found.']);
         }
+
+        $centerId = (int) ($input['test_center_id'] ?? 0);
+        $center = TestCenterService::assertActive($centerId);
 
         $date = (string) $input['appointment_date'];
         $today = date('Y-m-d');
@@ -95,7 +99,7 @@ class AppointmentService
         $paymentStatus = $paymentMethod === 'online' ? 'paid' : 'pending';
 
         $appointmentId = Database::transaction(function () use (
-            $patient, $date, $slotId, $method, $address, $instructions, $paymentMethod, $paymentStatus,
+            $patient, $center, $centerId, $date, $slotId, $method, $address, $instructions, $paymentMethod, $paymentStatus,
             $items, $total, $sampleTypeSummary, $expectedReportAt, $actor
         ): int {
             // Lock the slot row so concurrent bookings cannot oversubscribe it.
@@ -110,21 +114,21 @@ class AppointmentService
 
             $slotCount = (int) (Database::fetchOne(
                 "SELECT COUNT(*) AS c FROM appointments
-                 WHERE appointment_date = ? AND time_slot_id = ? AND status <> 'cancelled' AND deleted_at IS NULL",
-                [$date, $slotId]
+                 WHERE appointment_date = ? AND time_slot_id = ? AND test_center_id = ? AND status <> 'cancelled' AND deleted_at IS NULL",
+                [$date, $slotId, $centerId]
             )['c'] ?? 0);
             if ($slotCount >= (int) $slot['max_appointments']) {
-                throw new HttpException('The selected time slot is fully booked. Please choose another slot or date.', 409, ['time_slot_id' => 'This time slot is full.']);
+                throw new HttpException('The selected time slot is fully booked at this test center. Please choose another slot, center or date.', 409, ['time_slot_id' => 'This time slot is full at the selected center.']);
             }
 
             $dailyCapacity = max(1, (int) SettingsService::getValue('daily_capacity', '40'));
             $dayCount = (int) (Database::fetchOne(
                 "SELECT COUNT(*) AS c FROM appointments
-                 WHERE appointment_date = ? AND status <> 'cancelled' AND deleted_at IS NULL",
-                [$date]
+                 WHERE appointment_date = ? AND test_center_id = ? AND status <> 'cancelled' AND deleted_at IS NULL",
+                [$date, $centerId]
             )['c'] ?? 0);
             if ($dayCount >= $dailyCapacity) {
-                throw new HttpException('Daily appointment capacity has been reached for this date. Please choose another date.', 409, ['appointment_date' => 'No appointments left for this date.']);
+                throw new HttpException('Daily appointment capacity has been reached for this test center on this date. Please choose another date or center.', 409, ['appointment_date' => 'No appointments left at this center for this date.']);
             }
 
             $duplicate = Database::fetchOne(
@@ -142,13 +146,14 @@ class AppointmentService
 
             $appointmentId = Database::insert(
                 'INSERT INTO appointments (
-                    appointment_ref, patient_id, booked_by_user_id, appointment_date, time_slot_id,
+                    appointment_ref, patient_id, test_center_id, booked_by_user_id, appointment_date, time_slot_id,
                     collection_method, collection_address, special_instructions, payment_method, payment_status,
                     status, total_amount, expected_report_at, created_at, updated_at
-                 ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+                 ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
                 [
                     $ref,
                     (int) $patient['id'],
+                    $centerId,
                     (int) $actor['id'],
                     $date,
                     $slotId,
@@ -263,7 +268,7 @@ class AppointmentService
                 self::notifyUser(
                     (int) $patient['user_id'],
                     'Appointment booked',
-                    "Your appointment {$ref} is confirmed for {$date} ({$slot['label']}).",
+                    "Your appointment {$ref} is confirmed for {$date} ({$slot['label']}) at {$center['name']}.",
                     'appointment'
                 );
             }
@@ -271,6 +276,7 @@ class AppointmentService
             Audit::log((int) $actor['id'], 'appointment.created', 'appointments', $appointmentId, [
                 'appointment_ref' => $ref,
                 'patient_id' => (int) $patient['id'],
+                'test_center_id' => $centerId,
                 'total_amount' => $total,
                 'payment_method' => $paymentMethod,
             ]);
@@ -355,6 +361,14 @@ class AppointmentService
         $method = (string) ($input['collection_method'] ?? $appointment['collection_method']);
         $address = array_key_exists('collection_address', $input) ? trim((string) ($input['collection_address'] ?? '')) : (string) ($appointment['collection_address'] ?? '');
         $instructions = array_key_exists('special_instructions', $input) ? trim((string) ($input['special_instructions'] ?? '')) : (string) ($appointment['special_instructions'] ?? '');
+        $originalCenterId = (int) $appointment['test_center_id'];
+        $centerId = array_key_exists('test_center_id', $input) && $input['test_center_id'] !== '' && $input['test_center_id'] !== null
+            ? (int) $input['test_center_id']
+            : $originalCenterId;
+        $changedCenter = $centerId !== $originalCenterId;
+        if ($changedCenter) {
+            TestCenterService::assertActive($centerId);
+        }
 
         Validator::validateOrFail([
             'appointment_date' => $date,
@@ -380,31 +394,32 @@ class AppointmentService
         }
 
         $changedSchedule = $date !== $appointment['appointment_date'] || $slotId !== (int) $appointment['time_slot_id'];
+        $needsCapacityCheck = $changedSchedule || $changedCenter;
 
         if ($changedSchedule && $date < date('Y-m-d')) {
             throw new HttpException('Appointment date cannot be in the past.', 422, ['appointment_date' => 'Choose today or a future date.']);
         }
 
-        Database::transaction(function () use ($id, $appointment, $date, $slotId, $method, $address, $instructions, $changedSchedule, $slot, $actor): void {
+        Database::transaction(function () use ($id, $appointment, $date, $slotId, $method, $address, $instructions, $changedSchedule, $needsCapacityCheck, $centerId, $slot, $actor): void {
             $locked = Database::fetchOne('SELECT * FROM appointments WHERE id = ? FOR UPDATE', [$id]);
 
-            if ($changedSchedule) {
+            if ($needsCapacityCheck) {
                 $slotCount = (int) (Database::fetchOne(
                     "SELECT COUNT(*) AS c FROM appointments
-                     WHERE appointment_date = ? AND time_slot_id = ? AND status <> 'cancelled' AND deleted_at IS NULL AND id <> ?",
-                    [$date, $slotId, $id]
+                     WHERE appointment_date = ? AND time_slot_id = ? AND test_center_id = ? AND status <> 'cancelled' AND deleted_at IS NULL AND id <> ?",
+                    [$date, $slotId, $centerId, $id]
                 )['c'] ?? 0);
                 if ($slotCount >= (int) $slot['max_appointments']) {
-                    throw new HttpException('The selected time slot is fully booked. Please choose another slot or date.', 409, ['time_slot_id' => 'This time slot is full.']);
+                    throw new HttpException('The selected time slot is fully booked at this test center. Please choose another slot, center or date.', 409, ['time_slot_id' => 'This time slot is full at the selected center.']);
                 }
                 $dailyCapacity = max(1, (int) SettingsService::getValue('daily_capacity', '40'));
                 $dayCount = (int) (Database::fetchOne(
                     "SELECT COUNT(*) AS c FROM appointments
-                     WHERE appointment_date = ? AND status <> 'cancelled' AND deleted_at IS NULL AND id <> ?",
-                    [$date, $id]
+                     WHERE appointment_date = ? AND test_center_id = ? AND status <> 'cancelled' AND deleted_at IS NULL AND id <> ?",
+                    [$date, $centerId, $id]
                 )['c'] ?? 0);
                 if ($dayCount >= $dailyCapacity) {
-                    throw new HttpException('Daily appointment capacity has been reached for this date.', 409, ['appointment_date' => 'No appointments left for this date.']);
+                    throw new HttpException('Daily appointment capacity has been reached for this test center on this date.', 409, ['appointment_date' => 'No appointments left at this center for this date.']);
                 }
                 $duplicate = Database::fetchOne(
                     "SELECT id FROM appointments
@@ -418,11 +433,12 @@ class AppointmentService
             }
 
             Database::execute(
-                'UPDATE appointments SET appointment_date = ?, time_slot_id = ?, collection_method = ?, collection_address = ?, special_instructions = ?, updated_at = NOW()
+                'UPDATE appointments SET appointment_date = ?, time_slot_id = ?, test_center_id = ?, collection_method = ?, collection_address = ?, special_instructions = ?, updated_at = NOW()
                  WHERE id = ?',
                 [
                     $date,
                     $slotId,
+                    $centerId,
                     $method,
                     $method === 'home_collection' ? $address : null,
                     $instructions !== '' ? $instructions : null,
@@ -442,6 +458,7 @@ class AppointmentService
                 'rescheduled' => $changedSchedule,
                 'appointment_date' => $date,
                 'time_slot_id' => $slotId,
+                'test_center_id' => $centerId,
             ]);
         });
 
@@ -719,11 +736,13 @@ class AppointmentService
             'SELECT a.*, p.full_name AS patient_name, p.mobile AS patient_mobile, p.email AS patient_email, p.user_id AS patient_user_id,
                     p.gender AS patient_gender, p.date_of_birth AS patient_dob,
                     ts.label AS time_slot_label, ts.start_time, ts.end_time,
+                    tc.name AS test_center_name, tc.city AS test_center_city, tc.address AS test_center_address, tc.phone AS test_center_phone,
                     cs.name AS agent_name, cs.mobile AS agent_mobile, cs.user_id AS agent_user_id,
                     bu.name AS booked_by_name
              FROM appointments a
              JOIN patients p ON p.id = a.patient_id
              JOIN time_slots ts ON ts.id = a.time_slot_id
+             LEFT JOIN test_centers tc ON tc.id = a.test_center_id
              LEFT JOIN collection_staff cs ON cs.id = a.collection_agent_id
              LEFT JOIN users bu ON bu.id = a.booked_by_user_id
              WHERE a.id = ? AND a.deleted_at IS NULL',
@@ -735,6 +754,14 @@ class AppointmentService
 
         $appt['id'] = (int) $appt['id'];
         $appt['patient_id'] = (int) $appt['patient_id'];
+        $appt['test_center_id'] = (int) $appt['test_center_id'];
+        $appt['test_center'] = [
+            'id' => (int) $appt['test_center_id'],
+            'name' => $appt['test_center_name'],
+            'city' => $appt['test_center_city'],
+            'address' => $appt['test_center_address'],
+            'phone' => $appt['test_center_phone'],
+        ];
         $appt['status_label'] = Constants::appointmentStatusLabel((string) $appt['status']);
         $appt['payment_method_label'] = Constants::paymentMethodLabel((string) $appt['payment_method']);
         $appt['payment_status_label'] = Constants::paymentStatusLabel((string) $appt['payment_status']);
@@ -859,16 +886,17 @@ class AppointmentService
         return $steps;
     }
 
-    public static function listAdmin(array $filters, int $page, int $perPage, int $offset, ?int $restrictStaffId = null): array
+    public static function listAdmin(array $filters, int $page, int $perPage, int $offset, ?int $restrictStaffId = null, ?int $restrictCenterId = null): array
     {
-        [$whereSql, $params] = self::buildAdminFilters($filters, $restrictStaffId);
+        [$whereSql, $params] = self::buildAdminFilters($filters, $restrictStaffId, $restrictCenterId);
 
         $total = (int) (Database::fetchOne("SELECT COUNT(*) AS c FROM appointments a JOIN patients p ON p.id = a.patient_id WHERE {$whereSql}", $params)['c'] ?? 0);
 
         $rows = Database::fetchAll(
-            "SELECT a.id, a.appointment_ref, a.patient_id, p.full_name AS patient_name, p.mobile AS patient_mobile, p.email AS patient_email,
+            "SELECT a.id, a.appointment_ref, a.patient_id, a.test_center_id, p.full_name AS patient_name, p.mobile AS patient_mobile, p.email AS patient_email,
                     a.appointment_date, a.time_slot_id, ts.label AS time_slot_label, a.collection_method, a.collection_address,
                     a.status, a.payment_method, a.payment_status, a.total_amount, a.collection_agent_id,
+                    tc.name AS test_center_name, tc.city AS test_center_city,
                     cs.name AS agent_name, a.expected_report_at, a.created_at, a.updated_at, a.cancelled_at,
                     (SELECT GROUP_CONCAT(at.test_name ORDER BY at.id SEPARATOR ', ') FROM appointment_tests at WHERE at.appointment_id = a.id) AS tests_summary,
                     (SELECT COUNT(*) FROM appointment_tests at WHERE at.appointment_id = a.id) AS item_count,
@@ -877,6 +905,7 @@ class AppointmentService
              FROM appointments a
              JOIN patients p ON p.id = a.patient_id
              JOIN time_slots ts ON ts.id = a.time_slot_id
+             LEFT JOIN test_centers tc ON tc.id = a.test_center_id
              LEFT JOIN collection_staff cs ON cs.id = a.collection_agent_id
              LEFT JOIN reports r ON r.appointment_id = a.id
              LEFT JOIN sample_collections sc ON sc.appointment_id = a.id
@@ -905,7 +934,7 @@ class AppointmentService
     /**
      * @return array{0:string,1:array}
      */
-    private static function buildAdminFilters(array $filters, ?int $restrictStaffId): array
+    private static function buildAdminFilters(array $filters, ?int $restrictStaffId, ?int $restrictCenterId = null): array
     {
         $where = ['a.deleted_at IS NULL'];
         $params = [];
@@ -913,6 +942,13 @@ class AppointmentService
         if ($restrictStaffId !== null) {
             $where[] = 'a.collection_agent_id = ?';
             $params[] = $restrictStaffId;
+        }
+        if ($restrictCenterId !== null) {
+            $where[] = 'a.test_center_id = ?';
+            $params[] = $restrictCenterId;
+        } elseif (!empty($filters['test_center_id']) && ctype_digit((string) $filters['test_center_id'])) {
+            $where[] = 'a.test_center_id = ?';
+            $params[] = (int) $filters['test_center_id'];
         }
 
         $search = trim((string) ($filters['search'] ?? ''));
@@ -977,6 +1013,7 @@ class AppointmentService
 
         $rows = Database::fetchAll(
             "SELECT a.id, a.appointment_ref, a.appointment_date, a.time_slot_id, ts.label AS time_slot_label,
+                    a.test_center_id, tc.name AS test_center_name, tc.city AS test_center_city,
                     a.collection_method, a.status, a.payment_method, a.payment_status, a.total_amount,
                     a.expected_report_at, a.created_at, a.updated_at,
                     (SELECT GROUP_CONCAT(at.test_name ORDER BY at.id SEPARATOR ', ') FROM appointment_tests at WHERE at.appointment_id = a.id) AS tests_summary,
@@ -984,6 +1021,7 @@ class AppointmentService
                     sc.status AS sample_status, sc.sample_ref
              FROM appointments a
              JOIN time_slots ts ON ts.id = a.time_slot_id
+             LEFT JOIN test_centers tc ON tc.id = a.test_center_id
              LEFT JOIN reports r ON r.appointment_id = a.id
              LEFT JOIN sample_collections sc ON sc.appointment_id = a.id
              WHERE {$whereSql}
@@ -1019,10 +1057,12 @@ class AppointmentService
 
         $appt = Database::fetchOne(
             'SELECT a.*, p.full_name AS patient_name, p.mobile AS patient_mobile,
-                    ts.label AS time_slot_label
+                    ts.label AS time_slot_label,
+                    tc.name AS test_center_name, tc.city AS test_center_city, tc.address AS test_center_address, tc.phone AS test_center_phone
              FROM appointments a
              JOIN patients p ON p.id = a.patient_id
              JOIN time_slots ts ON ts.id = a.time_slot_id
+             LEFT JOIN test_centers tc ON tc.id = a.test_center_id
              WHERE a.appointment_ref = ? AND a.deleted_at IS NULL
              LIMIT 1',
             [$ref]
@@ -1077,6 +1117,13 @@ class AppointmentService
             'booking_date' => $appt['created_at'],
             'appointment_date' => $appt['appointment_date'],
             'time_slot' => $appt['time_slot_label'],
+            'test_center' => [
+                'id' => (int) $appt['test_center_id'],
+                'name' => $appt['test_center_name'],
+                'city' => $appt['test_center_city'],
+                'address' => $appt['test_center_address'],
+                'phone' => $appt['test_center_phone'],
+            ],
             'collection_method' => $appt['collection_method'],
             'collection_method_label' => Constants::collectionMethodLabel((string) $appt['collection_method']),
             'status' => $appt['status'],
@@ -1092,11 +1139,12 @@ class AppointmentService
         ];
     }
 
-    public static function exportRows(array $filters, ?int $restrictStaffId = null): array
+    public static function exportRows(array $filters, ?int $restrictStaffId = null, ?int $restrictCenterId = null): array
     {
-        [$whereSql, $params] = self::buildAdminFilters($filters, $restrictStaffId);
+        [$whereSql, $params] = self::buildAdminFilters($filters, $restrictStaffId, $restrictCenterId);
         return Database::fetchAll(
             "SELECT a.appointment_ref, a.patient_id, p.full_name AS patient_name, p.mobile AS patient_mobile, p.email AS patient_email,
+                    tc.name AS test_center_name,
                     a.appointment_date, ts.label AS time_slot, a.collection_method, a.collection_address,
                     a.status, a.payment_method, a.payment_status, a.total_amount, cs.name AS agent_name,
                     a.special_instructions, a.created_at, a.updated_at, a.expected_report_at, a.cancelled_at, a.cancellation_reason,
@@ -1104,6 +1152,7 @@ class AppointmentService
              FROM appointments a
              JOIN patients p ON p.id = a.patient_id
              JOIN time_slots ts ON ts.id = a.time_slot_id
+             LEFT JOIN test_centers tc ON tc.id = a.test_center_id
              LEFT JOIN collection_staff cs ON cs.id = a.collection_agent_id
              WHERE {$whereSql}
              ORDER BY a.appointment_date DESC, a.id DESC",

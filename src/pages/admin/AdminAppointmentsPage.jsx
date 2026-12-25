@@ -19,8 +19,10 @@ export default function AdminAppointmentsPage() {
     status: searchParams.get('status') || '',
     date: searchParams.get('date') || '',
     payment_status: searchParams.get('payment_status') || '',
+    test_center_id: searchParams.get('test_center_id') || '',
     page: Math.max(1, Number(searchParams.get('page') || 1)),
   };
+  const canViewCenters = hasPermission('centers.view');
 
   useEffect(() => {
     setSearchInput(filters.search);
@@ -28,11 +30,13 @@ export default function AdminAppointmentsPage() {
   }, [filters.search]);
 
   const { data: meta } = useApi('/public/meta');
+  const { data: centers } = useApi(canViewCenters ? '/admin/test-centers' : null);
   const { data, loading, error, reload } = useApi('/admin/appointments', {
     search: filters.search,
     status: filters.status,
     date: filters.date,
     payment_status: filters.payment_status,
+    test_center_id: filters.test_center_id,
     page: filters.page,
     per_page: 15,
   });
@@ -51,7 +55,7 @@ export default function AdminAppointmentsPage() {
   };
 
   const clearFilters = () => setSearchParams({}, { replace: true });
-  const hasFilters = Boolean(filters.search || filters.status || filters.date || filters.payment_status);
+  const hasFilters = Boolean(filters.search || filters.status || filters.date || filters.payment_status || filters.test_center_id);
 
   const [exporting, setExporting] = useState(false);
   const exportCsv = async () => {
@@ -62,6 +66,7 @@ export default function AdminAppointmentsPage() {
         status: filters.status || undefined,
         date: filters.date || undefined,
         payment_status: filters.payment_status || undefined,
+        test_center_id: filters.test_center_id || undefined,
       });
       toast.success('Appointment export started.');
     } catch (err) {
@@ -117,6 +122,17 @@ export default function AdminAppointmentsPage() {
               <label htmlFor="apf-date" className="field-label">Appointment date</label>
               <input id="apf-date" type="date" className="input" value={filters.date} onChange={(e) => setParam('date', e.target.value)} />
             </div>
+            {canViewCenters && (
+              <div className="field">
+                <label htmlFor="apf-center" className="field-label">Test center</label>
+                <select id="apf-center" className="select" value={filters.test_center_id} onChange={(e) => setParam('test_center_id', e.target.value)}>
+                  <option value="">All centers</option>
+                  {(centers || []).map((c) => (
+                    <option key={c.id} value={c.id}>{c.name}{c.city ? ` — ${c.city}` : ''}</option>
+                  ))}
+                </select>
+              </div>
+            )}
             <div className="field">
               <label htmlFor="apf-pay" className="field-label">Payment status</label>
               <select id="apf-pay" className="select" value={filters.payment_status} onChange={(e) => setParam('payment_status', e.target.value)}>
@@ -152,6 +168,7 @@ export default function AdminAppointmentsPage() {
                 <thead>
                   <tr>
                     <th>Appointment</th>
+                    <th>Test center</th>
                     <th>Patient</th>
                     <th>Date &amp; slot</th>
                     <th>Collection</th>
@@ -167,6 +184,10 @@ export default function AdminAppointmentsPage() {
                       <td>
                         <Link to={`/admin/appointments/${a.id}`} className="ref-link">{a.appointment_ref}</Link>
                         <div className="cell-sub">{a.tests_summary || '—'}</div>
+                      </td>
+                      <td>
+                        <span className="cell-strong">{a.test_center_name || '—'}</span>
+                        {a.test_center_city && <div className="cell-sub">{a.test_center_city}</div>}
                       </td>
                       <td>
                         <span className="cell-strong">{a.patient_name}</span>

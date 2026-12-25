@@ -83,6 +83,7 @@ export default function PatientAppointmentsPage() {
                       <td>
                         {formatDate(a.appointment_date)}
                         <div className="cell-sub">{a.time_slot_label}</div>
+                        {a.test_center_name && <div className="cell-sub">{a.test_center_name}</div>}
                       </td>
                       <td>{a.collection_method_label}</td>
                       <td><StatusBadge type="appointment" status={a.status} label={a.status_label} /></td>

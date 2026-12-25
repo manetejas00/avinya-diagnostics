@@ -1,9 +1,10 @@
-import { Route, Routes } from 'react-router-dom';
+import { Navigate, Route, Routes } from 'react-router-dom';
 import PublicLayout from './layouts/PublicLayout';
 import PatientLayout from './layouts/PatientLayout';
 import AdminLayout from './layouts/AdminLayout';
 import RequireAuth from './components/common/RequireAuth';
 import { STAFF_ROLES } from './lib/brand';
+import { useAuth } from './context/AuthContext';
 
 // Public pages
 import HomePage from './pages/public/HomePage';
@@ -45,6 +46,7 @@ import AdminCategoriesPage from './pages/admin/AdminCategoriesPage';
 import AdminPackagesPage from './pages/admin/AdminPackagesPage';
 import AdminPatientsPage from './pages/admin/AdminPatientsPage';
 import AdminUsersPage from './pages/admin/AdminUsersPage';
+import AdminTestCentersPage from './pages/admin/AdminTestCentersPage';
 import AdminSettingsPage from './pages/admin/AdminSettingsPage';
 import AdminFaqsPage from './pages/admin/AdminFaqsPage';
 import AdminContactMessagesPage from './pages/admin/AdminContactMessagesPage';
@@ -53,6 +55,18 @@ import AdminCrmDashboardPage from './pages/admin/AdminCrmDashboardPage';
 import AdminCrmLeadsPage from './pages/admin/AdminCrmLeadsPage';
 import AdminCrmLeadDetailPage from './pages/admin/AdminCrmLeadDetailPage';
 import AdminCrmActivitiesPage from './pages/admin/AdminCrmActivitiesPage';
+
+function AdminHomeRoute() {
+  const { hasPermission } = useAuth();
+  if (hasPermission('dashboard.view')) return <AdminDashboardPage />;
+  if (hasPermission('appointments.view')) return <Navigate to="/admin/appointments" replace />;
+  return (
+    <div className="state-box">
+      <h3>Access denied</h3>
+      <p>Your account does not have access to a dashboard module yet. Contact an administrator.</p>
+    </div>
+  );
+}
 
 export default function App() {
   return (
@@ -110,7 +124,7 @@ export default function App() {
           </RequireAuth>
         }
       >
-        <Route index element={<RequireAuth permission="dashboard.view"><AdminDashboardPage /></RequireAuth>} />
+        <Route index element={<RequireAuth roles={STAFF_ROLES}><AdminHomeRoute /></RequireAuth>} />
         <Route path="crm" element={<RequireAuth permission="crm.view"><AdminCrmDashboardPage /></RequireAuth>} />
         <Route path="crm/leads" element={<RequireAuth permission="crm.view"><AdminCrmLeadsPage /></RequireAuth>} />
         <Route path="crm/leads/:id" element={<RequireAuth permission="crm.view"><AdminCrmLeadDetailPage /></RequireAuth>} />
@@ -126,6 +140,7 @@ export default function App() {
         <Route path="packages" element={<RequireAuth permission="tests.view"><AdminPackagesPage /></RequireAuth>} />
         <Route path="patients" element={<RequireAuth permission="patients.view"><AdminPatientsPage /></RequireAuth>} />
         <Route path="users" element={<RequireAuth permission="users.view"><AdminUsersPage /></RequireAuth>} />
+        <Route path="test-centers" element={<RequireAuth permission="centers.view"><AdminTestCentersPage /></RequireAuth>} />
         <Route path="settings" element={<RequireAuth permission="settings.view"><AdminSettingsPage /></RequireAuth>} />
         <Route path="faqs" element={<RequireAuth permission="settings.view"><AdminFaqsPage /></RequireAuth>} />
         <Route path="contact-messages" element={<RequireAuth permission="contact.view"><AdminContactMessagesPage /></RequireAuth>} />

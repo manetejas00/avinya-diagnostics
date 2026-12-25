@@ -17,6 +17,7 @@ import {
   PhoneCall,
   ListChecks,
   UserPlus,
+  Building2,
   Users,
   Wallet,
   X,
@@ -61,6 +62,7 @@ function buildGroups(hasPermission) {
     {
       title: 'Administration',
       items: [
+        { to: '/admin/test-centers', label: 'Test Centers', icon: Building2, permission: 'centers.view' },
         { to: '/admin/users', label: 'Staff & Users', icon: ShieldCheck, permission: 'users.view' },
         { to: '/admin/settings', label: 'Settings & Slots', icon: Settings, permission: 'settings.view' },
         { to: '/admin/faqs', label: 'FAQs', icon: HelpCircle, permission: 'settings.view' },
@@ -87,6 +89,7 @@ const routeTitles = [
   ['/admin/categories', 'Test Categories'],
   ['/admin/patients', 'Patients'],
   ['/admin/users', 'Staff & Users'],
+  ['/admin/test-centers', 'Test Centers'],
   ['/admin/settings', 'Settings & Slots'],
   ['/admin/faqs', 'FAQs'],
   ['/admin/contact-messages', 'Contact Messages'],

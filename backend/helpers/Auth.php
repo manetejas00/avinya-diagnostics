@@ -21,11 +21,12 @@ class Auth
 
         $row = Database::fetchOne(
             'SELECT t.id AS token_id, t.expires_at,
-                    u.id, u.name, u.email, u.phone, u.role_id, u.status, u.is_demo,
-                    r.name AS role_name
+                    u.id, u.name, u.email, u.phone, u.role_id, u.test_center_id, u.status, u.is_demo,
+                    r.name AS role_name, tc.name AS test_center_name
              FROM auth_tokens t
              JOIN users u ON u.id = t.user_id
              JOIN roles r ON r.id = u.role_id
+             LEFT JOIN test_centers tc ON tc.id = u.test_center_id AND tc.deleted_at IS NULL
              WHERE t.token_hash = ?
                AND t.revoked_at IS NULL
                AND t.expires_at > NOW()

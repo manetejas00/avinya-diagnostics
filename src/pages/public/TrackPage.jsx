@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Clock, FileText, Home, Phone, Search, UserRound } from 'lucide-react';
+import { Building2, Clock, FileText, Home, Phone, Search, UserRound } from 'lucide-react';
 import api, { getErrorMessage, formatDate, formatDateTime } from '../../lib/api';
 import ProgressTracker from '../../components/common/ProgressTracker';
 import { LoadingState } from '../../components/common/States';
@@ -122,6 +122,12 @@ export default function TrackPage() {
                     <div className="row"><dt><UserRound size={15} style={{ verticalAlign: '-2px', marginRight: 5 }} />Patient</dt><dd>{result.patient_name}</dd></div>
                     <div className="row"><dt>Appointment date</dt><dd>{formatDate(result.appointment_date)}</dd></div>
                     <div className="row"><dt><Clock size={15} style={{ verticalAlign: '-2px', marginRight: 5 }} />Time slot</dt><dd>{result.time_slot}</dd></div>
+                    {result.test_center?.name && (
+                      <div className="row">
+                        <dt><Building2 size={15} style={{ verticalAlign: '-2px', marginRight: 5 }} />Test center</dt>
+                        <dd>{result.test_center.name}{result.test_center.city ? ` · ${result.test_center.city}` : ''}</dd>
+                      </div>
+                    )}
                     <div className="row"><dt><Home size={15} style={{ verticalAlign: '-2px', marginRight: 5 }} />Collection method</dt><dd>{result.collection_method_label}</dd></div>
                     <div className="row"><dt>Last updated</dt><dd>{formatDateTime(result.status_updated_at)}</dd></div>
                     {result.expected_report_at && (

@@ -37,7 +37,9 @@ DROP TABLE IF EXISTS collection_staff;
 DROP TABLE IF EXISTS patient_family_members;
 DROP TABLE IF EXISTS patients;
 DROP TABLE IF EXISTS auth_tokens;
+DROP TABLE IF EXISTS appointments;
 DROP TABLE IF EXISTS users;
+DROP TABLE IF EXISTS test_centers;
 DROP TABLE IF EXISTS role_permissions;
 DROP TABLE IF EXISTS permissions;
 DROP TABLE IF EXISTS roles;
@@ -76,9 +78,28 @@ CREATE TABLE role_permissions (
   CONSTRAINT fk_role_permissions_permission FOREIGN KEY (permission_id) REFERENCES permissions (id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+CREATE TABLE test_centers (
+  id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  name VARCHAR(150) NOT NULL,
+  code VARCHAR(30) NOT NULL,
+  city VARCHAR(100) NULL,
+  address VARCHAR(255) NULL,
+  phone VARCHAR(20) NULL,
+  email VARCHAR(190) NULL,
+  status ENUM('active','inactive') NOT NULL DEFAULT 'active',
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  deleted_at DATETIME NULL,
+  PRIMARY KEY (id),
+  UNIQUE KEY uq_test_centers_code (code),
+  KEY idx_test_centers_status (status),
+  KEY idx_test_centers_city (city)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 CREATE TABLE users (
   id INT UNSIGNED NOT NULL AUTO_INCREMENT,
   role_id INT UNSIGNED NOT NULL,
+  test_center_id INT UNSIGNED NULL,
   name VARCHAR(150) NOT NULL,
   email VARCHAR(190) NOT NULL,
   phone VARCHAR(20) NULL,
@@ -92,8 +113,10 @@ CREATE TABLE users (
   PRIMARY KEY (id),
   UNIQUE KEY uq_users_email (email),
   KEY idx_users_role (role_id),
+  KEY idx_users_test_center (test_center_id),
   KEY idx_users_status (status),
-  CONSTRAINT fk_users_role FOREIGN KEY (role_id) REFERENCES roles (id)
+  CONSTRAINT fk_users_role FOREIGN KEY (role_id) REFERENCES roles (id),
+  CONSTRAINT fk_users_test_center FOREIGN KEY (test_center_id) REFERENCES test_centers (id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Opaque bearer tokens (stored as SHA-256 hashes; never store raw tokens)
@@ -277,6 +300,7 @@ CREATE TABLE appointments (
   id INT UNSIGNED NOT NULL AUTO_INCREMENT,
   appointment_ref VARCHAR(30) NOT NULL,
   patient_id INT UNSIGNED NOT NULL,
+  test_center_id INT UNSIGNED NOT NULL,
   booked_by_user_id INT UNSIGNED NULL,
   appointment_date DATE NOT NULL,
   time_slot_id INT UNSIGNED NOT NULL,
@@ -309,12 +333,14 @@ CREATE TABLE appointments (
   PRIMARY KEY (id),
   UNIQUE KEY uq_appointments_ref (appointment_ref),
   KEY idx_appointments_patient (patient_id),
+  KEY idx_appointments_test_center (test_center_id),
   KEY idx_appointments_date (appointment_date),
   KEY idx_appointments_status (status),
   KEY idx_appointments_slot (time_slot_id),
   KEY idx_appointments_agent (collection_agent_id),
   KEY idx_appointments_payment (payment_status),
   CONSTRAINT fk_appointments_patient FOREIGN KEY (patient_id) REFERENCES patients (id),
+  CONSTRAINT fk_appointments_test_center FOREIGN KEY (test_center_id) REFERENCES test_centers (id) ON DELETE RESTRICT,
   CONSTRAINT fk_appointments_slot FOREIGN KEY (time_slot_id) REFERENCES time_slots (id),
   CONSTRAINT fk_appointments_agent FOREIGN KEY (collection_agent_id) REFERENCES collection_staff (id) ON DELETE SET NULL,
   CONSTRAINT fk_appointments_booked_by FOREIGN KEY (booked_by_user_id) REFERENCES users (id) ON DELETE SET NULL

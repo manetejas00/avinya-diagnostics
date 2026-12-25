@@ -77,6 +77,7 @@ New MySQL 8 schema (`database/schema.sql`, InnoDB, utf8mb4, foreign keys, indexe
 | Area | Tables |
 |---|---|
 | Access control | `roles`, `permissions`, `role_permissions`, `users`, `auth_tokens` |
+| Test centers (added post-audit) | `test_centers` (`users.test_center_id`, `appointments.test_center_id`) |
 | Patients & staff | `patients`, `patient_family_members`, `collection_staff` |
 | Catalogue | `test_categories`, `tests`, `test_packages`, `test_package_items`, `time_slots`, `laboratory_settings`, `faqs` |
 | Appointments | `appointments`, `appointment_tests`, `appointment_status_history`, `appointment_sequences` |
@@ -90,11 +91,12 @@ Key changes vs old doctor models:
 
 - Removed `Doctor`, `DoctorTimeSlot`, `ScheduleDay`, `Prescription`, `Medicine`, `Reviews`, `Favourites`, `Blogs`.
 - Added lab catalogue, sample collection & lab sample workflows, report files with private storage and version history, invoices, permissions, audit logs, rate limits, sequences.
-- CRM extension: `crm_leads` (pipeline statuses, source, priority, assignment, test/package interest, estimated value, patient/appointment/contact-message links, follow-up dates, soft delete), `crm_activities` (calls, emails, SMS, meetings, follow-ups, notes, system status changes with due/completed timestamps, outcome, assignee), `crm_lead_sequences` (`LEAD-YYYY-000001`); `crm.view` / `crm.manage` permissions granted to Super Admin, Lab Admin and Receptionist; website contact submissions auto-create a `website` lead; migrations in `database/migrations/`.
+- CRM extension: `crm_leads` (pipeline statuses, source, priority, assignment, test/package interest, estimated value, patient/appointment/contact-message links, follow-up dates, soft delete), `crm_activities` (calls, emails, SMS, meetings, follow-ups, notes, system status changes with due/completed timestamps, outcome, assignee), `crm_lead_sequences` (`LEAD-YYYY-000001`); `crm.view` / `crm.manage` permissions granted to Super Admin, Admin and CRM; website contact submissions auto-create a `website` lead; migrations in `database/migrations/`.
+- Multi-center & role model: `test_centers` (name, unique code, city, address, phone, email, active/inactive, soft delete) with `users.test_center_id` (Test Center accounts) and required `appointments.test_center_id`; `crm` role replaces the old receptionist; `test_center` role is restricted in PHP to its own center for appointment list/export/detail/create/update/status/assign/cancel (other-center records return `404`); Admin & Super Admin see all centers; `audit.view` granted only to Admin and Super Admin; `centers.view`/`centers.manage` permissions added; migration `2026_12_25_003_roles_test_centers.sql`.
 - Soft deletion (`deleted_at`) on users, patients, family members, collection staff, tests, categories, packages, appointments.
 - Unique constraints: `users.email`, `appointments.appointment_ref`, `sample_collections.sample_ref`, `reports.report_number`, `invoices.invoice_number`, `tests.code`, category/package slugs.
 - Transactions around booking, status transitions, assignment, sample updates, report actions, payments, user creation, registration.
-- Seed data (`database/seeders.sql`): fictional 20 patients, 10 tests, 5 categories, 5 packages, 6 slots, 30 appointments with histories, 5 collection staff, 3 lab technicians, 2 receptionists, demo admin accounts, 15 report records (12 with files), 30 invoices/payments, sample tracking, FAQs, contact messages, audit entries.
+- Seed data (`database/seeders.sql`): fictional 20 patients, 10 tests, 5 categories, 5 packages, 6 slots, 3 test centers (North/Central/South), 30 appointments (10 per center) with histories, 5 collection staff, 3 lab technicians, 2 CRM users, 3 Test Center admins, demo admin/super admin accounts, 15 report records (12 with files), 30 invoices/payments, sample tracking, FAQs, contact messages, CRM demo leads, audit entries.
 
 ## 6. Security issues identified in the old project & how they are addressed
 

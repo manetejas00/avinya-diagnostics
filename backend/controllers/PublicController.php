@@ -66,7 +66,14 @@ class PublicController
     public function timeSlots(array $params = []): void
     {
         $date = (string) (Request::queryParam('date') ?? date('Y-m-d'));
-        Response::success(SettingsService::slotAvailability($date));
+        $centerParam = Request::queryParam('test_center_id');
+        $centerId = $centerParam !== null && $centerParam !== '' && ctype_digit((string) $centerParam) ? (int) $centerParam : null;
+        Response::success(SettingsService::slotAvailability($date, $centerId));
+    }
+
+    public function testCenters(array $params = []): void
+    {
+        Response::success(TestCenterService::publicList());
     }
 
     public function contact(array $params = []): void
@@ -104,6 +111,7 @@ class PublicController
             'payment_statuses' => $pairs(Constants::PAYMENT_STATUSES),
             'collection_methods' => $pairs(Constants::COLLECTION_METHODS),
             'roles' => $pairs(Constants::ROLES),
+            'test_centers' => TestCenterService::publicList(),
             'settings' => SettingsService::publicSettings(),
         ]);
     }

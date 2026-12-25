@@ -8,11 +8,12 @@ import { ErrorState, LoadingState } from '../../components/common/States';
 import { useAuth } from '../../context/AuthContext';
 
 export default function AdminAppointmentNewPage() {
-  const { hasPermission } = useAuth();
+  const { user, hasPermission } = useAuth();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const prePatientId = searchParams.get('patient_id');
   const preLeadId = searchParams.get('lead_id');
+  const lockedCenter = user?.role_name === 'test_center';
 
   const [patientMode, setPatientMode] = useState('existing');
   const [patientSearch, setPatientSearch] = useState('');
@@ -25,6 +26,7 @@ export default function AdminAppointmentNewPage() {
   const [packageIds, setPackageIds] = useState([]);
 
   const [date, setDate] = useState(todayISO());
+  const [centerId, setCenterId] = useState(lockedCenter ? String(user?.test_center_id || '') : '');
   const [slotId, setSlotId] = useState(null);
   const [method, setMethod] = useState('lab_visit');
   const [address, setAddress] = useState('');
@@ -41,7 +43,8 @@ export default function AdminAppointmentNewPage() {
   const patientsSearchUrl = patientMode === 'existing' && patientQuery.trim() ? '/admin/patients' : null;
   const { data: patientResults, loading: patientsLoading } = useApi(patientsSearchUrl, { search: patientQuery.trim(), per_page: 10 });
   const slotsUrl = date ? '/public/time-slots' : null;
-  const { data: availability, loading: slotsLoading, error: slotsError, reload: reloadSlots } = useApi(slotsUrl, { date });
+  const { data: availability, loading: slotsLoading, error: slotsError, reload: reloadSlots } = useApi(slotsUrl, { date, test_center_id: centerId || undefined });
+  const centers = meta?.test_centers || [];
 
   // Only active tests (admin tests endpoint includes inactive)
   const tests = useMemo(() => (testsData?.items || []).filter((t) => t.status === 'active'), [testsData]);
@@ -57,6 +60,12 @@ export default function AdminAppointmentNewPage() {
       .catch(() => {});
     return () => { active = false; };
   }, [prePatientId, selectedPatient]);
+
+  useEffect(() => {
+    if (lockedCenter && !centerId && user?.test_center_id) {
+      setCenterId(String(user.test_center_id));
+    }
+  }, [lockedCenter, centerId, user?.test_center_id]);
 
   useEffect(() => {
     if (!availability) return;
@@ -110,6 +119,7 @@ export default function AdminAppointmentNewPage() {
       else if (!/^[0-9+\-\s]{7,20}$/.test(newPatient.mobile.trim())) next.mobile = 'Enter a valid mobile number.';
     }
     if (testIds.length + packageIds.length === 0) next.items = 'Select at least one test or package.';
+    if (!centerId) next.test_center_id = 'Select a test center.';
     if (!date) next.appointment_date = 'Appointment date is required.';
     if (!slotId) next.time_slot_id = 'Select an available time slot.';
     if (method === 'home_collection' && address.trim().length < 5) next.collection_address = 'Enter the collection address.';
@@ -121,6 +131,7 @@ export default function AdminAppointmentNewPage() {
       const payload = {
         appointment_date: date,
         time_slot_id: Number(slotId),
+        test_center_id: Number(centerId),
         collection_method: method,
         collection_address: method === 'home_collection' ? address.trim() : undefined,
         special_instructions: instructions.trim() || undefined,
@@ -326,6 +337,32 @@ export default function AdminAppointmentNewPage() {
               <div className="panel-head"><h2>3. Date, slot &amp; collection</h2></div>
               <div className="panel-body">
                 <div className="form-grid">
+                  <div className="field">
+                    <label htmlFor="aa-center">Test center *</label>
+                    <select
+                      id="aa-center"
+                      className={`select ${errors.test_center_id ? 'has-error' : ''}`}
+                      value={centerId}
+                      disabled={lockedCenter}
+                      onChange={(e) => {
+                        setCenterId(e.target.value);
+                        setSlotId(null);
+                        setErrors((prev) => ({ ...prev, test_center_id: undefined, time_slot_id: undefined }));
+                      }}
+                    >
+                      <option value="">Select a test center…</option>
+                      {centers.map((center) => (
+                        <option key={center.id} value={center.id}>
+                          {center.name}{center.city ? ` — ${center.city}` : ''}
+                        </option>
+                      ))}
+                      {lockedCenter && centerId && !centers.some((c) => Number(c.id) === Number(centerId)) && (
+                        <option value={centerId}>{user?.test_center_name || `Test center #${centerId}`}</option>
+                      )}
+                    </select>
+                    {errors.test_center_id && <span className="field-error">{errors.test_center_id}</span>}
+                    {lockedCenter && <span className="hint">Appointments are always created for your own test center.</span>}
+                  </div>
                   <div className="field">
                     <label htmlFor="aa-date"><CalendarDays size={14} style={{ verticalAlign: '-2px', marginRight: 4 }} />Appointment date *</label>
                     <input id="aa-date" type="date" className={`input ${errors.appointment_date ? 'has-error' : ''}`} min={todayISO()} value={date} onChange={(e) => { setDate(e.target.value); setSlotId(null); setErrors((prev) => ({ ...prev, appointment_date: undefined })); }} />

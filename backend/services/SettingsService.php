@@ -266,17 +266,25 @@ class SettingsService
         Database::execute('DELETE FROM time_slots WHERE id = ?', [$id]);
     }
 
-    public static function slotAvailability(string $date): array
+    public static function slotAvailability(string $date, ?int $centerId = null): array
     {
         $date = trim($date);
         if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $date) || date('Y-m-d', strtotime($date)) !== $date) {
             throw new HttpException('Please provide a valid date (YYYY-MM-DD).', 422, ['date' => 'Invalid date.']);
         }
 
+        $centerFilter = '';
+        $centerParams = [];
+        if ($centerId !== null && $centerId > 0) {
+            TestCenterService::assertActive($centerId);
+            $centerFilter = ' AND test_center_id = ?';
+            $centerParams = [$centerId];
+        }
+
         $dailyCapacity = max(1, (int) self::getValue('daily_capacity', '40'));
         $dayBooked = (int) (Database::fetchOne(
-            "SELECT COUNT(*) AS c FROM appointments WHERE appointment_date = ? AND status <> 'cancelled' AND deleted_at IS NULL",
-            [$date]
+            "SELECT COUNT(*) AS c FROM appointments WHERE appointment_date = ? AND status <> 'cancelled' AND deleted_at IS NULL{$centerFilter}",
+            array_merge([$date], $centerParams)
         )['c'] ?? 0);
 
         $slots = Database::fetchAll(
@@ -287,9 +295,9 @@ class SettingsService
         $booked = [];
         $rows = Database::fetchAll(
             "SELECT time_slot_id, COUNT(*) AS c FROM appointments
-             WHERE appointment_date = ? AND status <> 'cancelled' AND deleted_at IS NULL
+             WHERE appointment_date = ? AND status <> 'cancelled' AND deleted_at IS NULL{$centerFilter}
              GROUP BY time_slot_id",
-            [$date]
+            array_merge([$date], $centerParams)
         );
         foreach ($rows as $row) {
             $booked[(int) $row['time_slot_id']] = (int) $row['c'];
@@ -316,6 +324,7 @@ class SettingsService
 
         return [
             'date' => $date,
+            'test_center_id' => $centerId,
             'is_past_date' => $isPast,
             'daily_capacity' => $dailyCapacity,
             'daily_booked' => $dayBooked,

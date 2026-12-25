@@ -58,7 +58,7 @@ class DashboardService
             'total_packages' => self::count("SELECT COUNT(*) FROM test_packages WHERE deleted_at IS NULL AND status = 'active'"),
             'total_collection_staff' => self::count("SELECT COUNT(*) FROM collection_staff WHERE deleted_at IS NULL AND status = 'active'"),
             'total_staff' => self::count(
-                "SELECT COUNT(*) FROM users u JOIN roles r ON r.id = u.role_id WHERE u.deleted_at IS NULL AND r.name IN ('super_admin','lab_admin','receptionist','lab_technician','collection_staff')"
+                "SELECT COUNT(*) FROM users u JOIN roles r ON r.id = u.role_id WHERE u.deleted_at IS NULL AND r.name IN ('super_admin','lab_admin','crm','lab_technician','collection_staff','test_center')"
             ),
             'pending_payment_amount' => round($pendingRevenue, 2),
             'new_contact_messages' => self::count("SELECT COUNT(*) FROM contact_messages WHERE status = 'new'"),
