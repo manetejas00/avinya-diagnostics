@@ -17,6 +17,9 @@ const emptyTest = {
   code: '',
   name: '',
   description: '',
+  what_it_does: '',
+  why_it_is_done: '',
+  how_it_is_done: '',
   sample_type: '',
   sample_requirements: '',
   preparation_instructions: '',
@@ -84,6 +87,9 @@ export default function AdminTestsPage() {
       code: test.code,
       name: test.name,
       description: test.description || '',
+      what_it_does: test.what_it_does || '',
+      why_it_is_done: test.why_it_is_done || '',
+      how_it_is_done: test.how_it_is_done || '',
       sample_type: test.sample_type || '',
       sample_requirements: test.sample_requirements || '',
       preparation_instructions: test.preparation_instructions || '',
@@ -153,6 +159,9 @@ export default function AdminTestsPage() {
         code: form.code.trim().toUpperCase(),
         name: form.name.trim(),
         description: form.description.trim() || undefined,
+        what_it_does: form.what_it_does.trim(),
+        why_it_is_done: form.why_it_is_done.trim(),
+        how_it_is_done: form.how_it_is_done.trim(),
         sample_type: form.sample_type.trim(),
         sample_requirements: form.sample_requirements.trim() || undefined,
         preparation_instructions: form.preparation_instructions.trim() || undefined,
@@ -255,6 +264,7 @@ export default function AdminTestsPage() {
                     <th>Test</th>
                     <th>Category</th>
                     <th>Sample type</th>
+                    <th style={{ textAlign: 'right' }}>Standard price</th>
                     <th style={{ textAlign: 'right' }}>Selling price</th>
                     {canPrice && <th style={{ textAlign: 'right' }}>Margin</th>}
                     {canPrice && <th>Pricing</th>}
@@ -273,6 +283,9 @@ export default function AdminTestsPage() {
                       </td>
                       <td>{t.category_name}</td>
                       <td>{t.sample_type}</td>
+                      <td style={{ textAlign: 'right' }}>
+                        {t.standard_amount !== null && t.standard_amount !== undefined ? formatCurrency(t.standard_amount) : '—'}
+                      </td>
                       <td style={{ textAlign: 'right', fontWeight: 700 }}>{formatCurrency(t.price)}</td>
                       {canPrice && (
                         <td style={{ textAlign: 'right' }}>
@@ -346,6 +359,21 @@ export default function AdminTestsPage() {
               <label htmlFor="t-desc">Description</label>
               <textarea id="t-desc" name="description" className={`textarea ${errors.description ? 'has-error' : ''}`} value={form.description} onChange={onChange} maxLength={5000} />
               {errors.description && <span className="field-error">{errors.description}</span>}
+            </div>
+            <div className="field span-2">
+              <label htmlFor="t-what">What this test does</label>
+              <textarea id="t-what" name="what_it_does" className={`textarea ${errors.what_it_does ? 'has-error' : ''}`} value={form.what_it_does} onChange={onChange} maxLength={5000} placeholder="Plain-language explanation of what the test measures or checks." />
+              {errors.what_it_does && <span className="field-error">{errors.what_it_does}</span>}
+            </div>
+            <div className="field span-2">
+              <label htmlFor="t-why">Why this test is done</label>
+              <textarea id="t-why" name="why_it_is_done" className={`textarea ${errors.why_it_is_done ? 'has-error' : ''}`} value={form.why_it_is_done} onChange={onChange} maxLength={5000} placeholder="Why a doctor orders this test and what it helps evaluate." />
+              {errors.why_it_is_done && <span className="field-error">{errors.why_it_is_done}</span>}
+            </div>
+            <div className="field span-2">
+              <label htmlFor="t-how">How this test is done</label>
+              <textarea id="t-how" name="how_it_is_done" className={`textarea ${errors.how_it_is_done ? 'has-error' : ''}`} value={form.how_it_is_done} onChange={onChange} maxLength={5000} placeholder="How the sample is collected and analysed, and any method notes." />
+              {errors.how_it_is_done && <span className="field-error">{errors.how_it_is_done}</span>}
             </div>
             <div className="field">
               <label htmlFor="t-sample">Sample type *</label>

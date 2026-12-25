@@ -3,6 +3,7 @@ import { ArrowRight, CalendarCheck, CheckCircle2, Clock, Home, MapPin, UserCheck
 import useApi from '../../hooks/useApi';
 import { ErrorState, LoadingState } from '../../components/common/States';
 import { formatCurrency } from '../../lib/api';
+import PriceBlock from '../../components/common/PriceBlock';
 import IllustrativeImage from '../../components/common/IllustrativeImage';
 
 export default function HomeCollectionPage() {
@@ -91,7 +92,15 @@ export default function HomeCollectionPage() {
                         </div>
                       </div>
                       <div style={{ textAlign: 'right' }}>
-                        <div className="price">{formatCurrency(test.price)}</div>
+                        <div style={{ display: 'inline-block', textAlign: 'left' }}>
+                          <PriceBlock
+                            price={test.price}
+                            standard_amount={test.standard_amount}
+                            discount_percent={test.discount_percent}
+                            discount_available={test.discount_available}
+                            size="sm"
+                          />
+                        </div>
                         <div className="card-actions" style={{ justifyContent: 'flex-end', marginTop: '0.4rem' }}>
                           <Link to={`/tests/${test.id}`} className="btn btn-ghost btn-sm">Details</Link>
                           <Link to={`/book?test=${test.id}`} className="btn btn-primary btn-sm">Book</Link>

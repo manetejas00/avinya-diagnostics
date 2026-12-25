@@ -17,6 +17,11 @@ class PublicController
     public function home(array $params = []): void
     {
         $popular = TestService::publicTests(['popular' => 1], 1, 6, 0);
+        if ($popular['items'] === []) {
+            // No tests flagged as popular yet — fall back to the active catalogue
+            // so the home page never renders empty placeholder cards.
+            $popular = TestService::publicTests([], 1, 6, 0);
+        }
         $packages = TestService::publicPackages();
         $popularPackages = array_slice(array_values(array_filter($packages, static fn ($p) => (int) $p['is_popular'] === 1)), 0, 3);
         $faqs = array_slice(TestService::publicFaqs(), 0, 6);

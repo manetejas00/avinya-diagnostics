@@ -68,6 +68,34 @@ export default function TestDetailPage() {
                   </div>
                 </div>
 
+                {(test.what_it_does || test.why_it_is_done || test.how_it_is_done) && (
+                  <div className="panel">
+                    <div className="panel-head"><h3>Test details</h3></div>
+                    <div className="panel-body">
+                      <div className="stack" style={{ gap: '0.9rem' }}>
+                        {test.what_it_does && (
+                          <div>
+                            <div className="section-label">What this test does</div>
+                            <p style={{ fontSize: '0.9rem', color: '#34535d', whiteSpace: 'pre-line', marginTop: '0.2rem' }}>{test.what_it_does}</p>
+                          </div>
+                        )}
+                        {test.why_it_is_done && (
+                          <div>
+                            <div className="section-label">Why this test is done</div>
+                            <p style={{ fontSize: '0.9rem', color: '#34535d', whiteSpace: 'pre-line', marginTop: '0.2rem' }}>{test.why_it_is_done}</p>
+                          </div>
+                        )}
+                        {test.how_it_is_done && (
+                          <div>
+                            <div className="section-label">How this test is done</div>
+                            <p style={{ fontSize: '0.9rem', color: '#34535d', whiteSpace: 'pre-line', marginTop: '0.2rem' }}>{test.how_it_is_done}</p>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                )}
+
                 <div className="panel">
                   <div className="panel-head"><h3>Preparation instructions</h3></div>
                   <div className="panel-body">
