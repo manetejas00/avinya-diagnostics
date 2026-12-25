@@ -5,8 +5,15 @@ import api, { getErrorMessage, formatDate, formatDateTime } from '../../lib/api'
 import ProgressTracker from '../../components/common/ProgressTracker';
 import { LoadingState } from '../../components/common/States';
 import { useAuth } from '../../context/AuthContext';
+import TrackingComingSoon from '../../components/common/TrackingComingSoon';
+import { TRACKING_COMING_SOON } from '../../lib/features';
 
-export default function TrackPage() {
+/**
+ * Original customer-facing appointment tracking interface (lookup + progress).
+ * Kept intact — re-enable by turning TRACKING_COMING_SOON off in src/lib/features.js
+ * (or VITE_TRACKING_COMING_SOON=false).
+ */
+export function TrackLookupInterface() {
   const { user } = useAuth();
   const [appointmentRef, setAppointmentRef] = useState('');
   const [mobile, setMobile] = useState('');
@@ -197,4 +204,11 @@ export default function TrackPage() {
       </section>
     </div>
   );
+}
+
+export default function TrackPage() {
+  if (TRACKING_COMING_SOON) {
+    return <TrackingComingSoon />;
+  }
+  return <TrackLookupInterface />;
 }

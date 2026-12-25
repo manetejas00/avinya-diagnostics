@@ -1216,3 +1216,29 @@ select.select-sm { padding: 0.3rem 0.45rem; font-size: 0.8rem; min-height: 0; he
   .import-preview-actions .btn, .import-template-links .btn { width: 100%; justify-content: center; }
   .import-summary-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+/* ==========================================================================
+   Customer tracking — temporary "Coming Soon" experience (TRACKING_COMING_SOON)
+   ========================================================================== */
+.tracking-cs-hero { padding: 3rem 0 3.1rem; }
+.tracking-cs-status-row { margin-bottom: 0.7rem; }
+.tracking-cs-pill { display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.3rem 0.8rem; border-radius: 999px; background: rgba(255, 255, 255, 0.14); border: 1px solid rgba(255, 255, 255, 0.32); color: #fff; font-size: 0.78rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; }
+.tracking-cs-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--brand-orange); box-shadow: 0 0 0 3px rgba(242, 107, 15, 0.28); flex: none; }
+.tracking-cs-hero h1 { margin-bottom: 0.55rem; }
+.tracking-cs-lead { margin-top: 0; color: var(--muted); font-size: 0.92rem; max-width: 640px; }
+.tracking-cs-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 0.8rem; margin-top: 1rem; }
+.tracking-cs-card { border: 1px solid var(--line-soft); border-radius: var(--radius, 14px); background: #fff; padding: 1rem; display: flex; flex-direction: column; gap: 0.4rem; }
+.tracking-cs-card .feature-icon { margin-bottom: 0.15rem; }
+.tracking-cs-card .card-desc { -webkit-line-clamp: unset; display: block; overflow: visible; }
+.tracking-cs-note { margin-top: 1rem; margin-bottom: 0; }
+.tracking-cs-help { margin-top: 1.1rem; }
+.tracking-cs-actions { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 0.9rem; }
+.tracking-cs-contact { display: flex; align-items: flex-start; gap: 0.45rem; margin-top: 1rem; padding-top: 0.85rem; border-top: 1px dashed var(--line-soft); font-size: 0.88rem; color: var(--muted); }
+.tracking-cs-contact svg { flex: none; margin-top: 2px; color: var(--brand-blue); }
+.tracking-cs-contact a { color: var(--brand-blue); font-weight: 700; text-decoration: none; }
+.tracking-cs-contact a:hover { text-decoration: underline; }
+@media (max-width: 640px) {
+  .tracking-cs-hero { padding: 2.2rem 0 2.3rem; }
+  .tracking-cs-actions .btn { width: 100%; justify-content: center; }
+  .tracking-cs-grid { grid-template-columns: 1fr; }
+}

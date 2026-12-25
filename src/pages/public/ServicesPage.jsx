@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import useApi from '../../hooks/useApi';
 import { ErrorState, LoadingState } from '../../components/common/States';
+import { TRACKING_COMING_SOON } from '../../lib/features';
 
 const services = [
   { icon: FlaskConical, title: 'Individual lab tests', text: 'Browse pathology tests by category with sample type, preparation instructions, turnaround time and price.', to: '/tests', cta: 'Browse tests' },
@@ -48,7 +49,12 @@ export default function ServicesPage() {
             {services.map(({ icon: Icon, title, text, to, cta }) => (
               <article className="service-card" key={title}>
                 <span className="feature-icon"><Icon size={20} /></span>
-                <h3 className="card-title">{title}</h3>
+                <h3 className="card-title">
+                  {title}
+                  {to === '/track' && TRACKING_COMING_SOON && (
+                    <span className="badge badge-teal" style={{ marginLeft: '0.45rem', verticalAlign: 'middle' }}>Coming Soon</span>
+                  )}
+                </h3>
                 <p className="card-desc">{text}</p>
                 <Link to={to} className="link-btn" style={{ marginTop: 'auto', display: 'inline-flex', alignItems: 'center', gap: 4 }}>
                   {cta} <ArrowRight size={14} />
