@@ -1,0 +1,15 @@
+Options -Indexes
+RewriteEngine On
+
+# Block direct access to sensitive files
+<FilesMatch "^\.|composer\.|package\.json$|.*\.(sql|log|md)$">
+  Require all denied
+</FilesMatch>
+
+# Block direct access to private storage, scripts and source config
+RewriteRule ^(storage|scripts|logs|config|database)(/|$) - [F,L]
+
+# Route all non-file requests to the API front controller
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^ index.php [QSA,L]

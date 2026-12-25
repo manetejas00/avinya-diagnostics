@@ -1,0 +1,324 @@
+<?php
+
+declare(strict_types=1);
+
+class PaymentService
+{
+    public static function listPayments(array $filters, int $page, int $perPage, int $offset): array
+    {
+        $where = ['a.deleted_at IS NULL'];
+        $params = [];
+
+        $search = trim((string) ($filters['search'] ?? ''));
+        if ($search !== '') {
+            $where[] = '(a.appointment_ref LIKE ? OR p.full_name LIKE ? OR p.mobile LIKE ? OR py.reference LIKE ? OR i.invoice_number LIKE ?)';
+            $like = '%' . $search . '%';
+            array_push($params, $like, $like, $like, $like, $like);
+        }
+        if (!empty($filters['status']) && array_key_exists((string) $filters['status'], Constants::PAYMENT_STATUSES)) {
+            $where[] = 'py.status = ?';
+            $params[] = (string) $filters['status'];
+        }
+        if (!empty($filters['method']) && array_key_exists((string) $filters['method'], Constants::PAYMENT_METHODS)) {
+            $where[] = 'py.method = ?';
+            $params[] = (string) $filters['method'];
+        }
+        if (!empty($filters['date_from'])) {
+            $where[] = 'DATE(COALESCE(py.paid_at, py.created_at)) >= ?';
+            $params[] = (string) $filters['date_from'];
+        }
+        if (!empty($filters['date_to'])) {
+            $where[] = 'DATE(COALESCE(py.paid_at, py.created_at)) <= ?';
+            $params[] = (string) $filters['date_to'];
+        }
+
+        $whereSql = implode(' AND ', $where);
+        $total = (int) (Database::fetchOne(
+            "SELECT COUNT(*) AS c FROM payments py
+             JOIN appointments a ON a.id = py.appointment_id
+             JOIN patients p ON p.id = a.patient_id
+             LEFT JOIN invoices i ON i.id = py.invoice_id
+             WHERE {$whereSql}",
+            $params
+        )['c'] ?? 0);
+
+        $rows = Database::fetchAll(
+            "SELECT py.id, py.appointment_id, py.invoice_id, py.amount, py.method, py.status, py.reference, py.notes,
+                    py.paid_at, py.created_at, py.updated_at,
+                    a.appointment_ref, a.appointment_date, a.payment_status AS appointment_payment_status,
+                    p.full_name AS patient_name, p.mobile AS patient_mobile,
+                    i.invoice_number, i.total AS invoice_total, i.status AS invoice_status,
+                    u.name AS recorded_by_name
+             FROM payments py
+             JOIN appointments a ON a.id = py.appointment_id
+             JOIN patients p ON p.id = a.patient_id
+             LEFT JOIN invoices i ON i.id = py.invoice_id
+             LEFT JOIN users u ON u.id = py.recorded_by_user_id
+             WHERE {$whereSql}
+             ORDER BY py.id DESC
+             LIMIT {$perPage} OFFSET {$offset}",
+            $params
+        );
+
+        foreach ($rows as &$row) {
+            $row['method_label'] = Constants::paymentMethodLabel((string) $row['method']);
+            $row['status_label'] = Constants::paymentStatusLabel((string) $row['status']);
+            $row['appointment_payment_status_label'] = Constants::paymentStatusLabel((string) $row['appointment_payment_status']);
+        }
+
+        return ['items' => $rows, 'pagination' => Pagination::meta($total, $page, $perPage)];
+    }
+
+    public static function updatePayment(int $paymentId, array $input, array $actor): array
+    {
+        Validator::validateOrFail($input, [
+            'method' => 'required|in:cash,online,pay_at_lab',
+            'status' => 'required|in:pending,paid,refunded',
+            'reference' => 'max:100',
+            'notes' => 'max:255',
+        ]);
+
+        $amount = $input['amount'] ?? null;
+        if ($amount === null || !is_numeric($amount)) {
+            throw new HttpException('Please enter a valid payment amount.', 422, ['amount' => 'Amount is required and must be a number.']);
+        }
+        $amount = round((float) $amount, 2);
+        if ($amount < 0 || $amount > 10000000) {
+            throw new HttpException('Payment amount is out of range.', 422, ['amount' => 'Enter an amount between 0 and 10,000,000.']);
+        }
+
+        $method = (string) $input['method'];
+        $status = (string) $input['status'];
+        $reference = trim((string) ($input['reference'] ?? ''));
+        $notes = trim((string) ($input['notes'] ?? ''));
+
+        Database::transaction(function () use ($paymentId, $amount, $method, $status, $reference, $notes, $actor): void {
+            $payment = Database::fetchOne(
+                'SELECT py.*, a.appointment_ref, a.patient_id, p.user_id AS patient_user_id
+                 FROM payments py
+                 JOIN appointments a ON a.id = py.appointment_id
+                 JOIN patients p ON p.id = a.patient_id
+                 WHERE py.id = ? FOR UPDATE',
+                [$paymentId]
+            );
+            if ($payment === null) {
+                throw new HttpException('Payment record not found.', 404);
+            }
+            if ($payment['status'] === 'refunded' && $status === 'paid') {
+                throw new HttpException('A refunded payment cannot be marked as paid again.', 409, ['status' => 'Refunded payments cannot be re-paid.']);
+            }
+
+            Database::execute(
+                'UPDATE payments
+                 SET amount = ?, method = ?, status = ?, reference = ?, notes = ?,
+                     paid_at = CASE WHEN ? = "paid" THEN COALESCE(paid_at, NOW()) ELSE paid_at END,
+                     recorded_by_user_id = ?, updated_at = NOW()
+                 WHERE id = ?',
+                [
+                    $amount,
+                    $method,
+                    $status,
+                    $reference !== '' ? $reference : null,
+                    $notes !== '' ? $notes : null,
+                    $status,
+                    (int) $actor['id'],
+                    $paymentId,
+                ]
+            );
+
+            Database::execute(
+                'UPDATE appointments SET payment_status = ?, payment_method = ?, updated_at = NOW() WHERE id = ?',
+                [$status, $method, (int) $payment['appointment_id']]
+            );
+
+            if (!empty($payment['invoice_id'])) {
+                Database::execute(
+                    'UPDATE invoices SET total = ?, subtotal = ?, status = ?, updated_at = NOW() WHERE id = ?',
+                    [$amount, $amount, $status, (int) $payment['invoice_id']]
+                );
+            } else {
+                Database::execute(
+                    'UPDATE invoices SET status = ?, updated_at = NOW() WHERE appointment_id = ?',
+                    [$status, (int) $payment['appointment_id']]
+                );
+            }
+
+            if (!empty($payment['patient_user_id']) && $payment['status'] !== $status) {
+                $title = $status === 'paid' ? 'Payment received' : ($status === 'refunded' ? 'Payment refunded' : 'Payment status updated');
+                $message = "Payment for appointment {$payment['appointment_ref']} is now marked as " . Constants::paymentStatusLabel($status) . '.';
+                Database::execute(
+                    'INSERT INTO notifications (user_id, title, message, type, created_at) VALUES (?, ?, ?, ?, NOW())',
+                    [(int) $payment['patient_user_id'], $title, $message, 'payment']
+                );
+            }
+
+            Audit::log((int) $actor['id'], 'payment.updated', 'payments', $paymentId, [
+                'from_status' => $payment['status'],
+                'to_status' => $status,
+                'amount' => $amount,
+                'method' => $method,
+            ]);
+        });
+
+        return self::paymentDetail($paymentId);
+    }
+
+    public static function paymentDetail(int $paymentId): array
+    {
+        $payment = Database::fetchOne(
+            'SELECT py.*, a.appointment_ref, a.appointment_date, a.payment_status AS appointment_payment_status,
+                    p.full_name AS patient_name, p.mobile AS patient_mobile,
+                    i.invoice_number, i.total AS invoice_total, i.status AS invoice_status,
+                    u.name AS recorded_by_name
+             FROM payments py
+             JOIN appointments a ON a.id = py.appointment_id
+             JOIN patients p ON p.id = a.patient_id
+             LEFT JOIN invoices i ON i.id = py.invoice_id
+             LEFT JOIN users u ON u.id = py.recorded_by_user_id
+             WHERE py.id = ?',
+            [$paymentId]
+        );
+        if ($payment === null) {
+            throw new HttpException('Payment record not found.', 404);
+        }
+        $payment['method_label'] = Constants::paymentMethodLabel((string) $payment['method']);
+        $payment['status_label'] = Constants::paymentStatusLabel((string) $payment['status']);
+        return $payment;
+    }
+
+    // ------------------------------------------------------------------
+    // Invoices
+    // ------------------------------------------------------------------
+    public static function listInvoices(array $filters, int $page, int $perPage, int $offset): array
+    {
+        $where = ['a.deleted_at IS NULL'];
+        $params = [];
+
+        $search = trim((string) ($filters['search'] ?? ''));
+        if ($search !== '') {
+            $where[] = '(i.invoice_number LIKE ? OR a.appointment_ref LIKE ? OR i.patient_name LIKE ? OR p.mobile LIKE ?)';
+            $like = '%' . $search . '%';
+            array_push($params, $like, $like, $like, $like);
+        }
+        if (!empty($filters['status']) && array_key_exists((string) $filters['status'], Constants::PAYMENT_STATUSES)) {
+            $where[] = 'i.status = ?';
+            $params[] = (string) $filters['status'];
+        }
+        $whereSql = implode(' AND ', $where);
+        $total = (int) (Database::fetchOne(
+            "SELECT COUNT(*) AS c FROM invoices i
+             JOIN appointments a ON a.id = i.appointment_id
+             JOIN patients p ON p.id = a.patient_id
+             WHERE {$whereSql}",
+            $params
+        )['c'] ?? 0);
+
+        $rows = Database::fetchAll(
+            "SELECT i.id, i.invoice_number, i.appointment_id, i.patient_name, i.subtotal, i.discount, i.tax, i.total,
+                    i.status, i.issued_at, i.created_at, i.updated_at,
+                    a.appointment_ref, a.appointment_date, p.mobile AS patient_mobile,
+                    (SELECT GROUP_CONCAT(at.test_name ORDER BY at.id SEPARATOR ', ') FROM appointment_tests at WHERE at.appointment_id = a.id) AS tests_summary,
+                    (SELECT py.method FROM payments py WHERE py.appointment_id = a.id ORDER BY py.id DESC LIMIT 1) AS payment_method
+             FROM invoices i
+             JOIN appointments a ON a.id = i.appointment_id
+             JOIN patients p ON p.id = a.patient_id
+             WHERE {$whereSql}
+             ORDER BY i.id DESC
+             LIMIT {$perPage} OFFSET {$offset}",
+            $params
+        );
+
+        foreach ($rows as &$row) {
+            $row['status_label'] = Constants::paymentStatusLabel((string) $row['status']);
+            if ($row['payment_method'] !== null) {
+                $row['payment_method_label'] = Constants::paymentMethodLabel((string) $row['payment_method']);
+            }
+        }
+
+        return ['items' => $rows, 'pagination' => Pagination::meta($total, $page, $perPage)];
+    }
+
+    public static function invoiceDetail(int $invoiceId, ?int $restrictPatientId = null): array
+    {
+        $invoice = Database::fetchOne(
+            'SELECT i.*, a.appointment_ref, a.appointment_date, a.patient_id, a.collection_method, a.status AS appointment_status,
+                    p.mobile AS patient_mobile, p.email AS patient_email, p.address_line, p.city, p.state, p.pincode
+             FROM invoices i
+             JOIN appointments a ON a.id = i.appointment_id
+             JOIN patients p ON p.id = a.patient_id
+             WHERE i.id = ? AND a.deleted_at IS NULL',
+            [$invoiceId]
+        );
+        if ($invoice === null) {
+            throw new HttpException('Invoice not found.', 404);
+        }
+        if ($restrictPatientId !== null && (int) $invoice['patient_id'] !== $restrictPatientId) {
+            throw new HttpException('Invoice not found.', 404);
+        }
+
+        $invoice['items'] = Database::fetchAll(
+            'SELECT item_type, test_name, test_code, sample_type, price FROM appointment_tests WHERE appointment_id = ? ORDER BY id ASC',
+            [(int) $invoice['appointment_id']]
+        );
+        $invoice['payments'] = Database::fetchAll(
+            'SELECT id, amount, method, status, reference, notes, paid_at, created_at
+             FROM payments WHERE appointment_id = ? ORDER BY id DESC',
+            [(int) $invoice['appointment_id']]
+        );
+        $invoice['status_label'] = Constants::paymentStatusLabel((string) $invoice['status']);
+        $invoice['appointment_status_label'] = Constants::appointmentStatusLabel((string) $invoice['appointment_status']);
+        foreach ($invoice['payments'] as &$payment) {
+            $payment['method_label'] = Constants::paymentMethodLabel((string) $payment['method']);
+            $payment['status_label'] = Constants::paymentStatusLabel((string) $payment['status']);
+        }
+        return $invoice;
+    }
+
+    public static function patientInvoices(int $patientId, int $page, int $perPage, int $offset): array
+    {
+        $total = (int) (Database::fetchOne(
+            'SELECT COUNT(*) AS c FROM invoices i JOIN appointments a ON a.id = i.appointment_id WHERE a.patient_id = ? AND a.deleted_at IS NULL',
+            [$patientId]
+        )['c'] ?? 0);
+
+        $rows = Database::fetchAll(
+            "SELECT i.id, i.invoice_number, i.appointment_id, i.patient_name, i.subtotal, i.discount, i.tax, i.total,
+                    i.status, i.issued_at, i.created_at,
+                    a.appointment_ref, a.appointment_date,
+                    (SELECT GROUP_CONCAT(at.test_name ORDER BY at.id SEPARATOR ', ') FROM appointment_tests at WHERE at.appointment_id = a.id) AS tests_summary,
+                    (SELECT py.method FROM payments py WHERE py.appointment_id = a.id ORDER BY py.id DESC LIMIT 1) AS payment_method
+             FROM invoices i
+             JOIN appointments a ON a.id = i.appointment_id
+             WHERE a.patient_id = ? AND a.deleted_at IS NULL
+             ORDER BY i.id DESC
+             LIMIT {$perPage} OFFSET {$offset}",
+            [$patientId]
+        );
+        foreach ($rows as &$row) {
+            $row['status_label'] = Constants::paymentStatusLabel((string) $row['status']);
+            if ($row['payment_method'] !== null) {
+                $row['payment_method_label'] = Constants::paymentMethodLabel((string) $row['payment_method']);
+            }
+        }
+        return ['items' => $rows, 'pagination' => Pagination::meta($total, $page, $perPage)];
+    }
+
+    public static function patientPayments(int $patientId): array
+    {
+        $rows = Database::fetchAll(
+            'SELECT py.id, py.appointment_id, py.amount, py.method, py.status, py.reference, py.notes, py.paid_at, py.created_at,
+                    a.appointment_ref, a.appointment_date, i.invoice_number
+             FROM payments py
+             JOIN appointments a ON a.id = py.appointment_id
+             LEFT JOIN invoices i ON i.id = py.invoice_id
+             WHERE a.patient_id = ? AND a.deleted_at IS NULL
+             ORDER BY py.id DESC',
+            [$patientId]
+        );
+        foreach ($rows as &$row) {
+            $row['method_label'] = Constants::paymentMethodLabel((string) $row['method']);
+            $row['status_label'] = Constants::paymentStatusLabel((string) $row['status']);
+        }
+        return $rows;
+    }
+}

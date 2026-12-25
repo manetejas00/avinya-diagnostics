@@ -1,0 +1,110 @@
+<?php
+
+declare(strict_types=1);
+
+class PublicController
+{
+    public function health(array $params = []): void
+    {
+        Database::fetchOne('SELECT 1 AS ok');
+        Response::success([
+            'status' => 'ok',
+            'time' => date('c'),
+            'php_version' => PHP_VERSION,
+        ], 'API is healthy.');
+    }
+
+    public function home(array $params = []): void
+    {
+        $popular = TestService::publicTests(['popular' => 1], 1, 6, 0);
+        $packages = TestService::publicPackages();
+        $popularPackages = array_slice(array_values(array_filter($packages, static fn ($p) => (int) $p['is_popular'] === 1)), 0, 3);
+        $faqs = array_slice(TestService::publicFaqs(), 0, 6);
+
+        Response::success([
+            'settings' => SettingsService::publicSettings(),
+            'categories' => TestService::publicCategories(),
+            'popular_tests' => $popular['items'],
+            'packages' => array_slice($packages, 0, 6),
+            'popular_packages' => $popularPackages,
+            'faqs' => $faqs,
+        ]);
+    }
+
+    public function categories(array $params = []): void
+    {
+        Response::success(TestService::publicCategories());
+    }
+
+    public function tests(array $params = []): void
+    {
+        [$page, $perPage, $offset] = Pagination::params(12);
+        $result = TestService::publicTests(Request::query(), $page, $perPage, $offset);
+        Response::paginated($result['items'], $result['pagination']);
+    }
+
+    public function test(array $params = []): void
+    {
+        Response::success(TestService::publicTest((int) ($params['id'] ?? 0)));
+    }
+
+    public function packages(array $params = []): void
+    {
+        Response::success(TestService::publicPackages());
+    }
+
+    public function package(array $params = []): void
+    {
+        Response::success(TestService::publicPackage((string) ($params['id'] ?? '')));
+    }
+
+    public function faqs(array $params = []): void
+    {
+        Response::success(TestService::publicFaqs());
+    }
+
+    public function timeSlots(array $params = []): void
+    {
+        $date = (string) (Request::queryParam('date') ?? date('Y-m-d'));
+        Response::success(SettingsService::slotAvailability($date));
+    }
+
+    public function contact(array $params = []): void
+    {
+        RateLimiter::guard('contact:' . Request::ip(), 5, 600, 600);
+        $result = SettingsService::createContactMessage(Request::body());
+        Response::created($result, $result['message']);
+    }
+
+    public function track(array $params = []): void
+    {
+        RateLimiter::guard('track:' . Request::ip(), 30, 300, 300);
+        $ref = (string) ($params['ref'] ?? '');
+        $mobile = (string) (Request::queryParam('mobile') ?? '');
+        Response::success(AppointmentService::publicTracking($ref, $mobile));
+    }
+
+    public function meta(array $params = []): void
+    {
+        $pairs = static function (array $map): array {
+            $out = [];
+            foreach ($map as $value => $label) {
+                $out[] = ['value' => $value, 'label' => $label];
+            }
+            return $out;
+        };
+
+        Response::success([
+            'appointment_statuses' => $pairs(Constants::APPOINTMENT_STATUSES),
+            'appointment_flow' => $pairs(Constants::TRACKING_FLOW),
+            'sample_statuses' => $pairs(Constants::SAMPLE_COLLECTION_STATUSES),
+            'lab_sample_statuses' => $pairs(Constants::LAB_SAMPLE_STATUSES),
+            'report_statuses' => $pairs(Constants::REPORT_STATUSES),
+            'payment_methods' => $pairs(Constants::PAYMENT_METHODS),
+            'payment_statuses' => $pairs(Constants::PAYMENT_STATUSES),
+            'collection_methods' => $pairs(Constants::COLLECTION_METHODS),
+            'roles' => $pairs(Constants::ROLES),
+            'settings' => SettingsService::publicSettings(),
+        ]);
+    }
+}

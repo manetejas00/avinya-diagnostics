@@ -1,6 +1,28 @@
+# Dependencies / build output
 /node_modules
 /dist
-/build
+/hostinger-release
+
+# Environment & local config
 .env
 .env.local
+.env.*.local
+
+# Private runtime storage and logs
+backend/storage/reports/*
+!backend/storage/reports/.gitkeep
+backend/storage/tmp/*
+!backend/storage/tmp/.gitkeep
+backend/logs/*
+!backend/logs/.gitkeep
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode
+.idea
+
+# Legacy
+/build
 /api/.env
+.vercel

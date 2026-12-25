@@ -1,0 +1,21 @@
+# ---------------------------------------------------------------------------
+# public_html/.htaccess — Hostinger production rewrite rules
+# ---------------------------------------------------------------------------
+Options -Indexes
+RewriteEngine On
+
+# Let the PHP API directory handle /api/* requests
+RewriteRule ^api(/.*)?$ - [L]
+
+# Serve existing files and directories directly
+RewriteCond %{REQUEST_FILENAME} -f [OR]
+RewriteCond %{REQUEST_FILENAME} -d
+RewriteRule ^ - [L]
+
+# React SPA fallback routing (BrowserRouter deep links)
+RewriteRule ^ index.html [L]
+
+# Protect environment / dot files if any end up in the web root
+<FilesMatch "^\.">
+  Require all denied
+</FilesMatch>
