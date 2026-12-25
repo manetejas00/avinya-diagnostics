@@ -12,14 +12,6 @@ class AdminAppointmentController
         return null;
     }
 
-    private function centerRestriction(array $user): ?int
-    {
-        if ($user['role_name'] === 'test_center') {
-            return (int) ($user['test_center_id'] ?? 0);
-        }
-        return null;
-    }
-
     private function assertCanViewAppointment(array $user, array $appt): void
     {
         if ($user['role_name'] === 'collection_staff') {
@@ -28,19 +20,23 @@ class AdminAppointmentController
                 throw new HttpException('You can only view appointments assigned to you.', 403);
             }
         }
-        if ($user['role_name'] === 'test_center') {
-            $centerId = (int) ($user['test_center_id'] ?? 0);
-            if ($centerId < 1 || (int) ($appt['test_center_id'] ?? 0) !== $centerId) {
-                throw new HttpException('Appointment not found.', 404);
-            }
-        }
     }
 
     public function index(array $params = []): void
     {
         $user = Auth::requirePermission('appointments.view');
         [$page, $perPage, $offset] = Pagination::params(15);
-        $result = AppointmentService::listAdmin(Request::query(), $page, $perPage, $offset, $this->staffRestriction($user), $this->centerRestriction($user));
+        $result = AppointmentService::listAdmin(Request::query(), $page, $perPage, $offset, $this->staffRestriction($user));
+        Response::paginated($result['items'], $result['pagination']);
+    }
+
+    public function homeCollections(array $params = []): void
+    {
+        $user = Auth::requirePermission('appointments.view');
+        [$page, $perPage, $offset] = Pagination::params(15);
+        $filters = Request::query();
+        $filters['collection_method'] = 'home_collection';
+        $result = AppointmentService::listAdmin($filters, $page, $perPage, $offset, $this->staffRestriction($user));
         Response::paginated($result['items'], $result['pagination']);
     }
 
@@ -56,14 +52,6 @@ class AdminAppointmentController
     {
         $user = Auth::requirePermission('appointments.create');
         $input = Request::body();
-
-        if ($user['role_name'] === 'test_center') {
-            $centerId = (int) ($user['test_center_id'] ?? 0);
-            if ($centerId < 1) {
-                throw new HttpException('Your test center account is not linked to a test center. Contact an administrator.', 403);
-            }
-            $input['test_center_id'] = $centerId;
-        }
 
         $newPatient = null;
         if (!empty($input['patient_id'])) {
@@ -90,9 +78,6 @@ class AdminAppointmentController
         if ($leadId !== null && $leadId < 1) {
             throw new HttpException('Invalid CRM lead selected.', 422, ['lead_id' => 'Invalid lead.']);
         }
-        if ($leadId !== null && $user['role_name'] === 'test_center') {
-            throw new HttpException('Test center accounts cannot manage CRM leads.', 403);
-        }
 
         $actor = $user;
         $appt = Database::transaction(function () use ($input, $newPatient, $actor, $leadId): array {
@@ -115,20 +100,38 @@ class AdminAppointmentController
         $existing = AppointmentService::findDetailed($id);
         $this->assertCanViewAppointment($user, $existing);
         $input = Request::body();
-        if ($user['role_name'] === 'test_center') {
-            // Test center staff cannot move an appointment to another center.
-            $input['test_center_id'] = (int) ($user['test_center_id'] ?? 0);
-        }
         $appt = AppointmentService::update($id, $input, $user);
         Response::success($appt, 'Appointment updated successfully.');
     }
 
-    public function status(array $params = []): void
+    public function reschedule(array $params = []): void
     {
-        $user = Auth::requirePermission('appointments.status');
+        $user = Auth::requireAnyPermission(['appointments.manage', 'appointments.status']);
         $id = (int) ($params['id'] ?? 0);
         $this->assertCanViewAppointment($user, AppointmentService::findDetailed($id));
+        $appt = AppointmentService::reschedule($id, Request::body(), $user);
+        Response::success($appt, 'Collection rescheduled successfully.');
+    }
+
+    public function status(array $params = []): void
+    {
+        $user = Auth::requireUser();
+        $id = (int) ($params['id'] ?? 0);
+        $appt = AppointmentService::findDetailed($id);
         $input = Request::body();
+        $targetStatus = (string) ($input['status'] ?? '');
+
+        if ($user['role_name'] === 'collection_staff') {
+            $this->assertCanViewAppointment($user, $appt);
+            $collectorStatuses = ['collector_on_the_way', 'collector_arrived', 'sample_collected'];
+            if (!in_array($targetStatus, $collectorStatuses, true)) {
+                throw new HttpException('Collection staff can only update the collection status to on the way, arrived or sample collected.', 403);
+            }
+        } else {
+            Auth::requirePermission('appointments.status');
+            $this->assertCanViewAppointment($user, $appt);
+        }
+
         Validator::validateOrFail($input, [
             'status' => 'required|in:' . implode(',', array_keys(Constants::APPOINTMENT_STATUSES)),
             'note' => 'max:255',
@@ -168,7 +171,7 @@ class AdminAppointmentController
     public function export(array $params = []): void
     {
         $user = Auth::requirePermission('appointments.export');
-        $rows = AppointmentService::exportRows(Request::query(), $this->staffRestriction($user), $this->centerRestriction($user));
+        $rows = AppointmentService::exportRows(Request::query(), $this->staffRestriction($user));
 
         $filename = 'appointments-' . date('Ymd-His') . '.csv';
         while (ob_get_level() > 0) {
@@ -186,27 +189,31 @@ class AdminAppointmentController
         }
         fwrite($out, "\xEF\xBB\xBF");
         fputcsv($out, [
-            'Appointment ID', 'Test Center', 'Patient Name', 'Patient Mobile', 'Patient Email', 'Appointment Date',
-            'Time Slot', 'Collection Method', 'Collection Address', 'Tests / Packages', 'Status',
-            'Payment Method', 'Payment Status', 'Total Amount', 'Collection Agent', 'Special Instructions',
-            'Booked At', 'Expected Report At', 'Cancelled At', 'Cancellation Reason',
+            'Appointment ID', 'Patient Name', 'Patient Mobile', 'Patient Email', 'Contact Name', 'Contact Mobile',
+            'Alternate Mobile', 'Appointment Date', 'Time Slot', 'Collection Method', 'Collection Address', 'PIN Code',
+            'Tests / Packages', 'Status', 'Payment Method', 'Payment Status', 'Total Amount', 'Collection Fee',
+            'Collection Agent', 'Special Instructions', 'Booked At', 'Expected Report At', 'Cancelled At', 'Cancellation Reason',
         ], ',', '"', '');
         foreach ($rows as $row) {
             fputcsv($out, [
                 $row['appointment_ref'],
-                $row['test_center_name'] ?? '',
                 $row['patient_name'],
                 $row['patient_mobile'],
                 $row['patient_email'],
+                $row['contact_name'] ?? '',
+                $row['contact_mobile'] ?? '',
+                $row['alternate_mobile'] ?? '',
                 $row['appointment_date'],
                 $row['time_slot'],
                 Constants::collectionMethodLabel((string) $row['collection_method']),
                 $row['collection_address'] ?? '',
+                $row['address_pincode'] ?? '',
                 $row['tests'] ?? '',
                 Constants::appointmentStatusLabel((string) $row['status']),
                 Constants::paymentMethodLabel((string) $row['payment_method']),
                 Constants::paymentStatusLabel((string) $row['payment_status']),
                 $row['total_amount'],
+                $row['collection_fee'] ?? '0.00',
                 $row['agent_name'] ?? '',
                 $row['special_instructions'] ?? '',
                 $row['created_at'],

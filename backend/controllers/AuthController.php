@@ -7,11 +7,10 @@ class AuthController
     private static function userPayload(int $userId): array
     {
         $user = Database::fetchOne(
-            'SELECT u.id, u.name, u.email, u.phone, u.role_id, u.test_center_id, r.name AS role_name, r.label AS role_label,
-                    tc.name AS test_center_name, u.is_demo, u.status, u.last_login_at, u.created_at
+            'SELECT u.id, u.name, u.email, u.phone, u.role_id, r.name AS role_name, r.label AS role_label,
+                    u.is_demo, u.status, u.last_login_at, u.created_at
              FROM users u
              JOIN roles r ON r.id = u.role_id
-             LEFT JOIN test_centers tc ON tc.id = u.test_center_id AND tc.deleted_at IS NULL
              WHERE u.id = ? AND u.deleted_at IS NULL',
             [$userId]
         );

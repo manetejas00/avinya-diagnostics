@@ -9,7 +9,8 @@ class DashboardService
         if ($user['role_name'] === 'collection_staff') {
             return self::collectionStaffDashboard($user);
         }
-        return self::generalDashboard();
+        $canViewPricing = in_array('pricing.view', $user['permissions'] ?? [], true);
+        return self::generalDashboard($canViewPricing);
     }
 
     private static function count(string $sql, array $params = []): int
@@ -18,12 +19,16 @@ class DashboardService
         return (int) (array_values($row ?? [0])[0] ?? 0);
     }
 
-    private static function generalDashboard(): array
+    private static function generalDashboard(bool $canViewPricing = false): array
     {
         $totalAppointments = self::count('SELECT COUNT(*) FROM appointments WHERE deleted_at IS NULL');
         $todays = self::count('SELECT COUNT(*) FROM appointments WHERE deleted_at IS NULL AND appointment_date = CURDATE()');
         $upcoming = self::count(
             "SELECT COUNT(*) FROM appointments WHERE deleted_at IS NULL AND appointment_date >= CURDATE() AND status NOT IN ('cancelled','report_delivered')"
+        );
+        $upcomingHomeCollections = self::count(
+            "SELECT COUNT(*) FROM appointments WHERE deleted_at IS NULL AND collection_method = 'home_collection'
+             AND appointment_date >= CURDATE() AND status NOT IN ('cancelled','report_delivered')"
         );
         $completed = self::count("SELECT COUNT(*) FROM appointments WHERE deleted_at IS NULL AND status = 'report_delivered'");
         $cancelled = self::count("SELECT COUNT(*) FROM appointments WHERE deleted_at IS NULL AND status = 'cancelled'");
@@ -33,6 +38,11 @@ class DashboardService
              JOIN appointments a ON a.id = sc.appointment_id
              WHERE a.deleted_at IS NULL AND a.status <> 'cancelled' AND sc.status IN ('assigned','pending','not_collected','rescheduled')"
         );
+        $completedCollections = self::count(
+            "SELECT COUNT(*) FROM sample_collections sc
+             JOIN appointments a ON a.id = sc.appointment_id
+             WHERE a.deleted_at IS NULL AND a.status <> 'cancelled' AND sc.status IN ('collected','received_at_lab')"
+        );
         $samplesReceived = self::count("SELECT COUNT(*) FROM sample_collections WHERE status = 'received_at_lab'");
         $inProgress = self::count(
             "SELECT COUNT(*) FROM appointments WHERE deleted_at IS NULL AND status = 'testing_in_progress'"
@@ -40,6 +50,10 @@ class DashboardService
         $reportsPending = self::count(
             "SELECT COUNT(*) FROM reports r JOIN appointments a ON a.id = r.appointment_id
              WHERE a.deleted_at IS NULL AND r.status IN ('pending','uploaded','verified')"
+        );
+        $reportsReady = self::count(
+            "SELECT COUNT(*) FROM reports r JOIN appointments a ON a.id = r.appointment_id
+             WHERE a.deleted_at IS NULL AND r.status = 'published'"
         );
         $reportsCompleted = self::count(
             "SELECT COUNT(*) FROM reports r JOIN appointments a ON a.id = r.appointment_id
@@ -52,31 +66,37 @@ class DashboardService
         $pendingRevenueRow = Database::fetchOne("SELECT COALESCE(SUM(amount), 0) AS total FROM payments WHERE status = 'pending'");
         $pendingRevenue = (float) ($pendingRevenueRow['total'] ?? 0);
 
+        $totalTests = self::count("SELECT COUNT(*) FROM tests WHERE deleted_at IS NULL AND status = 'active'");
+        $pricingIssues = self::count("SELECT COUNT(*) FROM tests WHERE deleted_at IS NULL AND pricing_status <> 'valid'");
+        $testsBelowMargin = self::count("SELECT COUNT(*) FROM tests WHERE deleted_at IS NULL AND pricing_status = 'below_minimum_margin'");
+
         $secondary = [
             'total_patients' => self::count('SELECT COUNT(*) FROM patients WHERE deleted_at IS NULL'),
-            'total_tests' => self::count("SELECT COUNT(*) FROM tests WHERE deleted_at IS NULL AND status = 'active'"),
+            'total_tests' => $totalTests,
             'total_packages' => self::count("SELECT COUNT(*) FROM test_packages WHERE deleted_at IS NULL AND status = 'active'"),
             'total_collection_staff' => self::count("SELECT COUNT(*) FROM collection_staff WHERE deleted_at IS NULL AND status = 'active'"),
             'total_staff' => self::count(
-                "SELECT COUNT(*) FROM users u JOIN roles r ON r.id = u.role_id WHERE u.deleted_at IS NULL AND r.name IN ('super_admin','lab_admin','crm','lab_technician','collection_staff','test_center')"
+                "SELECT COUNT(*) FROM users u JOIN roles r ON r.id = u.role_id WHERE u.deleted_at IS NULL AND r.name IN ('super_admin','lab_admin','crm','lab_technician','collection_staff')"
             ),
             'pending_payment_amount' => round($pendingRevenue, 2),
             'new_contact_messages' => self::count("SELECT COUNT(*) FROM contact_messages WHERE status = 'new'"),
         ];
 
         $cards = [
-            ['key' => 'total_appointments', 'label' => 'Total Appointments', 'value' => $totalAppointments],
-            ['key' => 'todays_appointments', 'label' => "Today's Appointments", 'value' => $todays],
-            ['key' => 'upcoming_appointments', 'label' => 'Upcoming Appointments', 'value' => $upcoming],
-            ['key' => 'completed_appointments', 'label' => 'Completed Appointments', 'value' => $completed],
-            ['key' => 'cancelled_appointments', 'label' => 'Cancelled Appointments', 'value' => $cancelled],
-            ['key' => 'pending_sample_collections', 'label' => 'Pending Sample Collections', 'value' => $pendingCollections],
+            ['key' => 'total_tests', 'label' => 'Total Tests', 'value' => $totalTests],
+            ['key' => 'total_appointments', 'label' => 'Total Bookings', 'value' => $totalAppointments],
+            ['key' => 'todays_appointments', 'label' => "Today's Bookings", 'value' => $todays],
+            ['key' => 'upcoming_home_collections', 'label' => 'Upcoming Home Collections', 'value' => $upcomingHomeCollections],
+            ['key' => 'pending_sample_collections', 'label' => 'Pending Collections', 'value' => $pendingCollections],
+            ['key' => 'completed_collections', 'label' => 'Completed Collections', 'value' => $completedCollections],
             ['key' => 'samples_received', 'label' => 'Samples Received', 'value' => $samplesReceived],
-            ['key' => 'tests_in_progress', 'label' => 'Tests in Progress', 'value' => $inProgress],
-            ['key' => 'reports_pending', 'label' => 'Reports Pending', 'value' => $reportsPending],
-            ['key' => 'reports_completed', 'label' => 'Reports Completed', 'value' => $reportsCompleted],
+            ['key' => 'reports_ready', 'label' => 'Reports Ready', 'value' => $reportsReady],
             ['key' => 'total_revenue', 'label' => 'Total Revenue (Paid)', 'value' => round($totalRevenue, 2), 'format' => 'currency'],
         ];
+        if ($canViewPricing) {
+            $cards[] = ['key' => 'pricing_issues', 'label' => 'Pricing Issues', 'value' => $pricingIssues];
+            $cards[] = ['key' => 'tests_below_minimum_margin', 'label' => 'Tests Below Minimum Margin', 'value' => $testsBelowMargin];
+        }
 
         $charts = [
             'daily_bookings' => self::dailyBookings(),

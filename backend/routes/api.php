@@ -20,9 +20,9 @@ $router->get('/public/packages', [PublicController::class, 'packages']);
 $router->get('/public/packages/{id}', [PublicController::class, 'package']);
 $router->get('/public/faqs', [PublicController::class, 'faqs']);
 $router->get('/public/time-slots', [PublicController::class, 'timeSlots']);
-$router->get('/public/test-centers', [PublicController::class, 'testCenters']);
 $router->get('/public/meta', [PublicController::class, 'meta']);
 $router->post('/public/contact', [PublicController::class, 'contact']);
+$router->post('/public/cart/validate', [PublicController::class, 'cartValidate']);
 $router->get('/public/track/{ref}', [PublicController::class, 'track']);
 
 $router->post('/auth/register', [AuthController::class, 'register']);
@@ -77,9 +77,11 @@ $router->delete('/admin/crm/activities/{id}', [AdminCrmController::class, 'activ
 $router->get('/admin/appointments', [AdminAppointmentController::class, 'index']);
 $router->post('/admin/appointments', [AdminAppointmentController::class, 'store']);
 $router->get('/admin/appointments/export', [AdminAppointmentController::class, 'export']);
+$router->get('/admin/home-collections', [AdminAppointmentController::class, 'homeCollections']);
 $router->get('/admin/appointments/{id}', [AdminAppointmentController::class, 'show']);
 $router->put('/admin/appointments/{id}', [AdminAppointmentController::class, 'update']);
 $router->post('/admin/appointments/{id}/status', [AdminAppointmentController::class, 'status']);
+$router->post('/admin/appointments/{id}/reschedule', [AdminAppointmentController::class, 'reschedule']);
 $router->post('/admin/appointments/{id}/assign-agent', [AdminAppointmentController::class, 'assignAgent']);
 $router->post('/admin/appointments/{id}/cancel', [AdminAppointmentController::class, 'cancel']);
 $router->get('/admin/appointments/{id}/receipt', [AdminAppointmentController::class, 'receipt']);
@@ -99,6 +101,7 @@ $router->delete('/admin/categories/{id}', [AdminTestController::class, 'category
 
 $router->get('/admin/tests', [AdminTestController::class, 'tests']);
 $router->post('/admin/tests', [AdminTestController::class, 'testStore']);
+$router->post('/admin/tests/bulk-pricing', [AdminTestController::class, 'bulkPricing']);
 $router->get('/admin/tests/{id}', [AdminTestController::class, 'testShow']);
 $router->put('/admin/tests/{id}', [AdminTestController::class, 'testUpdate']);
 $router->delete('/admin/tests/{id}', [AdminTestController::class, 'testDelete']);
@@ -143,16 +146,14 @@ $router->put('/admin/users/{id}', [AdminUserController::class, 'update']);
 $router->delete('/admin/users/{id}', [AdminUserController::class, 'delete']);
 $router->post('/admin/users/{id}/reset-password', [AdminUserController::class, 'resetPassword']);
 $router->get('/admin/roles', [AdminUserController::class, 'roles']);
+$router->get('/admin/collectors', [AdminUserController::class, 'collectors']);
 
-// Test centers
-$router->get('/admin/test-centers', [AdminTestCenterController::class, 'index']);
-$router->post('/admin/test-centers', [AdminTestCenterController::class, 'store']);
-$router->put('/admin/test-centers/{id}', [AdminTestCenterController::class, 'update']);
-$router->delete('/admin/test-centers/{id}', [AdminTestCenterController::class, 'delete']);
-
-// Settings, FAQs, contact messages, audit logs
+// Settings, blocked dates, FAQs, contact messages, audit logs
 $router->get('/admin/settings', [AdminSettingsController::class, 'show']);
 $router->put('/admin/settings', [AdminSettingsController::class, 'update']);
+$router->get('/admin/blocked-dates', [AdminSettingsController::class, 'blockedDates']);
+$router->post('/admin/blocked-dates', [AdminSettingsController::class, 'blockedDateStore']);
+$router->delete('/admin/blocked-dates/{id}', [AdminSettingsController::class, 'blockedDateDelete']);
 $router->get('/admin/contact-messages', [AdminSettingsController::class, 'contactMessages']);
 $router->put('/admin/contact-messages/{id}', [AdminSettingsController::class, 'contactMessageUpdate']);
 $router->get('/admin/faqs', [AdminSettingsController::class, 'faqs']);

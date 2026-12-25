@@ -53,9 +53,11 @@ class AdminSampleController
         Validator::validateOrFail($input, [
             'status' => 'required|in:' . implode(',', array_keys(Constants::SAMPLE_COLLECTION_STATUSES)),
             'note' => 'max:255',
+            'handover_notes' => 'max:1000',
         ]);
         $note = isset($input['note']) ? trim((string) $input['note']) : null;
-        $sample = SampleService::updateStatus((int) ($params['id'] ?? 0), (string) $input['status'], $note, $user);
+        $handoverNotes = isset($input['handover_notes']) && trim((string) $input['handover_notes']) !== '' ? trim((string) $input['handover_notes']) : null;
+        $sample = SampleService::updateStatus((int) ($params['id'] ?? 0), (string) $input['status'], $note, $user, $handoverNotes);
         Response::success($sample, 'Sample status updated.');
     }
 }

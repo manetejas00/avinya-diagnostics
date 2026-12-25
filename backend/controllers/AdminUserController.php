@@ -51,4 +51,10 @@ class AdminUserController
         Auth::requireAnyPermission(['appointments.view', 'appointments.assign', 'samples.view', 'samples.assign']);
         Response::success(UserService::collectionStaffList());
     }
+
+    public function collectors(array $params = []): void
+    {
+        Auth::requireAnyPermission(['users.view', 'appointments.view']);
+        Response::success(UserService::collectorsList());
+    }
 }

@@ -66,6 +66,26 @@ class AdminSettingsController
         Response::success(null, 'FAQ deleted.');
     }
 
+    public function blockedDates(array $params = []): void
+    {
+        Auth::requirePermission('settings.view');
+        Response::success(SettingsService::blockedDates());
+    }
+
+    public function blockedDateStore(array $params = []): void
+    {
+        $user = Auth::requirePermission('settings.manage');
+        $created = SettingsService::createBlockedDate(Request::body(), $user);
+        Response::created($created, 'Date marked unavailable.');
+    }
+
+    public function blockedDateDelete(array $params = []): void
+    {
+        $user = Auth::requirePermission('settings.manage');
+        SettingsService::deleteBlockedDate((int) ($params['id'] ?? 0), $user);
+        Response::success(null, 'Blocked date removed.');
+    }
+
     public function auditLogs(array $params = []): void
     {
         Auth::requirePermission('audit.view');

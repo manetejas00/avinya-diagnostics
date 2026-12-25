@@ -66,14 +66,7 @@ class PublicController
     public function timeSlots(array $params = []): void
     {
         $date = (string) (Request::queryParam('date') ?? date('Y-m-d'));
-        $centerParam = Request::queryParam('test_center_id');
-        $centerId = $centerParam !== null && $centerParam !== '' && ctype_digit((string) $centerParam) ? (int) $centerParam : null;
-        Response::success(SettingsService::slotAvailability($date, $centerId));
-    }
-
-    public function testCenters(array $params = []): void
-    {
-        Response::success(TestCenterService::publicList());
+        Response::success(SettingsService::slotAvailability($date));
     }
 
     public function contact(array $params = []): void
@@ -81,6 +74,21 @@ class PublicController
         RateLimiter::guard('contact:' . Request::ip(), 5, 600, 600);
         $result = SettingsService::createContactMessage(Request::body());
         Response::created($result, $result['message']);
+    }
+
+    public function cartValidate(array $params = []): void
+    {
+        RateLimiter::guard('cart:' . Request::ip(), 60, 60, 60);
+        $input = Request::body();
+        $testIds = $input['test_ids'] ?? [];
+        $packageIds = $input['package_ids'] ?? [];
+        if (!is_array($testIds) || !is_array($packageIds)) {
+            throw new HttpException('Cart items are invalid.', 422, ['items' => 'Invalid cart items.']);
+        }
+        if (count($testIds) > 50 || count($packageIds) > 20) {
+            throw new HttpException('Too many items in the cart.', 422, ['items' => 'Please reduce the number of items in the cart.']);
+        }
+        Response::success(TestService::publicCartQuote($testIds, $packageIds));
     }
 
     public function track(array $params = []): void
@@ -111,7 +119,6 @@ class PublicController
             'payment_statuses' => $pairs(Constants::PAYMENT_STATUSES),
             'collection_methods' => $pairs(Constants::COLLECTION_METHODS),
             'roles' => $pairs(Constants::ROLES),
-            'test_centers' => TestCenterService::publicList(),
             'settings' => SettingsService::publicSettings(),
         ]);
     }

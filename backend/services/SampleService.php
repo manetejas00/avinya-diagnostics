@@ -57,6 +57,7 @@ class SampleService
         $rows = Database::fetchAll(
             "SELECT sc.id, sc.appointment_id, sc.staff_id, sc.sample_ref, sc.status, sc.scheduled_date, sc.scheduled_time,
                     sc.collection_address, sc.patient_contact, sc.sample_type, sc.remarks,
+                    sc.handover_notes, sc.handed_over_at, sc.handed_over_by_user_id,
                     sc.assigned_at, sc.collected_at, sc.received_at, sc.created_at, sc.updated_at,
                     a.appointment_ref, a.appointment_date, a.status AS appointment_status, a.collection_method,
                     a.collection_agent_id, a.patient_id,
@@ -93,6 +94,7 @@ class SampleService
         $row = Database::fetchOne(
             "SELECT sc.id, sc.appointment_id, sc.staff_id, sc.sample_ref, sc.status, sc.scheduled_date, sc.scheduled_time,
                     sc.collection_address, sc.patient_contact, sc.sample_type, sc.remarks,
+                    sc.handover_notes, sc.handed_over_at, sc.handed_over_by_user_id,
                     sc.assigned_at, sc.collected_at, sc.received_at, sc.created_at, sc.updated_at,
                     a.appointment_ref, a.appointment_date, a.status AS appointment_status, a.collection_method,
                     a.collection_agent_id, a.patient_id, a.special_instructions,
@@ -135,6 +137,11 @@ class SampleService
             'SELECT item_type, test_name, sample_type FROM appointment_tests WHERE appointment_id = ? ORDER BY id ASC',
             [(int) $row['appointment_id']]
         );
+        $row['handover'] = [
+            'notes' => $row['handover_notes'] ?? null,
+            'handed_over_at' => $row['handed_over_at'] ?? null,
+            'handed_over_by_user_id' => $row['handed_over_by_user_id'] ?? null,
+        ];
         return $row;
     }
 
@@ -165,7 +172,7 @@ class SampleService
         return self::detail($sampleId);
     }
 
-    public static function updateStatus(int $sampleId, string $status, ?string $note, array $actor): array
+    public static function updateStatus(int $sampleId, string $status, ?string $note, array $actor, ?string $handoverNotes = null): array
     {
         if (!array_key_exists($status, Constants::SAMPLE_COLLECTION_STATUSES)) {
             throw new HttpException('Invalid sample collection status.', 422, ['status' => 'Invalid status.']);
@@ -182,7 +189,7 @@ class SampleService
             }
         }
 
-        Database::transaction(function () use ($sampleId, $status, $note, $actor, $actorStaffId): void {
+        Database::transaction(function () use ($sampleId, $status, $note, $actor, $actorStaffId, $handoverNotes): void {
             $sample = self::findSample($sampleId, true);
             if ($sample['appointment_deleted_at'] !== null || $sample['appointment_status'] === 'cancelled') {
                 throw new HttpException('Samples for a cancelled appointment cannot be updated.', 409);
@@ -225,6 +232,15 @@ class SampleService
                     $truncatedNote ?? ('Sample status updated to ' . Constants::sampleStatusLabel($status)),
                     $actor
                 );
+                if ($status === 'received_at_lab') {
+                    Database::execute(
+                        'UPDATE sample_collections
+                         SET handover_notes = COALESCE(?, handover_notes), handed_over_at = COALESCE(handed_over_at, NOW()),
+                             handed_over_by_user_id = COALESCE(handed_over_by_user_id, ?), updated_at = NOW()
+                         WHERE id = ?',
+                        [$handoverNotes ?? $truncatedNote, (int) $actor['id'], $sampleId]
+                    );
+                }
             } else {
                 $collectedAt = $status === 'collected' ? "COALESCE(collected_at, NOW())" : 'collected_at';
                 $receivedAt = $status === 'received_at_lab' ? "COALESCE(received_at, NOW())" : 'received_at';
@@ -234,6 +250,15 @@ class SampleService
                      WHERE id = ?",
                     [$status, $truncatedNote, $sampleId]
                 );
+                if ($status === 'received_at_lab') {
+                    Database::execute(
+                        'UPDATE sample_collections
+                         SET handover_notes = COALESCE(?, handover_notes), handed_over_at = COALESCE(handed_over_at, NOW()),
+                             handed_over_by_user_id = COALESCE(handed_over_by_user_id, ?)
+                         WHERE id = ?',
+                        [$handoverNotes ?? $truncatedNote, (int) $actor['id'], $sampleId]
+                    );
+                }
                 Database::execute(
                     'INSERT INTO sample_tracking (sample_collection_id, status, note, created_by_user_id, created_at)
                      VALUES (?, ?, ?, ?, NOW())',

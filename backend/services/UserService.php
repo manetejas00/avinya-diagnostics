@@ -6,7 +6,7 @@ class UserService
 {
     public static function rolesWithPermissions(): array
     {
-        $roles = Database::fetchAll('SELECT id, name, label, description FROM roles ORDER BY id ASC');
+        $roles = Database::fetchAll("SELECT id, name, label, description FROM roles WHERE name <> 'disabled' ORDER BY id ASC");
         $perms = Database::fetchAll(
             'SELECT rp.role_id, p.code, p.label
              FROM role_permissions rp
@@ -25,7 +25,7 @@ class UserService
 
     public static function list(array $filters, int $page, int $perPage, int $offset): array
     {
-        $where = ['u.deleted_at IS NULL', "r.name <> 'patient'"];
+        $where = ['u.deleted_at IS NULL', "r.name NOT IN ('patient','disabled')"];
         $params = [];
 
         $search = trim((string) ($filters['search'] ?? ''));
@@ -53,13 +53,12 @@ class UserService
         )['c'] ?? 0);
 
         $rows = Database::fetchAll(
-            "SELECT u.id, u.name, u.email, u.phone, u.role_id, u.test_center_id, tc.name AS test_center_name,
+            "SELECT u.id, u.name, u.email, u.phone, u.role_id,
                     r.name AS role_name, r.label AS role_label,
                     u.status, u.is_demo, u.last_login_at, u.created_at, u.updated_at,
                     cs.id AS collection_staff_id, cs.status AS collection_staff_status, cs.mobile AS collection_staff_mobile
              FROM users u
              JOIN roles r ON r.id = u.role_id
-             LEFT JOIN test_centers tc ON tc.id = u.test_center_id AND tc.deleted_at IS NULL
              LEFT JOIN collection_staff cs ON cs.user_id = u.id AND cs.deleted_at IS NULL
              WHERE {$whereSql}
              ORDER BY u.id DESC
@@ -73,13 +72,12 @@ class UserService
     public static function find(int $id): array
     {
         $user = Database::fetchOne(
-            'SELECT u.id, u.name, u.email, u.phone, u.role_id, u.test_center_id, tc.name AS test_center_name,
+            'SELECT u.id, u.name, u.email, u.phone, u.role_id,
                     r.name AS role_name, r.label AS role_label,
                     u.status, u.is_demo, u.last_login_at, u.created_at, u.updated_at,
                     cs.id AS collection_staff_id, cs.status AS collection_staff_status, cs.mobile AS collection_staff_mobile
              FROM users u
              JOIN roles r ON r.id = u.role_id
-             LEFT JOIN test_centers tc ON tc.id = u.test_center_id AND tc.deleted_at IS NULL
              LEFT JOIN collection_staff cs ON cs.user_id = u.id AND cs.deleted_at IS NULL
              WHERE u.id = ? AND u.deleted_at IS NULL',
             [$id]
@@ -87,8 +85,8 @@ class UserService
         if ($user === null) {
             throw new HttpException('User not found.', 404);
         }
-        if ($user['role_name'] === 'patient') {
-            throw new HttpException('Patient accounts are managed from the Patients module.', 422);
+        if (in_array($user['role_name'], ['patient', 'disabled'], true)) {
+            throw new HttpException('This account is not managed from the staff user screen.', 422);
         }
         return $user;
     }
@@ -99,8 +97,8 @@ class UserService
         if ($role === null) {
             throw new HttpException('Please select a valid role.', 422, ['role_id' => 'Role not found.']);
         }
-        if ($role['name'] === 'patient') {
-            throw new HttpException('Patient accounts are managed through patient registration and records, not the staff user screen.', 422, ['role_id' => 'Invalid role for staff user.']);
+        if (in_array($role['name'], ['patient', 'disabled'], true)) {
+            throw new HttpException('Please select a valid staff role.', 422, ['role_id' => 'Invalid role for staff user.']);
         }
         return $role;
     }
@@ -144,15 +142,6 @@ class UserService
         $role = self::findRole((int) $input['role_id']);
         self::assertCanManageRole($actor, (string) $role['name']);
 
-        $testCenterId = null;
-        if ($role['name'] === 'test_center') {
-            if (empty($input['test_center_id']) || !ctype_digit((string) $input['test_center_id'])) {
-                throw new HttpException('Select a test center for this Test Center account.', 422, ['test_center_id' => 'Test center is required.']);
-            }
-            $center = TestCenterService::find((int) $input['test_center_id']);
-            $testCenterId = (int) $center['id'];
-        }
-
         $email = strtolower(trim((string) $input['email']));
         $existing = Database::fetchOne('SELECT id FROM users WHERE email = ?', [$email]);
         if ($existing !== null) {
@@ -160,13 +149,12 @@ class UserService
         }
 
         $status = $input['status'] ?? 'active';
-        $userId = Database::transaction(function () use ($input, $role, $testCenterId, $email, $status): int {
+        $userId = Database::transaction(function () use ($input, $role, $email, $status): int {
             $id = Database::insert(
-                'INSERT INTO users (role_id, test_center_id, name, email, phone, password_hash, status, is_demo, created_at, updated_at)
-                 VALUES (?, ?, ?, ?, ?, ?, ?, 0, NOW(), NOW())',
+                'INSERT INTO users (role_id, name, email, phone, password_hash, status, is_demo, created_at, updated_at)
+                 VALUES (?, ?, ?, ?, ?, ?, 0, NOW(), NOW())',
                 [
                     (int) $role['id'],
-                    $testCenterId,
                     trim((string) $input['name']),
                     $email,
                     trim((string) $input['phone']),
@@ -187,7 +175,6 @@ class UserService
         Audit::log((int) $actor['id'], 'user.created', 'users', $userId, [
             'role' => $role['name'],
             'email' => $email,
-            'test_center_id' => $testCenterId,
         ]);
 
         return self::find($userId);
@@ -201,21 +188,6 @@ class UserService
         $role = isset($input['role_id']) ? self::findRole((int) $input['role_id']) : null;
         $newRoleName = $role['name'] ?? (string) $user['role_name'];
         self::assertCanManageRole($actor, $newRoleName);
-
-        $testCenterId = $user['test_center_id'] !== null ? (int) $user['test_center_id'] : null;
-        if (array_key_exists('test_center_id', $input)) {
-            $rawCenter = $input['test_center_id'];
-            $testCenterId = ($rawCenter === '' || $rawCenter === null) ? null : (int) $rawCenter;
-        }
-        if ($newRoleName === 'test_center') {
-            if ($testCenterId === null || $testCenterId < 1) {
-                throw new HttpException('Select a test center for this Test Center account.', 422, ['test_center_id' => 'Test center is required.']);
-            }
-            $center = TestCenterService::find($testCenterId);
-            $testCenterId = (int) $center['id'];
-        } else {
-            $testCenterId = null;
-        }
 
         $selfEdit = (int) $actor['id'] === $id;
         if ($selfEdit && ($role !== null && (int) $role['id'] !== (int) $user['role_id'])) {
@@ -249,12 +221,11 @@ class UserService
         $name = trim((string) ($input['name'] ?? $user['name']));
         $phone = trim((string) ($input['phone'] ?? ($user['phone'] ?? '')));
 
-        Database::transaction(function () use ($id, $user, $role, $newRoleName, $newStatus, $name, $email, $phone, $testCenterId): void {
+        Database::transaction(function () use ($id, $user, $role, $newRoleName, $newStatus, $name, $email, $phone): void {
             Database::execute(
-                'UPDATE users SET role_id = ?, test_center_id = ?, name = ?, email = ?, phone = ?, status = ?, updated_at = NOW() WHERE id = ?',
+                'UPDATE users SET role_id = ?, name = ?, email = ?, phone = ?, status = ?, updated_at = NOW() WHERE id = ?',
                 [
                     (int) ($role['id'] ?? $user['role_id']),
-                    $testCenterId,
                     $name,
                     $email,
                     $phone !== '' ? $phone : null,
@@ -296,7 +267,6 @@ class UserService
             'role' => $newRoleName,
             'status' => $newStatus,
             'email' => $email,
-            'test_center_id' => $testCenterId,
         ]);
 
         return self::find($id);
@@ -356,5 +326,33 @@ class UserService
              WHERE cs.deleted_at IS NULL AND cs.status = 'active'
              ORDER BY cs.name ASC"
         );
+    }
+
+    public static function collectorsList(): array
+    {
+        $rows = Database::fetchAll(
+            "SELECT cs.id, cs.user_id, cs.name, cs.mobile, cs.email, cs.status, cs.created_at,
+                    u.last_login_at,
+                    (SELECT COUNT(*) FROM appointments a WHERE a.collection_agent_id = cs.id AND a.deleted_at IS NULL
+                       AND a.status <> 'cancelled') AS assigned_count,
+                    (SELECT COUNT(*) FROM appointments a WHERE a.collection_agent_id = cs.id AND a.deleted_at IS NULL
+                       AND a.appointment_date >= CURDATE() AND a.status NOT IN ('cancelled','report_delivered')) AS upcoming_count,
+                    (SELECT COUNT(*) FROM sample_collections sc WHERE sc.staff_id = cs.id
+                       AND sc.status IN ('assigned','pending','not_collected','rescheduled')) AS pending_count,
+                    (SELECT COUNT(*) FROM sample_collections sc WHERE sc.staff_id = cs.id
+                       AND sc.status IN ('collected','received_at_lab')) AS completed_count
+             FROM collection_staff cs
+             LEFT JOIN users u ON u.id = cs.user_id
+             WHERE cs.deleted_at IS NULL
+             ORDER BY cs.status ASC, cs.name ASC"
+        );
+        foreach ($rows as &$row) {
+            $row['id'] = (int) $row['id'];
+            $row['user_id'] = $row['user_id'] !== null ? (int) $row['user_id'] : null;
+            foreach (['assigned_count', 'upcoming_count', 'pending_count', 'completed_count'] as $key) {
+                $row[$key] = (int) $row[$key];
+            }
+        }
+        return $rows;
     }
 }

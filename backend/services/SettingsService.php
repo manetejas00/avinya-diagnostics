@@ -13,6 +13,7 @@ class SettingsService
         'home_collection_enabled',
         'home_collection_charge',
         'lab_address',
+        'lab_operating_hours',
         'cancellation_policy',
     ];
 
@@ -27,6 +28,8 @@ class SettingsService
         'home_collection_charge',
         'lab_address',
         'lab_email',
+        'lab_operating_hours',
+        'report_contact_info',
         'cancellation_policy',
         'report_note',
     ];
@@ -99,6 +102,8 @@ class SettingsService
             'home_collection_charge' => $payload['home_collection_charge'] ?? self::getValue('home_collection_charge', '0'),
             'lab_address' => $payload['lab_address'] ?? '',
             'lab_email' => $payload['lab_email'] ?? '',
+            'lab_operating_hours' => $payload['lab_operating_hours'] ?? '',
+            'report_contact_info' => $payload['report_contact_info'] ?? '',
             'cancellation_policy' => $payload['cancellation_policy'] ?? '',
             'report_note' => $payload['report_note'] ?? '',
         ];
@@ -266,25 +271,19 @@ class SettingsService
         Database::execute('DELETE FROM time_slots WHERE id = ?', [$id]);
     }
 
-    public static function slotAvailability(string $date, ?int $centerId = null): array
+    public static function slotAvailability(string $date): array
     {
         $date = trim($date);
         if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $date) || date('Y-m-d', strtotime($date)) !== $date) {
             throw new HttpException('Please provide a valid date (YYYY-MM-DD).', 422, ['date' => 'Invalid date.']);
         }
 
-        $centerFilter = '';
-        $centerParams = [];
-        if ($centerId !== null && $centerId > 0) {
-            TestCenterService::assertActive($centerId);
-            $centerFilter = ' AND test_center_id = ?';
-            $centerParams = [$centerId];
-        }
+        $blocked = Database::fetchOne('SELECT blocked_date, reason FROM collection_blocked_dates WHERE blocked_date = ?', [$date]);
 
         $dailyCapacity = max(1, (int) self::getValue('daily_capacity', '40'));
         $dayBooked = (int) (Database::fetchOne(
-            "SELECT COUNT(*) AS c FROM appointments WHERE appointment_date = ? AND status <> 'cancelled' AND deleted_at IS NULL{$centerFilter}",
-            array_merge([$date], $centerParams)
+            "SELECT COUNT(*) AS c FROM appointments WHERE appointment_date = ? AND status <> 'cancelled' AND deleted_at IS NULL",
+            [$date]
         )['c'] ?? 0);
 
         $slots = Database::fetchAll(
@@ -295,9 +294,9 @@ class SettingsService
         $booked = [];
         $rows = Database::fetchAll(
             "SELECT time_slot_id, COUNT(*) AS c FROM appointments
-             WHERE appointment_date = ? AND status <> 'cancelled' AND deleted_at IS NULL{$centerFilter}
+             WHERE appointment_date = ? AND status <> 'cancelled' AND deleted_at IS NULL
              GROUP BY time_slot_id",
-            array_merge([$date], $centerParams)
+            [$date]
         );
         foreach ($rows as $row) {
             $booked[(int) $row['time_slot_id']] = (int) $row['c'];
@@ -309,7 +308,7 @@ class SettingsService
         foreach ($slots as $slot) {
             $slotBooked = $booked[(int) $slot['id']] ?? 0;
             $remaining = max(0, (int) $slot['max_appointments'] - $slotBooked);
-            $available = !$isPast && $remaining > 0 && $dayRemaining > 0;
+            $available = !$isPast && $blocked === null && $remaining > 0 && $dayRemaining > 0;
             $out[] = [
                 'id' => (int) $slot['id'],
                 'label' => $slot['label'],
@@ -324,13 +323,70 @@ class SettingsService
 
         return [
             'date' => $date,
-            'test_center_id' => $centerId,
             'is_past_date' => $isPast,
+            'blocked' => $blocked !== null,
+            'blocked_reason' => $blocked['reason'] ?? null,
             'daily_capacity' => $dailyCapacity,
             'daily_booked' => $dayBooked,
             'daily_remaining' => $dayRemaining,
             'slots' => $out,
         ];
+    }
+
+    // ------------------------------------------------------------------
+    // Blocked dates / laboratory holidays
+    // ------------------------------------------------------------------
+    public static function isDateBlocked(string $date): bool
+    {
+        return Database::fetchOne('SELECT id FROM collection_blocked_dates WHERE blocked_date = ?', [$date]) !== null;
+    }
+
+    public static function blockedDates(): array
+    {
+        $rows = Database::fetchAll(
+            'SELECT b.id, b.blocked_date, b.reason, b.created_at, u.name AS created_by_name
+             FROM collection_blocked_dates b
+             LEFT JOIN users u ON u.id = b.created_by_user_id
+             ORDER BY b.blocked_date ASC'
+        );
+        foreach ($rows as &$row) {
+            $row['id'] = (int) $row['id'];
+        }
+        return $rows;
+    }
+
+    public static function createBlockedDate(array $input, array $actor): array
+    {
+        Validator::validateOrFail($input, [
+            'blocked_date' => 'required|date',
+            'reason' => 'max:190',
+        ]);
+        $date = trim((string) $input['blocked_date']);
+        if ($date < date('Y-m-d')) {
+            throw new HttpException('Blocked dates cannot be in the past.', 422, ['blocked_date' => 'Choose today or a future date.']);
+        }
+        $existing = Database::fetchOne('SELECT id FROM collection_blocked_dates WHERE blocked_date = ?', [$date]);
+        if ($existing !== null) {
+            throw new HttpException('This date is already marked unavailable.', 422, ['blocked_date' => 'Date is already blocked.']);
+        }
+        $id = Database::insert(
+            'INSERT INTO collection_blocked_dates (blocked_date, reason, created_by_user_id, created_at) VALUES (?, ?, ?, NOW())',
+            [$date, isset($input['reason']) && trim((string) $input['reason']) !== '' ? trim((string) $input['reason']) : null, (int) $actor['id']]
+        );
+        Audit::log((int) $actor['id'], 'blocked_date.created', 'collection_blocked_dates', $id, ['blocked_date' => $date]);
+        $row = Database::fetchOne('SELECT * FROM collection_blocked_dates WHERE id = ?', [$id]);
+        $row['id'] = (int) $row['id'];
+        return $row;
+    }
+
+    public static function deleteBlockedDate(int $id, array $actor): void
+    {
+        $row = Database::fetchOne('SELECT * FROM collection_blocked_dates WHERE id = ?', [$id]);
+        if ($row === null) {
+            throw new HttpException('Blocked date not found.', 404);
+        }
+        Database::execute('DELETE FROM collection_blocked_dates WHERE id = ?', [$id]);
+        Audit::log((int) $actor['id'], 'blocked_date.deleted', 'collection_blocked_dates', $id, ['blocked_date' => $row['blocked_date']]);
     }
 
     // ------------------------------------------------------------------
