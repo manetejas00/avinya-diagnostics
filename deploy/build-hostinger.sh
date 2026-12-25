@@ -40,6 +40,8 @@ cp -R "$ROOT/backend/resources/." "$OUT/public_html/api/resources/"
 cp "$ROOT/.env.example" "$OUT/.env.example"
 cp "$ROOT/database/schema.sql" "$OUT/schema.sql"
 cp "$ROOT/database/seeders.sql" "$OUT/seeders.sql"
+mkdir -p "$OUT/database/migrations"
+cp -R "$ROOT/database/migrations/." "$OUT/database/migrations/"
 
 # Placeholder files so empty folders survive upload
 touch "$OUT/storage/reports/.gitkeep" "$OUT/storage/tmp/.gitkeep"
@@ -53,6 +55,8 @@ Avinya Diagnostics — Hostinger release package
 3. Copy .env.example to .env one level above public_html and fill in your Hostinger
    MySQL database credentials, APP_ENV=production, APP_DEBUG=false and STORAGE_PATH.
 4. Import schema.sql then seeders.sql into your MySQL database (phpMyAdmin).
+   For an EXISTING database, apply database/migrations/ files in order instead
+   (001_crm_schema.sql, and optionally 002_crm_demo_data.sql for demo leads).
    For demo data only; delete/replace demo accounts before going live.
 5. Ensure storage/reports is writable (755) and public_html/api/logs is writable (755).
 6. Enable SSL (HTTPS) in Hostinger hPanel.

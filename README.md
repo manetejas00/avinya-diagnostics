@@ -27,6 +27,7 @@ No Docker, Redis, Node server process, or VPS is required in production. React i
 - **Sample collection management:** assignment, collection schedule, six collection statuses, sample reference (`SMP-YYYY-000001`), sample tracking history, laboratory sample processing statuses.
 - **Report management:** PDF upload (validated MIME/size), version history, verify → publish → deliver workflow, secure authenticated downloads.
 - **Payment & invoice management:** simulated Cash / Online Payment / Pay at Lab, pending/paid/refunded, invoice records, printable invoices. No live payment credentials.
+- **CRM:** lead pipeline (`new` → `contacted` → `follow_up` → `qualified` → `appointment_booked` → `converted` / `lost`), website contact form auto-creates leads, lead assignment & priority, follow-up scheduling and tasks, interaction logging (call/email/SMS/meeting/note), conversion to patient records, appointment linking, CRM dashboard (conversion rate, pipeline value, sources, overdue follow-ups, monthly leads).
 - **RBAC:** Super Admin, Laboratory Admin, Receptionist, Lab Technician, Sample Collection Staff, Patient — enforced in PHP controllers/services (not only in UI).
 - **Security:** hashed passwords, hashed bearer tokens, rate limiting (login, tracking, contact, booking, registration), CSRF not applicable for header-token auth, PDO prepared statements, upload validation, private report storage, audit logs, role checks, generic production errors.
 
@@ -50,14 +51,15 @@ avinya-diagnostics/
 │   └── logs/
 ├── src/                        # React + Vite frontend
 │   ├── pages/public|patient|admin/
-│   ├── components/common/
+│   ├── components/common/, components/crm/
 │   ├── layouts/
 │   ├── context/ hooks/ lib/
 │   └── styles/
 ├── public/                     # Static assets: favicon.png, robots.txt, brand/avinya-logo-*.png
 ├── database/
-│   ├── schema.sql              # MySQL schema
-│   └── seeders.sql             # Fictional development/QA data
+│   ├── schema.sql              # MySQL schema (includes CRM tables)
+│   ├── seeders.sql             # Fictional development/QA data (incl. 12 demo CRM leads, 25 activities)
+│   └── migrations/             # Incremental migrations for existing DBs (CRM schema + demo data)
 ├── deploy/
 │   ├── build-hostinger.sh      # Builds hostinger-release/ package
 │   └── hostinger-public-htaccess
@@ -84,6 +86,14 @@ avinya-diagnostics/
 mysql -u root -p -e "CREATE DATABASE avinya_diagnostics CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
 mysql -u root -p avinya_diagnostics < database/schema.sql
 mysql -u root -p avinya_diagnostics < database/seeders.sql
+```
+
+For an existing database that already has the base schema (without CRM tables), apply the migrations instead of re-importing:
+
+```bash
+mysql -u root -p avinya_diagnostics < database/migrations/2026_12_25_001_crm_schema.sql
+# optional: fictional CRM demo leads / follow-ups (only when crm_leads is empty)
+mysql -u root -p avinya_diagnostics < database/migrations/2026_12_25_002_crm_demo_data.sql
 ```
 
 ### 2. Environment
@@ -134,7 +144,7 @@ All records and accounts below are **fictional and for development/QA only**. Do
 | Sample Collection Staff (x5) | `collector1@demo.avinya.test` … `collector5@demo.avinya.test` | `Demo@1234` |
 | Patient (x20) | `patient1@demo.avinya.test` … `patient20@demo.avinya.test` | `Demo@1234` |
 
-Seeded data includes 5 categories, 10 tests, 5 packages, 6 time slots, 20 patients, 30 fictional appointments with status history, sample collections, reports, invoices and simulated payments.
+Seeded data includes 5 categories, 10 tests, 5 packages, 6 time slots, 20 patients, 30 fictional appointments with status history, sample collections, reports, invoices, simulated payments, and 12 fictional CRM leads with 25 follow-up/activity records.
 
 ## Production build
 

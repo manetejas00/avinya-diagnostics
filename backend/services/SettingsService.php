@@ -337,18 +337,29 @@ class SettingsService
             'message' => 'required|string|min:10|max:3000',
         ]);
 
+        $contact = [
+            'name' => trim((string) $input['name']),
+            'email' => strtolower(trim((string) $input['email'])),
+            'phone' => isset($input['phone']) && $input['phone'] !== '' ? trim((string) $input['phone']) : null,
+            'subject' => trim((string) $input['subject']),
+            'message' => trim((string) $input['message']),
+        ];
+
         $id = Database::insert(
             'INSERT INTO contact_messages (name, email, phone, subject, message, status, created_at, updated_at)
              VALUES (?, ?, ?, ?, ?, ?, NOW(), NOW())',
             [
-                trim((string) $input['name']),
-                strtolower(trim((string) $input['email'])),
-                isset($input['phone']) && $input['phone'] !== '' ? trim((string) $input['phone']) : null,
-                trim((string) $input['subject']),
-                trim((string) $input['message']),
+                $contact['name'],
+                $contact['email'],
+                $contact['phone'],
+                $contact['subject'],
+                $contact['message'],
                 'new',
             ]
         );
+
+        // Website enquiries also enter the CRM pipeline as new leads.
+        CrmService::createLeadFromContact($contact, $id);
 
         return ['id' => $id, 'message' => 'Thank you for contacting us. Your message has been received.'];
     }

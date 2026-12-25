@@ -21,8 +21,9 @@
 | Area | Result |
 |---|---|
 | MySQL schema import (`database/schema.sql`) | ✅ Pass |
-| Seeder import (`database/seeders.sql`) | ✅ Pass — 32 users, 20 patients, 10 tests, 5 packages, 30 appointments, 24 sample collections, 15 reports, 30 payments/invoices |
+| Seeder import (`database/seeders.sql`) | ✅ Pass — 32 users, 20 patients, 10 tests, 5 packages, 30 appointments, 24 sample collections, 15 reports, 30 payments/invoices, 12 CRM leads, 25 CRM activities |
 | Demo PDF generation | ✅ Pass — 12 dummy report files |
+| CRM module (schema/migrations, API, browser flows) | ✅ Pass — see §3.9 |
 | PHP syntax lint (all backend files) | ✅ Pass (0 errors) |
 | REST API smoke + workflow tests | ✅ Pass |
 | Authentication & role/permission matrix | ✅ Pass |
@@ -126,7 +127,15 @@ For appointment 32 (`TPL-2026-000031`, 3 items, home collection):
 ### 3.8 Export
 - `GET /api/admin/appointments/export` returned `text/csv` with UTF-8 BOM and full header row; no PHP deprecation warnings after `fputcsv` escape argument fix.
 
-### 3.9 Security tests
+### 3.9 CRM module (leads, follow-ups, conversion, booking link)
+- **Schema/migrations:** fresh `schema.sql` + `seeders.sql` import created **12 fictional CRM leads, 25 activities, 1 sequence row, 2 CRM permissions and 6 role-permission grants** (Super Admin, Lab Admin, Receptionist). `migrations/2026_12_25_001_crm_schema.sql` applied idempotently (re-run gave the same 2 permissions / 6 grants). `migrations/2026_12_25_002_crm_demo_data.sql` applied to a seeded database without CRM tables and created 12 leads + 25 activities. CRM migration was also applied to the running local database without disturbing existing data.
+- **Permissions:** `lab_admin` and `receptionist` received `crm.view` + `crm.manage` (meta/summary/leads 200). `lab_technician` meta/list/create → `403`; patient leads → `403`; unauthenticated CRM → `401` (inherits guard behavior).
+- **Read APIs:** `/admin/crm/meta` returned 7 statuses, 9 sources, 7 activity types, 4 assignable staff; `/admin/crm/summary` returned 8 cards, 3 charts, 8 upcoming follow-ups, 6 recent leads (counts matched DB: 12 total, 3 new, 1 converted, 8.3% conversion, 4 overdue at seed). Lead list filters worked: `status=follow_up` → 2 leads (Sagar Bhosale, Pooja Shinde); `due=overdue` → 4 leads; pagination/counts verified. Detail 1 showed 2 activities, 1 overdue, follow-up state `overdue`.
+- **Write APIs:** create lead → `LEAD-2026-000013`; update status `contacted` + reassignment → status-change and assignment activities appended; schedule follow-up `due_at +2d` → `next_follow_up_at` updated and open count 1; log completed call → `last_contacted_at` set; complete follow-up → completed state/outcome saved and `next_follow_up_at` recalculated to null; convert lead → created patient #22 (second call idempotent, same patient), lead status `converted`, conversion activity added; `POST /admin/appointments` with `lead_id` created `TPL-2026-000033` and linked `appointment_id` + timeline activity; public contact form POST created `contact_message` + CRM lead `LEAD-2026-000014` (`source=website`, linked to message); deleting a lead soft-deleted it (`200`) while patient/appointment stayed; technician create → `403`.
+- **Browser (agent-browser):** admin sidebar shows CRM group (CRM Overview, Leads, Follow-ups & Tasks); `/admin/crm` rendered 8 cards, 3 charts, 2 tables; `/admin/crm/leads` showed 12 seeded leads; “New lead” modal created `LEAD-2026-000015` and navigated to detail; detail page scheduled a follow-up through the form, logged a completed interaction, completed the follow-up via modal (outcome + notes persisted, next follow-up cleared), converted the lead to patient #23, and “Book appointment” opened `/admin/appointments/new?patient_id=23&lead_id=15` with the patient preselected and lead banner; submitting created `TPL-2026-000034` and linked lead 15 (`appointment_id=35`); `/admin/crm/activities` listed 9 open follow-ups, completed one via modal and deleted one via confirmation (DB count 38→37); Completed tab showed 21 records with pagination; mobile 390×844 CRM overview showed 8 cards with no horizontal overflow (`390/390`); no console errors. (The automation helper did not populate `datetime-local` via `fill`; the app correctly showed “Choose a due date and time” validation, and setting the native value submitted normally — not an app defect.)
+- **Fixes during CRM QA:** (a) removed an accidental `undefined` token in the estimated-value validation; (b) fixed a MySQL collation mismatch (`utf8mb4_unicode_ci` tables vs `utf8mb4_0900_ai_ci` connection/temp table in the demo seeder) by declaring the temp-table collation and adding `SET NAMES utf8mb4 COLLATE utf8mb4_unicode_ci` in seeders/migrations and on the PDO connection.
+
+### 3.10 Security tests
 - **SQL injection:** `GET /public/tests?search=' OR 1=1 --` → `200`, 0 results (prepared statements); login email `' OR 1=1 --` → `422` validation; tracking ref injection → `404`.
 - **Upload validation:** PHP script renamed `.pdf` (`fileinfo` text/x-php) → `422`; text file named `.pdf` → `422`; missing file → `422`; valid PDF accepted. Uploaded files stored with random names; direct path not web-exposed in release layout.
 - **Rate limiting:** 7 failed logins for same email → attempts 1–5 `401`, attempts 6–7 `429` "Too many attempts. Please try again in 15 minute(s)." (block persisted in DB with `Retry-After` header).
@@ -139,9 +148,9 @@ For appointment 32 (`TPL-2026-000031`, 3 items, home collection):
 
 ### Production build
 `npm run build` succeeded (Vite 5.4.21) with route-level code splitting chunks after manualChunks:
-- `assets/index-*.css` ≈ 34.45 kB (gzip 7.46 kB)
+- `assets/index-*.css` ≈ 38.23 kB (gzip 8.13 kB)
 - `assets/react-vendor-*.js` ≈ 202.15 kB (gzip 68.15 kB)
-- `assets/index-*.js` ≈ 388.61 kB (gzip 79.17 kB)
+- `assets/index-*.js` ≈ 447.54 kB (gzip 90.30 kB)
 - `assets/charts-*.js` ≈ 413.04 kB (gzip 111.30 kB)
 No TypeScript/ESM import errors; all `lucide-react`/Recharts imports resolved.
 
@@ -151,6 +160,7 @@ No TypeScript/ESM import errors; all `lucide-react`/Recharts imports resolved.
 - **Patient:** overview stats (upcoming 1, total 2→3, reports, notifications), appointments list (3 rows), appointment detail with 10-step tracker; booking wizard selected test + HbA1c + package (multi-item, total ₹2,599 incl. home collection), address entry, slot selection, simulated online payment, confirmation created `TPL-2026-000031`; invoice modal opened with sheet; family member added via modal (DB row created); notifications “Mark all as read” reduced unread 3→0; profile page populated with saved values; reports page listed delivered report and triggered PDF download (`200`).
 - **Admin:** login as `labadmin@demo...` landed `/admin`; dashboard rendered 11 stat cards + 6 chart panels from MySQL; appointments search found `TPL-2026-000031`; detail page: assigned agent via select, updated sample to collected, updated status to testing_in_progress, uploaded PDF via file input, verified, published, delivered; DB states confirmed at each step; invoice modal opened; payment modal opened and saved notes; receipt print button present; new appointment page created `TPL-2026-000032` via UI after duplicate error on same slot; staff users list (12); patients search + detail modal; tests new-test modal; samples view modal; settings → Time slots tab (6 rows) → New time slot modal; contact message modal; audit logs page; FAQs page; packages/categories pages; no console `[error]` entries observed in final checks (only earlier React Router future-flag warnings before enabling future flags).
 - **Collection staff role:** login landed admin; sidebar only shows Dashboard/Appointments/Sample Collections; `/admin/payments` shows “Access denied”; `/admin/appointments/{notOwn}` shows “You can only view appointments assigned to you.”; appointment list 4 own rows; sample update modal only offered `not_collected` / `rescheduled`; update persisted with note.
+- **CRM pages:** CRM Overview (8 stat cards, 3 charts, pipeline summary, upcoming follow-ups, recent leads), CRM Leads (filters, create modal, pagination), Lead Detail (timeline, schedule follow-up, log interaction, complete/delete activities, quick status, edit modal, convert to patient, book appointment link with preselected patient & lead banner), Follow-ups & Tasks (tabs Open/Overdue/Due today/Completed/All, complete/delete modals, search/filter/pagination); verified desktop and mobile (390px, no overflow).
 - **Responsive:** 390×844 viewport — no horizontal overflow on Tests page (`scrollWidth == 390`); mobile hamburger opens 11-link drawer plus account/book actions; mobile home hero, test cards and admin stats stack cleanly (screenshots reviewed).
 
 ## 5. Hostinger release simulation
@@ -183,6 +193,8 @@ Desktop home (header one-line nav), admin dashboard (sidebar, 11 stat cards, ove
 | 10 | React Router future-flag warnings and large single JS chunk | Enabled v7 future flags; added manualChunks vendor split in `vite.config.js`. |
 | 11 | Legacy doctor app files were unexpectedly restored mid-session and old CRA/Node dev servers still ran on port 3000 | Stopped legacy processes, re-removed tracked doctor files/assets, rebuilt; verified source tree contains only new app (59 files). |
 | 12 | Site used a teal placeholder palette and no official logo (only the upstream DoctorOnCall logo existed at audit) | Company supplied the official Avinya Diagnostics logo; integrated transparent/512px versions + logo favicon in header, footer, admin sidebar, auth pages, invoices and receipts; replaced all design tokens/gradients/charts/print styles with the logo palette (orange `#f26b0f`, blue `#0b4ea2`, green `#3a9d32`, navy `#0b1c3f`). Rebuilt and re-verified in browser (home desktop/mobile, login, admin dashboard; 11 cards / 6 charts, 0 console errors, no horizontal overflow). |
+| 13 | CRM estimated-value validation referenced an accidental `undefined` constant | Removed the stray check; validation now uses null/empty comparison only. |
+| 14 | Fresh `seeders.sql` / CRM demo migration failed with MySQL error 1267 (collation mix `utf8mb4_unicode_ci` vs `utf8mb4_0900_ai_ci` on CRM activity seed join) | Declared `utf8mb4_unicode_ci` on the temp table, added `SET NAMES utf8mb4 COLLATE utf8mb4_unicode_ci` to seeders/CRM migrations, and set the PDO connection collation in `Database`. Re-tested fresh schema+seed and both migration paths successfully. |
 
 ## 8. Known limitations / notes (not defects)
 

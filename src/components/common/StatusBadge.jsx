@@ -27,6 +27,32 @@ export function badgeVariant(type, status) {
     if (s === 'not_collected') return 'danger';
     return 'neutral';
   }
+  if (type === 'lead') {
+    if (s === 'new' || s === 'qualified') return 'info';
+    if (s === 'contacted' || s === 'appointment_booked') return 'teal';
+    if (s === 'follow_up') return 'warn';
+    if (s === 'converted') return 'success';
+    if (s === 'lost') return 'danger';
+    return 'neutral';
+  }
+  if (type === 'priority') {
+    if (s === 'high') return 'danger';
+    if (s === 'medium') return 'warn';
+    return 'neutral';
+  }
+  if (type === 'activity') {
+    if (s === 'completed') return 'success';
+    if (s === 'overdue') return 'danger';
+    if (s === 'due_today') return 'warn';
+    if (s === 'open') return 'info';
+    return 'neutral';
+  }
+  if (type === 'followup') {
+    if (s === 'overdue') return 'danger';
+    if (s === 'today') return 'warn';
+    if (s === 'upcoming') return 'info';
+    return 'neutral';
+  }
   if (s === 'active' || s === 'completed' || s === 'received') return 'success';
   if (s === 'inactive' || s === 'pending') return 'neutral';
   return 'teal';

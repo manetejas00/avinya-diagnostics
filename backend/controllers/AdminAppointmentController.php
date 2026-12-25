@@ -64,12 +64,20 @@ class AdminAppointmentController
         }
 
         AppointmentService::validateBookingInput($input);
+        $leadId = !empty($input['lead_id']) ? (int) $input['lead_id'] : null;
+        if ($leadId !== null && $leadId < 1) {
+            throw new HttpException('Invalid CRM lead selected.', 422, ['lead_id' => 'Invalid lead.']);
+        }
 
         $actor = $user;
-        $appt = Database::transaction(function () use ($input, $newPatient, $actor): array {
+        $appt = Database::transaction(function () use ($input, $newPatient, $actor, $leadId): array {
             $patientId = isset($input['patient_id']) ? (int) $input['patient_id'] : PatientService::create($newPatient);
             $input['patient_id'] = $patientId;
-            return AppointmentService::create($input, $actor);
+            $appointment = AppointmentService::create($input, $actor);
+            if ($leadId !== null) {
+                CrmService::linkAppointment($leadId, $patientId, (int) $appointment['id'], (string) $appointment['appointment_ref'], $actor);
+            }
+            return $appointment;
         });
 
         Response::created($appt, 'Appointment created successfully.');

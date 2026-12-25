@@ -29,6 +29,7 @@ class Database
                 PDO::ATTR_STRINGIFY_FETCHES => false,
             ]);
             $pdo->exec("SET time_zone = '+05:30'");
+            $pdo->exec("SET NAMES utf8mb4 COLLATE utf8mb4_unicode_ci");
         } catch (PDOException $e) {
             Logger::error('Database connection failed', ['message' => $e->getMessage()]);
             Response::error('Database connection failed. Please check server configuration.', 500);

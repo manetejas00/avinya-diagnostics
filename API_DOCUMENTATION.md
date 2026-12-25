@@ -50,13 +50,13 @@ Status codes: `200` OK, `201` Created, `204` CORS preflight, `400` bad request, 
 | Role | Permissions |
 |---|---|
 | `super_admin` | All permissions |
-| `lab_admin` | dashboard.view, appointments.view/create/manage/assign/status/export, tests.view/manage, samples.view/assign/update, reports.view/manage/verify/publish, payments.view/manage, users.view/manage, patients.view/manage, settings.view/manage, contact.view/manage, audit.view |
-| `receptionist` | dashboard.view, appointments.view/create/manage/assign/status/export, tests.view, patients.view/manage, payments.view/manage, reports.view, contact.view |
+| `lab_admin` | dashboard.view, appointments.view/create/manage/assign/status/export, tests.view/manage, samples.view/assign/update, reports.view/manage/verify/publish, payments.view/manage, users.view/manage, patients.view/manage, settings.view/manage, contact.view/manage, audit.view, crm.view/manage |
+| `receptionist` | dashboard.view, appointments.view/create/manage/assign/status/export, tests.view, patients.view/manage, payments.view/manage, reports.view, contact.view, crm.view/manage |
 | `lab_technician` | dashboard.view, appointments.view/status, tests.view, samples.view/update, reports.view/manage/verify |
 | `collection_staff` | dashboard.view, appointments.view (own only), samples.view/update (own only; collected/not_collected/rescheduled only) |
 | `patient` | Ownership-scoped patient routes only (no admin permissions) |
 
-Permission codes: `dashboard.view`, `appointments.view`, `appointments.create`, `appointments.manage`, `appointments.assign`, `appointments.status`, `appointments.export`, `tests.view`, `tests.manage`, `samples.view`, `samples.assign`, `samples.update`, `reports.view`, `reports.manage`, `reports.verify`, `reports.publish`, `payments.view`, `payments.manage`, `users.view`, `users.manage`, `patients.view`, `patients.manage`, `settings.view`, `settings.manage`, `contact.view`, `contact.manage`, `audit.view`.
+Permission codes: `dashboard.view`, `appointments.view`, `appointments.create`, `appointments.manage`, `appointments.assign`, `appointments.status`, `appointments.export`, `tests.view`, `tests.manage`, `samples.view`, `samples.assign`, `samples.update`, `reports.view`, `reports.manage`, `reports.verify`, `reports.publish`, `payments.view`, `payments.manage`, `users.view`, `users.manage`, `patients.view`, `patients.manage`, `settings.view`, `settings.manage`, `contact.view`, `contact.manage`, `audit.view`, `crm.view`, `crm.manage`.
 
 ### Rate limits (per IP / user, stored in `rate_limits`)
 
@@ -312,6 +312,29 @@ All report actions are audited (`report.uploaded`, `report.verified`, `report.pu
 | GET | `/admin/audit-logs` | audit.view | Paginated audit entries; query `action` (substring), `entity_type`, `page`, `per_page` |
 
 Dashboard chart payload keys: `daily_bookings` (last 14 days), `weekly_bookings` (last 8 ISO weeks), `monthly_bookings` (last 12 months), `status_distribution`, `popular_tests` (top 8), `revenue_monthly` (last 12 months paid totals). All values are aggregated from MySQL via PHP (never hardcoded).
+
+### CRM (leads, follow-ups and conversion)
+
+Requires staff authentication. `crm.view` grants read access; `crm.manage` grants create/update/delete/convert and activity writes. Seeded to `super_admin` (all), `lab_admin` and `receptionist`. Public contact-form submissions automatically create a new `website` lead linked to the contact message.
+
+| Method | Path | Permission | Description |
+|---|---|---|---|
+| GET | `/admin/crm/meta` | crm.view | Dictionaries: `lead_statuses`, `lead_sources`, `lead_priorities`, `activity_types`, `creatable_activity_types`, and assignable `staff` (active super_admin / lab_admin / receptionist) |
+| GET | `/admin/crm/summary` | crm.view | CRM dashboard: 8 `cards` (`total_leads`, `new_leads`, `active_pipeline`, `converted_leads`, `conversion_rate`, `follow_ups_due`, `overdue_follow_ups`, `pipeline_value`), `secondary` (`open_tasks`, `leads_this_month`, `lost_leads`, `won_value`), `charts` (`leads_by_status`, `leads_by_source`, `monthly_leads`), `upcoming_follow_ups` (8) and `recent_leads` (6) |
+| GET | `/admin/crm/leads` | crm.view | Paginated leads. Query: `search` (name/mobile/email/lead_ref/notes), `status`, `source`, `priority`, `assigned_to` (user id), `due` (`overdue|today|upcoming`), `page`, `per_page` |
+| POST | `/admin/crm/leads` | crm.manage | Create lead: `full_name`, `mobile` or `email` (at least one), `email`, `city`, `source`, `status` (converted not allowed here), `priority`, `assigned_to_user_id`, `test_id`, `package_id`, `interest_notes`, `estimated_value`, `lost_reason`, optional initial `note`. Generates `LEAD-YYYY-000001` via `crm_lead_sequences`. |
+| GET | `/admin/crm/leads/{id}` | crm.view | Lead detail: labels, overdue/follow-up state, `activities` (with per-item state), `activity_counts` (`open`, `overdue`, `due_today`, `completed`), linked `patient`, `appointment`, `contact_message` |
+| PUT | `/admin/crm/leads/{id}` | crm.manage | Update lead fields. Status changes append a `status_change` activity; assignment changes append a note activity; optional `note` is attached. Setting status to `converted` directly is rejected — use the convert endpoint. Setting `lost` clears/uses `lost_reason`. |
+| DELETE | `/admin/crm/leads/{id}` | crm.manage | Soft-delete lead (`deleted_at`). Linked patient/appointment records are kept. |
+| POST | `/admin/crm/leads/{id}/convert` | crm.manage | Convert lead to patient: links an existing patient with the same mobile number or creates a new patient; sets `status=converted`, `converted_at`, `patient_id`; appends a `status_change` activity. Idempotent for already-converted leads. Mobile number is required for conversion. |
+| POST | `/admin/crm/leads/{id}/activities` | crm.manage | Create activity: `type` (`call|email|sms|meeting|follow_up|note`), `subject`*, `notes`, `due_at`, `outcome`, `assigned_to_user_id`, `completed` (bool). Open activities must have a `due_at`. Completed call/email/sms/meeting activities update `last_contacted_at`; `next_follow_up_at` is recalculated from open due activities. Returns the refreshed lead detail. |
+| GET | `/admin/crm/activities` | crm.view | Paginated activities. Query: `view` (`open|overdue|today|upcoming|completed|all`, default `open`), `type`, `assigned_to`, `lead_id`, `search`, `page`, `per_page` |
+| POST | `/admin/crm/activities/{id}/complete` | crm.manage | Mark an open activity complete with optional `outcome` and `notes`; recalculates lead next follow-up. |
+| DELETE | `/admin/crm/activities/{id}` | crm.manage | Delete an activity; recalculates lead next follow-up. |
+
+**Lead statuses:** `new`, `contacted`, `follow_up`, `qualified`, `appointment_booked`, `converted`, `lost`. **Sources:** `website`, `phone`, `walk_in`, `referral`, `instagram`, `facebook`, `google`, `campaign`, `other`. **Priorities:** `low`, `medium`, `high`. **Activity types:** `call`, `email`, `sms`, `meeting`, `follow_up`, `note`, `status_change` (`status_change` is system-generated only).
+
+**Booking link:** `POST /admin/appointments` accepts optional `lead_id`. When supplied, the new appointment is linked to the lead (`appointment_id` set, patient must match the lead's linked patient if any), the lead status becomes `appointment_booked` unless already `converted`, and a timeline activity is added. The admin UI flow is Lead detail → Convert to patient → Book appointment (`/admin/appointments/new?patient_id=…&lead_id=…`), which preselects the patient and passes the lead link.
 
 ---
 

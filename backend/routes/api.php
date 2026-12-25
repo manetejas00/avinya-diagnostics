@@ -58,6 +58,20 @@ $router->post('/patient/notifications/{id}/read', [PatientController::class, 'no
 // ---------------------------------------------------------------------------
 $router->get('/admin/dashboard', [AdminDashboardController::class, 'index']);
 
+// CRM (leads, follow-ups and conversion)
+$router->get('/admin/crm/meta', [AdminCrmController::class, 'meta']);
+$router->get('/admin/crm/summary', [AdminCrmController::class, 'summary']);
+$router->get('/admin/crm/leads', [AdminCrmController::class, 'leads']);
+$router->post('/admin/crm/leads', [AdminCrmController::class, 'leadStore']);
+$router->get('/admin/crm/leads/{id}', [AdminCrmController::class, 'leadShow']);
+$router->put('/admin/crm/leads/{id}', [AdminCrmController::class, 'leadUpdate']);
+$router->delete('/admin/crm/leads/{id}', [AdminCrmController::class, 'leadDelete']);
+$router->post('/admin/crm/leads/{id}/convert', [AdminCrmController::class, 'leadConvert']);
+$router->post('/admin/crm/leads/{id}/activities', [AdminCrmController::class, 'activityStore']);
+$router->get('/admin/crm/activities', [AdminCrmController::class, 'activities']);
+$router->post('/admin/crm/activities/{id}/complete', [AdminCrmController::class, 'activityComplete']);
+$router->delete('/admin/crm/activities/{id}', [AdminCrmController::class, 'activityDelete']);
+
 // Appointments
 $router->get('/admin/appointments', [AdminAppointmentController::class, 'index']);
 $router->post('/admin/appointments', [AdminAppointmentController::class, 'store']);

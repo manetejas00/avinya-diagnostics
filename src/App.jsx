@@ -49,6 +49,10 @@ import AdminSettingsPage from './pages/admin/AdminSettingsPage';
 import AdminFaqsPage from './pages/admin/AdminFaqsPage';
 import AdminContactMessagesPage from './pages/admin/AdminContactMessagesPage';
 import AdminAuditLogsPage from './pages/admin/AdminAuditLogsPage';
+import AdminCrmDashboardPage from './pages/admin/AdminCrmDashboardPage';
+import AdminCrmLeadsPage from './pages/admin/AdminCrmLeadsPage';
+import AdminCrmLeadDetailPage from './pages/admin/AdminCrmLeadDetailPage';
+import AdminCrmActivitiesPage from './pages/admin/AdminCrmActivitiesPage';
 
 export default function App() {
   return (
@@ -107,6 +111,10 @@ export default function App() {
         }
       >
         <Route index element={<RequireAuth permission="dashboard.view"><AdminDashboardPage /></RequireAuth>} />
+        <Route path="crm" element={<RequireAuth permission="crm.view"><AdminCrmDashboardPage /></RequireAuth>} />
+        <Route path="crm/leads" element={<RequireAuth permission="crm.view"><AdminCrmLeadsPage /></RequireAuth>} />
+        <Route path="crm/leads/:id" element={<RequireAuth permission="crm.view"><AdminCrmLeadDetailPage /></RequireAuth>} />
+        <Route path="crm/activities" element={<RequireAuth permission="crm.view"><AdminCrmActivitiesPage /></RequireAuth>} />
         <Route path="appointments" element={<RequireAuth permission="appointments.view"><AdminAppointmentsPage /></RequireAuth>} />
         <Route path="appointments/new" element={<RequireAuth permission="appointments.create"><AdminAppointmentNewPage /></RequireAuth>} />
         <Route path="appointments/:id" element={<RequireAuth permission="appointments.view"><AdminAppointmentDetailPage /></RequireAuth>} />

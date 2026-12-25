@@ -13,6 +13,10 @@ import {
   ScrollText,
   Settings,
   ShieldCheck,
+  Target,
+  PhoneCall,
+  ListChecks,
+  UserPlus,
   Users,
   Wallet,
   X,
@@ -38,6 +42,14 @@ function buildGroups(hasPermission) {
       ],
     },
     {
+      title: 'CRM & Leads',
+      items: [
+        { to: '/admin/crm', label: 'CRM Overview', icon: Target, permission: 'crm.view', end: true },
+        { to: '/admin/crm/leads', label: 'Leads', icon: UserPlus, permission: 'crm.view' },
+        { to: '/admin/crm/activities', label: 'Follow-ups & Tasks', icon: ListChecks, permission: 'crm.view' },
+      ],
+    },
+    {
       title: 'Catalogue & Patients',
       items: [
         { to: '/admin/tests', label: 'Lab Tests', icon: FlaskConical, permission: 'tests.view' },
@@ -60,6 +72,10 @@ function buildGroups(hasPermission) {
 }
 
 const routeTitles = [
+  ['/admin/crm/leads/', 'Lead Details'],
+  ['/admin/crm/leads', 'CRM Leads'],
+  ['/admin/crm/activities', 'Follow-ups & Tasks'],
+  ['/admin/crm', 'CRM Overview'],
   ['/admin/appointments/new', 'Create Appointment'],
   ['/admin/appointments/', 'Appointment Details'],
   ['/admin/appointments', 'Appointments'],

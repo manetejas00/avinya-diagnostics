@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { ArrowLeft, CalendarDays, Clock, FlaskConical, MapPin, Package, Search, UserRound } from 'lucide-react';
 import api, { formatCurrency, formatDate, getErrorMessage, getFieldErrors, todayISO } from '../../lib/api';
@@ -10,6 +10,9 @@ import { useAuth } from '../../context/AuthContext';
 export default function AdminAppointmentNewPage() {
   const { hasPermission } = useAuth();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const prePatientId = searchParams.get('patient_id');
+  const preLeadId = searchParams.get('lead_id');
 
   const [patientMode, setPatientMode] = useState('existing');
   const [patientSearch, setPatientSearch] = useState('');
@@ -43,6 +46,17 @@ export default function AdminAppointmentNewPage() {
   // Only active tests (admin tests endpoint includes inactive)
   const tests = useMemo(() => (testsData?.items || []).filter((t) => t.status === 'active'), [testsData]);
   const packageList = useMemo(() => (packages || []).filter((p) => p.status === 'active'), [packages]);
+
+  useEffect(() => {
+    if (!prePatientId || selectedPatient) return undefined;
+    let active = true;
+    api.get(`/admin/patients/${prePatientId}`)
+      .then(({ data }) => {
+        if (active && data?.data) setSelectedPatient(data.data);
+      })
+      .catch(() => {});
+    return () => { active = false; };
+  }, [prePatientId, selectedPatient]);
 
   useEffect(() => {
     if (!availability) return;
@@ -113,6 +127,7 @@ export default function AdminAppointmentNewPage() {
         payment_method: paymentMethod,
         test_ids: testIds.map(Number),
         package_ids: packageIds.map(Number),
+        lead_id: preLeadId ? Number(preLeadId) : undefined,
       };
       if (patientMode === 'existing') {
         payload.patient_id = Number(selectedPatient.id);
@@ -154,6 +169,14 @@ export default function AdminAppointmentNewPage() {
       </div>
 
       {formError && <div className="alert alert-error" role="alert">{formError}</div>}
+      {preLeadId && (
+        <div className="alert alert-info">
+          <span>
+            Booking linked to CRM lead #{preLeadId} — the lead&apos;s pipeline stage will update when this appointment is created.
+            <Link to={`/admin/crm/leads/${preLeadId}`} style={{ marginLeft: 6, fontWeight: 700 }}>Open lead</Link>
+          </span>
+        </div>
+      )}
 
       <form onSubmit={submit} noValidate>
         <div className="detail-grid">

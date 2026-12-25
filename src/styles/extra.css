@@ -199,6 +199,70 @@ a.tab {
   width: 116px;
 }
 
+.crm-activity-list {
+  display: grid;
+  gap: 0.7rem;
+}
+
+.crm-activity {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.8rem;
+  align-items: flex-start;
+  border: 1px solid var(--line-soft);
+  border-left: 3px solid var(--brand-blue);
+  border-radius: 10px;
+  padding: 0.8rem 0.9rem;
+  background: #fff;
+  flex-wrap: wrap;
+}
+
+.crm-activity.overdue {
+  border-left-color: var(--danger);
+  background: #fffafa;
+}
+
+.crm-activity.due_today {
+  border-left-color: var(--warn);
+  background: #fffdf7;
+}
+
+.crm-activity.completed {
+  border-left-color: var(--brand-green);
+}
+
+.crm-activity-main {
+  flex: 1 1 320px;
+  min-width: 0;
+}
+
+.crm-activity-notes {
+  margin-top: 0.4rem;
+  font-size: 0.85rem;
+  color: #3c4a60;
+  white-space: pre-wrap;
+}
+
+.crm-activity-outcome {
+  margin-top: 0.35rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--brand-green-dark);
+}
+
+.crm-activity-actions {
+  display: flex;
+  gap: 0.35rem;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+@media (max-width: 640px) {
+  .crm-activity-actions {
+    width: 100%;
+  }
+}
+
 /* Orange / blue / green icon accents drawn from the logo */
 .feature-card .feature-icon,
 .service-card .feature-icon,

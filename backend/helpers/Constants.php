@@ -92,6 +92,84 @@ class Constants
         'collection_staff',
     ];
 
+    // ------------------------------------------------------------------
+    // CRM
+    // ------------------------------------------------------------------
+    public const CRM_LEAD_STATUSES = [
+        'new' => 'New',
+        'contacted' => 'Contacted',
+        'follow_up' => 'Follow-up',
+        'qualified' => 'Qualified',
+        'appointment_booked' => 'Appointment Booked',
+        'converted' => 'Converted',
+        'lost' => 'Lost',
+    ];
+
+    public const CRM_LEAD_SOURCES = [
+        'website' => 'Website Enquiry',
+        'phone' => 'Phone Enquiry',
+        'walk_in' => 'Walk-in',
+        'referral' => 'Referral',
+        'instagram' => 'Instagram',
+        'facebook' => 'Facebook',
+        'google' => 'Google',
+        'campaign' => 'Campaign',
+        'other' => 'Other',
+    ];
+
+    public const CRM_LEAD_PRIORITIES = [
+        'low' => 'Low',
+        'medium' => 'Medium',
+        'high' => 'High',
+    ];
+
+    public const CRM_ACTIVITY_TYPES = [
+        'call' => 'Call',
+        'email' => 'Email',
+        'sms' => 'SMS',
+        'meeting' => 'Meeting',
+        'follow_up' => 'Follow-up',
+        'note' => 'Note',
+        'status_change' => 'Status Change',
+    ];
+
+    /** Activity types that can be created manually (status_change is system-generated). */
+    public const CRM_CREATABLE_ACTIVITY_TYPES = [
+        'call',
+        'email',
+        'sms',
+        'meeting',
+        'follow_up',
+        'note',
+    ];
+
+    /** Staff roles that can be assigned CRM leads / activities. */
+    public const CRM_ASSIGNABLE_ROLES = [
+        'super_admin',
+        'lab_admin',
+        'receptionist',
+    ];
+
+    public static function crmLeadStatusLabel(string $status): string
+    {
+        return self::CRM_LEAD_STATUSES[$status] ?? ucwords(str_replace('_', ' ', $status));
+    }
+
+    public static function crmLeadSourceLabel(string $source): string
+    {
+        return self::CRM_LEAD_SOURCES[$source] ?? ucwords(str_replace('_', ' ', $source));
+    }
+
+    public static function crmPriorityLabel(string $priority): string
+    {
+        return self::CRM_LEAD_PRIORITIES[$priority] ?? ucfirst($priority);
+    }
+
+    public static function crmActivityTypeLabel(string $type): string
+    {
+        return self::CRM_ACTIVITY_TYPES[$type] ?? ucwords(str_replace('_', ' ', $type));
+    }
+
     public static function appointmentStatusLabel(string $status): string
     {
         return self::APPOINTMENT_STATUSES[$status] ?? ucwords(str_replace('_', ' ', $status));

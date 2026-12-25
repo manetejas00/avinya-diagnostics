@@ -44,7 +44,8 @@ This runs `npm run build` and assembles `hostinger-release/`. You can also uploa
 1. Hostinger hPanel → **Databases → MySQL Databases** → create a database and MySQL user (note: DB name, DB user, password, host — usually `localhost` or the value shown in hPanel).
 2. Open **phpMyAdmin** for the database.
 3. Import `schema.sql` (from the release folder).
-4. **Demo/QA only:** import `seeders.sql` to populate fictional demo data and accounts. Before any real production use, remove/replace demo accounts and records; never publish demo credentials.
+4. **Demo/QA only:** import `seeders.sql` to populate fictional demo data, accounts and CRM demo leads. Before any real production use, remove/replace demo accounts and records; never publish demo credentials.
+   - **Existing database upgrade:** if the base schema is already installed (e.g. updating an earlier deployment), do not re-import `schema.sql`. Instead import `database/migrations/2026_12_25_001_crm_schema.sql` (idempotent, adds CRM tables and permissions). Optionally import `database/migrations/2026_12_25_002_crm_demo_data.sql` for fictional demo leads only when `crm_leads` is empty. The `database/migrations/` folder is included in `hostinger-release/`.
 5. Generate the dummy report files for seeded reports (optional for unseeded production):
    - If you have SSH/terminal access: upload `backend/scripts/generate_demo_pdfs.php` temporarily or run it locally against the same DB and copy the resulting PDFs into `storage/reports/`.
    - For seeded QA without SSH: the seeded report files are dummy PDFs; you can omit them (downloads will return "file not available") or upload PDFs through the Admin → Reports screen after deployment.

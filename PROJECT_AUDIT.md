@@ -83,12 +83,14 @@ New MySQL 8 schema (`database/schema.sql`, InnoDB, utf8mb4, foreign keys, indexe
 | Samples | `sample_collections`, `sample_tracking`, `laboratory_samples` |
 | Reports | `reports`, `report_files` |
 | Billing | `invoices`, `payments` |
+| CRM (added post-audit as part of the lab platform) | `crm_leads`, `crm_activities`, `crm_lead_sequences` |
 | Platform | `notifications`, `contact_messages`, `audit_logs`, `rate_limits` |
 
 Key changes vs old doctor models:
 
 - Removed `Doctor`, `DoctorTimeSlot`, `ScheduleDay`, `Prescription`, `Medicine`, `Reviews`, `Favourites`, `Blogs`.
 - Added lab catalogue, sample collection & lab sample workflows, report files with private storage and version history, invoices, permissions, audit logs, rate limits, sequences.
+- CRM extension: `crm_leads` (pipeline statuses, source, priority, assignment, test/package interest, estimated value, patient/appointment/contact-message links, follow-up dates, soft delete), `crm_activities` (calls, emails, SMS, meetings, follow-ups, notes, system status changes with due/completed timestamps, outcome, assignee), `crm_lead_sequences` (`LEAD-YYYY-000001`); `crm.view` / `crm.manage` permissions granted to Super Admin, Lab Admin and Receptionist; website contact submissions auto-create a `website` lead; migrations in `database/migrations/`.
 - Soft deletion (`deleted_at`) on users, patients, family members, collection staff, tests, categories, packages, appointments.
 - Unique constraints: `users.email`, `appointments.appointment_ref`, `sample_collections.sample_ref`, `reports.report_number`, `invoices.invoice_number`, `tests.code`, category/package slugs.
 - Transactions around booking, status transitions, assignment, sample updates, report actions, payments, user creation, registration.
