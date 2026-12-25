@@ -1285,3 +1285,35 @@ select.select-sm { padding: 0.3rem 0.45rem; font-size: 0.8rem; min-height: 0; he
 @media (max-width: 640px) {
   .progress-cs { flex-direction: column; gap: 0.55rem; padding: 0.85rem 0.9rem; }
 }
+
+/* ==========================================================================
+   FAQ list — keep category badges aligned in one column next to the toggle
+   ========================================================================== */
+.faq-list .faq-q {
+  justify-content: flex-start;
+}
+.faq-list .faq-q > span:first-child {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.faq-list .faq-q > .badge {
+  flex: 0 0 auto;
+  margin-left: auto;
+  min-width: 8rem;
+  justify-content: center;
+  white-space: nowrap;
+}
+@media (max-width: 640px) {
+  .faq-list .faq-q {
+    flex-wrap: wrap;
+    row-gap: 0.45rem;
+  }
+  .faq-list .faq-q > span:first-child {
+    flex: 1 1 calc(100% - 2.2rem);
+  }
+  .faq-list .faq-q > .badge {
+    order: 3;
+    margin-left: 0;
+    min-width: 0;
+  }
+}
