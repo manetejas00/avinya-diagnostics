@@ -1,99 +1,77 @@
 # PROJECT AUDIT — Avinya Diagnostics
 
 **Audit date:** 25 December 2026 (Asia/Kolkata)
-**Repository:** `avinya-diagnostics` · branch `main` at `34bae37` (clean working tree)
-**Scope:** Pre-implementation audit for pricing management, home sample collection, hero redesign and QA.
-**Related:** `IMPLEMENTATION_PLAN.md`, `SKILLS_AUDIT.md`, `HERO_SECTION_AUDIT.md`, `docs/archive/` (previous transformation audit and QA report)
+**Project:** `/Users/tejasmane/Documents/Projects/avinya-diagnostics`
+**Branch / commit:** `main` at `851f1a6` (working tree clean at audit start)
+**Audit type:** Read-only source, database, live-data, security and functionality audit. **No business record, price, test or setting was modified.**
+**Companion reports:** `LIVE_DATA_AUDIT.md` · `DATABASE_INTEGRITY_REPORT.md` · `PRICING_AUDIT.md` · `FUNCTIONALITY_AUDIT.md` · `SECURITY_AUDIT.md` · `SKILLS_AUDIT.md` · `IMPLEMENTATION_PLAN.md`
+**Previous audit docs archived:** `docs/archive/*-2026-12-25-pre-live-data-audit.md`
 
 ---
 
 ## 1. Stack as actually built (vs brief assumptions)
 
-| Area | Brief assumes | Actual in repo |
+| Layer | Brief assumes | Actual in repo |
 |---|---|---|
-| Backend | Laravel | **Hand-rolled Core PHP 8 + PDO** — `backend/index.php` → `backend/routes/api.php` → controllers → services → `Database` (raw PDO, MySQL only). No Composer, no ORM, no framework migrations. Decision: keep it. |
-| Frontend | React | React 18.3 + Vite 5 + react-router-dom 6, Context only, plain CSS (`src/styles/app.css`, `extra.css`), axios (`src/lib/api.js`), lucide-react, recharts, react-hot-toast. **No GSAP**, no animation or UI library, no test framework. |
-| Database | MySQL | MySQL 8.0.46, `avinya_diagnostics`. Schema in `database/schema.sql`; incremental SQL in `database/migrations/` (`2026_12_25_001..003`); demo seed in `database/seeders.sql`. No `schema_migrations` tracking table. |
-| Hosting | Hostinger | `deploy/build-hostinger.sh` → `hostinger-release/`; `deploy/deploy-hostinger-staging.sh` (SSH + mysql CLI). Staging URL is a Cloudflare quick tunnel to the local dev servers. |
+| Backend | **Laravel** | **Core PHP 8 + raw PDO** — no Composer, no Laravel, no ORM, no Eloquent. Front controller `backend/index.php` → `backend/config/bootstrap.php` → `backend/routes/api.php` (hand-rolled regex Router). *(Stack mismatch to note; the repo's design is a deliberate, working Core PHP API — see `IMPLEMENTATION_PLAN.md` §2.)* |
+| Frontend | React | React 18.3 + Vite 5.4 + react-router-dom 6 + axios + lucide-react + recharts + react-hot-toast. Context-only state (`AuthContext`, `CartContext`), plain CSS (`src/styles/app.css`, `extra.css`, `hero.css`). No GSAP, no UI kit, no test runner. |
+| Database | MySQL | MySQL 8.0.46, database `avinya_diagnostics` on `127.0.0.1:3306`; schema bootstrap in `database/schema.sql`; incremental `database/migrations/2026_12_25_001…007_*.sql`, tracked in `schema_migrations` (all 7 applied). |
+| Hosting | Hostinger | `deploy/build-hostinger.sh` (release → `hostinger-release/`) + `deploy/deploy-hostinger-staging.sh` (SSH + mysql CLI, migration runner). No Hostinger deploy has been executed from this environment. |
+| Staging URL | — | `https://ethernet-guests-geographic-montreal.trycloudflare.com/` is a Cloudflare quick tunnel to the **local** Vite (5173) + PHP (8000) dev servers and the **local** database. |
 
-## 2. Live data at audit time
+## 2. Repository inventory (audited)
 
-- Local DB: 10 tests (demo catalogue, `price` only), 38 appointments, 37 users, 4 `test_centers` rows, 7 roles (`super_admin, lab_admin, crm, lab_technician, collection_staff, patient, test_center`).
-- Full DB backup taken before changes (scratchpad, outside repo).
-- The Suburban Diagnostics price list supplied as two photos contains 61 tests (codes such as `CB076`, `PATH001404`, `MI150`, `VDC1658`) with Commercial Group, sheet discount %, Standard Price, Discount Amount and Net Amount. **None of this is in the repo or DB yet.**
-
-## 3. Domain findings
-
-### 3.1 Diagnostic test pricing
-- `tests` columns: `id, category_id, code, name, description, sample_type, preparation_instructions, report_turnaround_hours, price, home_collection_available, is_popular, status, timestamps, deleted_at`.
-- **Missing:** Net Amount, Standard Amount, Markup %, Discount Amount/%, Profit Amount, Profit Margin %, Pricing Status. No pricing service; all totals are computed inline in `AppointmentService::create()` (`backend/services/AppointmentService.php:67-99`) by summing `tests.price` / `test_packages.price`, adding `home_collection_charge`.
-- Bookings snapshot item `price` into `appointment_tests.price` and store `appointments.total_amount` → `invoices.subtotal/total` (discount/tax always 0) → `payments.amount`.
-- Admin test UI: modal in `src/pages/admin/AdminTestsPage.jsx` with a single Price field; validation in `AdminTestController::validateTestPayload()` (`backend/controllers/AdminTestController.php:64-83`).
-- Permissions: catalogue management uses `tests.view` / `tests.manage` (admin-only in practice); no pricing-specific permission.
-
-### 3.2 Single-laboratory requirement — current multi-centre layer (to be removed)
-- `test_centers` table; `users.test_center_id`; `appointments.test_center_id NOT NULL`; role `test_center` + permissions `centers.view` / `centers.manage`; `AdminTestCenterController` + `TestCenterService`; `GET /public/test-centers`; `meta.test_centers`; `/admin/test-centers` page; centre `<select>` in `BookAppointmentPage` and admin booking pages; centre-scoped slot/daily capacity in `SettingsService::slotAvailability()` and `AppointmentService::create()`; centre labels on patient/admin/track pages; hero "N test centers" text.
-- **305 occurrences across 33 files.** Removal approach and risks in `IMPLEMENTATION_PLAN.md` Phase 1/3.
-
-### 3.3 Home sample collection — what exists vs what is missing
-Exists: `appointments.collection_method('lab_visit','home_collection')`, `collection_address`, `collection_agent_id`; `time_slots` (label, start/end, `max_appointments`, `status`, sort); `laboratory_settings` (`home_collection_enabled`, `home_collection_charge`, `daily_capacity`); `collection_staff` + role; `sample_collections` + `sample_tracking` + `laboratory_samples` + `reports`/`report_files`; in-app `notifications`; capacity/duplicate locking in `AppointmentService::create()`; admin assign/status/reschedule actions; 11 appointment statuses and 6 sample statuses.
-
-Missing vs brief:
-- Structured address (flat, building, street, area, city, state, PIN), alternate mobile, contact name, optional lat/lng, PIN validation.
-- Collection fee snapshot on the appointment (currently only settings value is added to total).
-- Blocked dates / holidays (no table, no UI, no validation).
-- Statuses "Collector On The Way" and "Collector Arrived"; collector-driven transitions.
-- Dedicated admin Home Collections list and Collectors management screens (today: filters + assigning from appointment detail / `AdminSamplesPage`).
-- Handover notes/timestamp fields for sample handover to the lab.
-- Lab operating hours and report contact info settings (`laboratory_settings` lacks them).
-- Reminder / assignment / reschedule / collection-completed notifications.
-
-### 3.4 Frontend routes & gaps
-- Public: `/`, `/about`, `/services`, `/tests`, `/tests/:id`, `/packages`, `/packages/:id`, `/home-collection`, `/contact`, `/faqs`, `/track`, `/login`, `/register`, `/book` (patient only). Patient: `/account/*`. Admin: `/admin`, `/admin/appointments*`, `/admin/samples`, `/admin/reports`, `/admin/payments`, `/admin/tests`, `/admin/categories`, `/admin/packages`, `/admin/patients`, `/admin/users`, `/admin/test-centers`, `/admin/settings`, `/admin/faqs`, `/admin/contact-messages`, `/admin/audit-logs`, `/admin/crm*`.
-- **No cart** (`Cart` appears only as Recharts `CartesianGrid`); selection happens inline in `/book`; no dedicated confirmation route (navigates to `/account/appointments/:id`).
-- Public pages display only `price`; no standard/discount display.
-- Admin test table columns: Test / Category / Sample type / Price / Turnaround / Home collection / Status.
-- Admin dashboard cards come from `DashboardService::generalDashboard()` (`backend/services/DashboardService.php:67-79`): appointments/collections/reports/revenue — missing explicit Pricing Issues, Tests Below Minimum Margin, Upcoming Home Collections, Reports Ready, Total Tests/Bookings naming per brief.
-- Hero: `src/pages/public/HomePage.jsx:117-232` + `src/styles/extra.css:406-1075`. Details in `HERO_SECTION_AUDIT.md`.
-
-### 3.5 Auth, payments, notifications
-- Auth: opaque 64-hex bearer tokens, SHA-256 at rest (`auth_tokens`), TTL 7 days; `Auth::requireRole/requirePermission/requireAnyPermission`; patient ownership checks; collection staff scoped to own assignments. Login rate-limited.
-- Payments: no gateway. `online` = auto-paid with `SIM-` reference ("Simulated online payment (demo)"); admin updates payment status via `PUT /admin/payments/{id}`.
-- Notifications: in-app table + `/patient/notifications`; **no email, SMS or WhatsApp provider configured** (no keys). Brief rule honoured: do not pretend to send.
-
-### 3.6 Security posture (existing)
-- PDO prepared statements throughout; bcrypt passwords; report files private outside web root with authenticated download + ownership checks; audit logs; generic errors in production; CORS allowlist; rate limiting on auth/public endpoints; file upload MIME/size validation.
-- New requirement: keep Net/Vendor cost, markup, profit and margin out of all public API responses and from roles lacking pricing permission.
-
-### 3.7 Tests / QA / tooling
-- No PHPUnit/Pest; no frontend test runner. QA is manual + `agent-browser` (0.27.0) browser automation + markdown reports.
-- `backend/scripts/generate_demo_pdfs.php` only generates demo PDFs.
-- No migration runner: `deploy/deploy-hostinger-staging.sh` hard-codes 001 and 003 and would re-create test centres after removal — must be fixed.
-- Git: remote `origin git@github.com:manetejas00/avinya-diagnostics.git`, branch `main`; no uncommitted changes at audit time.
-
-## 4. Business rules to implement (from brief)
-
-- Default markup 50%: `Selling = Net × 1.50`. Margin is gross margin `(Selling − Net) / Selling × 100` — 50% markup = 33.33% margin.
-- Minimum published margin 20% (markup equivalent ≥ 25%), enforced server-side on every save/markup change; block invalid pricing.
-- Discount vs Standard Amount: `max(0, Standard − Selling)`; 0% when equal; never negative; warn when Selling > Standard; never auto-change Standard or Net.
-- Price-list mapping: sheet "Standard Price" → `standard_amount`, sheet "Net Amount" → `net_amount`; sheet discount columns kept as provenance only.
-- Single lab only — no centres/centres-wise anything.
-
-## 5. Audit checklist status
-
-| # | Area | Status |
+| Area | Count | Notes |
 |---|---|---|
-| 1 | Backend architecture | Audited — Core PHP 8 + PDO |
-| 2 | Frontend architecture | Audited — React 18 + Vite, plain CSS, no GSAP |
-| 3 | MySQL structure | Audited — 34+ tables, no pricing fields |
-| 4 | Diagnostic test catalogue | Audited — 10 demo tests; price list not imported |
-| 5 | Pricing fields | Audited — only `tests.price`; none of the required fields |
-| 6 | Admin dashboard & permissions | Audited — DB-driven permissions, no pricing perms |
-| 7 | Customer registration/auth | Audited — opaque tokens, patient role |
-| 8 | Booking/checkout | Audited — `/book` 3-step wizard, no cart |
-| 9 | Payments | Audited — simulated online only |
-| 10 | Home sample collection | Partially present (see §3.3) |
-| 11 | Homepage hero | Audited — `HERO_SECTION_AUDIT.md` |
-| 12 | Git | Clean `main` at `34bae37`; checkpoint + feature branch created |
-| 13 | Deployment | Audited — Hostinger scripts, migration runner gap |
-| 14 | Tests/QA | Audited — no automated framework; `agent-browser` + new PHP checks |
+| Backend controllers | 13 | `backend/controllers/` — all `/admin/*` endpoints check `Auth::requirePermission()` inside actions |
+| Backend services | 12 | `backend/services/` incl. `PricingService`, `AppointmentService`, `TestService`, `SettingsService`, `DashboardService`, `SampleService`, `ReportService`, `PaymentService`, `PatientService`, `UserService`, `CrmService`, `TokenService` |
+| Helpers | 12 | `Auth`, `Audit`, `Constants`, `Cors`, `Env`, `HttpException`, `Logger`, `Pagination`, `RateLimiter`, `Request`, `Response`, `Upload`, `Validator` |
+| Backend scripts | 3 | `import_price_list.php`, `qa_pricing_test.php`, `generate_demo_pdfs.php` |
+| API routes | 120 registrations | `backend/routes/api.php` (public, auth, patient, admin) |
+| Migrations | 7 | `database/migrations/2026_12_25_001…007` |
+| DB tables | 35 | see `DATABASE_INTEGRITY_REPORT.md` |
+| Public pages | 16 | `src/pages/public/` (Home, About, Services, Tests, TestDetail, Packages, PackageDetail, HomeCollection, Cart, BookAppointment, Contact, Faqs, Track, Login, Register, NotFound) |
+| Patient pages | 8 | `src/pages/patient/` |
+| Admin pages | 23 | `src/pages/admin/` |
+| Shared components / contexts | 11 / 2 | Modal, Pagination, PriceBlock, PricingCalculator, ProgressTracker, StatusBadge, RequireAuth, States, BrandLogo, IllustrativeImage, InvoiceModal; AuthContext, CartContext |
+
+## 3. Domain architecture (verified)
+
+- **Single laboratory (verified in DB + code):** `test_centers` table absent, zero `%center%` columns, no `test_center` role, no `centers.*` permissions, only `database/schema.sql` DROP guard + seeders' migration record mention the retired name. Collection staff are employees (`collection_staff` = 6 rows, 5 active); slot/daily capacity is global.
+- **Catalogue:** `tests` (70 rows) + `test_categories` (8) + `test_packages` (5) + `test_package_items` (19). Pricing columns: `price` (= Selling Amount), `net_amount`, `standard_amount`, `markup_percent`, `profit_amount`, `profit_margin_percent`, `discount_amount`, `discount_percent`, `pricing_status`.
+- **Pricing logic:** centralised in `backend/services/PricingService.php` (compute, validation, storage columns) — used by `TestService::adminTestCreate/Update`, `adminBulkPricing`, and the importer. Admin gating: `pricing.view` / `pricing.manage`; internal fields stripped in `AdminTestController::stripInternalPricing()`.
+- **Bookings:** `appointments` (41 rows) with structured home-collection columns, `appointment_tests` snapshots (price, standard, discount %), `appointment_status_history` (205 rows, actor + timestamp), `sample_collections` (35), `sample_tracking` (57), `laboratory_samples` (19), `collector_on_the_way` / `collector_arrived` statuses.
+- **Reports/payments:** `reports` (26) + `report_files` (13) private storage with authenticated downloads; `invoices` (41) + `payments` (41) — simulated online payment (no gateway configured, clearly labelled in UI).
+- **CRM:** `crm_leads` (15), `crm_activities` (37); contact form auto-creates leads.
+- **Settings:** `laboratory_settings` (14 keys) — lab name, slogan, phone, socials, address (blank by design), capacity, home collection enabled/charge, operating hours (blank), report contact (blank), cancellation policy, report note (demo wording).
+- **Auth:** opaque 64-hex bearer tokens, SHA-256 hashed in `auth_tokens` (TTL 7 days), bcrypt passwords, login rate limit, `Auth::requireRole/requirePermission/requireAnyPermission/hasPermission`. Roles: super_admin, lab_admin, crm, lab_technician, collection_staff, patient, disabled (inert).
+
+## 4. Frontend architecture (audited)
+
+- `src/App.jsx`: public routes under `PublicLayout` (`/`, `/tests`, `/tests/:id`, `/packages`, `/packages/:id`, `/home-collection`, `/cart`, `/track`, `/login`, `/register`, `/book` guarded by `RequireAuth roles=['patient']`), patient `/account/*`, admin `/admin/*` with per-route permission guard + `AdminLayout` sidebar from `hasPermission`.
+- Cart: `CartContext` (localStorage `avinya_cart_v1`), server re-validation via `POST /public/cart/validate`, `/cart` → `/book` wizard.
+- Pricing display: shared `PriceBlock` (selling, struck standard, `% off`); no internal cost fields consumed client-side.
+- Admin: `AdminTestsPage` + `PricingCalculator`, `AdminPricingPage` (report + bulk markup), `AdminHomeCollectionsPage`, `AdminCollectorsPage`, `AdminSettingsPage` (settings/time slots/holidays), dashboard with 11 metric cards.
+- Hero: `hero-v2` section with dedicated `public/images/hero/home-sample-collection-hero.jpg`, CSS-only motion, reduced-motion support.
+
+## 5. Audit findings summary (detail in companion reports)
+
+| # | Finding | Severity / type | Report |
+|---|---|---|---|
+| 1 | Backend is Core PHP, not Laravel (brief says Laravel) | Stack mismatch — informational | this file §1 |
+| 2 | 60 supplied tests imported and reconciled exactly (0 mismatches); `CB234 Vitamin B12` missing because the sheet has blank price cells | Data gap — needs real price | `LIVE_DATA_AUDIT.md` |
+| 3 | 10 original seed/demo tests (HEM-001…SER-001) are still **active** in the live `tests` table — not part of the supplied list, fictional prices, `pricing_status = incomplete` | Data hygiene — needs approval | `LIVE_DATA_AUDIT.md`, `IMPLEMENTATION_PLAN.md` |
+| 4 | 3 duplicate **names** between legacy demo tests and imported tests (Lipid Profile, LFT, KFT) | Data hygiene — resolved by #3 | `LIVE_DATA_AUDIT.md` |
+| 5 | 5 demo packages reference only the legacy demo tests (1–10) | Data hygiene — needs approval | `FUNCTIONALITY_AUDIT.md`, `IMPLEMENTATION_PLAN.md` |
+| 6 | Derived fields not present on supplied sheet (category, sample type, TAT, home-collection flag, 4 completed/cleaned names); 60 imported descriptions/prep instructions empty | Business confirmation needed | `LIVE_DATA_AUDIT.md` |
+| 7 | Pricing: all 60 valid tests at 50% markup → 33.33% margin; stored values match formulas exactly; no negative discounts; system enforces 20% margin on save/publish/bulk | Pass | `PRICING_AUDIT.md` |
+| 8 | Live pricing exposure: no internal pricing keys in any public response; CRM role stripped + 403 on bulk pricing | Pass | `SECURITY_AUDIT.md` |
+| 9 | 4 early-stage seeded appointments have no `sample_collections` row yet (created lazily on first assign/status action) | Informational — by design | `DATABASE_INTEGRITY_REPORT.md` |
+| 10 | Website + admin navigation, forms, pricing calculator, cart and checkout pages render and function; no console errors; no mobile overflow | Pass | `FUNCTIONALITY_AUDIT.md` |
+| 11 | Payments simulated; notifications in-app only (no email/SMS/WhatsApp provider); `APP_DEBUG=true` in local `.env` | Known limitation / config note | `SECURITY_AUDIT.md`, `FUNCTIONALITY_AUDIT.md` |
+
+## 6. Audit integrity statement
+
+- No `INSERT`, `UPDATE`, `DELETE`, `ALTER`, `DROP` or `TRUNCATE` was executed against `avinya_diagnostics` during this audit.
+- Backup taken before the audit: `backups/avinya_diagnostics_20261225-234721.sql.gz` (sha256 `1865dae7…a5215`), verified by restore-read into a scratch database that was then dropped (`DATABASE_INTEGRITY_REPORT.md` §2).
+- The only database rows touched during the audit were login session rows (`auth_tokens`, `users.last_login_at`) created by signing in for the browser audit; before/after snapshots of all business tables were identical.
