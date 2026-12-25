@@ -5,6 +5,8 @@ import { Facebook, Instagram, Mail, MapPin, Phone, Send } from 'lucide-react';
 import api, { getErrorMessage, getFieldErrors } from '../../lib/api';
 import { BRAND } from '../../lib/brand';
 import useApi from '../../hooks/useApi';
+import Seo from '../../components/common/Seo';
+import { breadcrumbNode, webPageNode } from '../../lib/seo';
 
 const initialForm = { name: '', email: '', phone: '', subject: '', message: '' };
 
@@ -56,6 +58,23 @@ export default function ContactPage() {
 
   return (
     <div>
+      <Seo
+        title="Contact Avinya Diagnostics"
+        description="Contact Avinya Diagnostics by phone at +91 88888 87536, Instagram, Facebook, or send an enquiry through the contact form for booking and laboratory questions."
+        path="/contact"
+        jsonLd={[
+          breadcrumbNode([
+            { name: 'Home', path: '/' },
+            { name: 'Contact Us', path: '/contact' },
+          ]),
+          webPageNode({
+            path: '/contact',
+            name: 'Contact Avinya Diagnostics',
+            description: 'Contact channels and enquiry form for Avinya Diagnostics.',
+            type: 'ContactPage',
+          }),
+        ]}
+      />
       <section className="page-hero">
         <div className="container">
           <div className="breadcrumb"><Link to="/">Home</Link> / <span>Contact Us</span></div>

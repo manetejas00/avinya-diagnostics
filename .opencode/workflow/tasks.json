@@ -2,7 +2,7 @@
   "schema_version": 1,
   "project": "multi-agent-website-organization",
   "created_at": "2026-12-24T17:46:55Z",
-  "updated_at": "2026-12-25T00:25:00Z",
+  "updated_at": "2026-12-25T20:06:44Z",
   "owner": "website-cto",
   "tasks": [
     {
@@ -179,6 +179,46 @@
         "IMP-COPY-02",
         "IMP-DESIGN-01"
       ]
+    },
+    {
+      "id": "SEO-AEO-GEO-01",
+      "title": "AEO/GEO/SEO research audit (metadata, schema, crawler access, FAQ content flow)",
+      "department": "11 Technical SEO + 17 Editorial",
+      "assigned_agent": "technical-seo-director (researcher sub-agent, explore)",
+      "reviewing_agent": "website-cto",
+      "status": "VERIFIED",
+      "evidence": "Researcher report: per-page metadata absent, no canonical/OG image/JSON-LD beyond static basic, no sitemap.xml/llms.txt, robots.txt missing Sitemap + AI crawler policy, FAQ data flow from /api/public/faqs, AdminLayout missing main, private pages not noindex, placeholder copy in About/footer."
+    },
+    {
+      "id": "SEO-AEO-GEO-02",
+      "title": "Implement per-page metadata, canonicals, JSON-LD, robots.txt, sitemap.xml, llms.txt, OG image, noindex rules and FAQ content",
+      "department": "11 Technical SEO + 17 Editorial",
+      "assigned_agent": "implementer (main agent)",
+      "reviewing_agent": "independent reviewer sub-agent",
+      "status": "UNDER_REVIEW",
+      "deliverables": [
+        "src/lib/seo.js, src/components/common/Seo.jsx",
+        "scripts/generate-seo.mjs; public/robots.txt, sitemap.xml, llms.txt, og-image.jpg",
+        "index.html meta + JSON-LD + noscript; vite.config.js site URL injection",
+        "Per-page Seo across public pages; layouts noindex; FAQ migration 013 + seeders"
+      ],
+      "acceptance_criteria": "Unique title/description/canonical/OG per public page; JSON-LD parses and matches visible content; private pages noindex; robots allows AI search bots & blocks private paths; sitemap/llms valid; 14 FAQs served and rendered with FAQPage schema; brand governance respected (no invented facts)."
+    },
+    {
+      "id": "SEO-AEO-GEO-03",
+      "title": "Independent code/SEO review (Agent C)",
+      "department": "11 Technical SEO + 17 Editorial",
+      "assigned_agent": "independent-reviewer sub-agent",
+      "reviewing_agent": "website-cto",
+      "status": "READY"
+    },
+    {
+      "id": "SEO-AEO-GEO-04",
+      "title": "Independent QA verification (Agent D)",
+      "department": "11 Technical SEO + 17 Editorial",
+      "assigned_agent": "tester sub-agent",
+      "reviewing_agent": "website-cto",
+      "status": "BACKLOG"
     }
   ]
 }

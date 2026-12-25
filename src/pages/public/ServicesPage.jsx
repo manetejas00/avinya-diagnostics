@@ -13,6 +13,8 @@ import {
 import useApi from '../../hooks/useApi';
 import { ErrorState, LoadingState } from '../../components/common/States';
 import { TRACKING_COMING_SOON } from '../../lib/features';
+import Seo from '../../components/common/Seo';
+import { breadcrumbNode, itemListNode, webPageNode } from '../../lib/seo';
 
 const services = [
   { icon: FlaskConical, title: 'Individual lab tests', text: 'Browse pathology tests by category with sample type, preparation instructions, turnaround time and price.', to: '/tests', cta: 'Browse tests' },
@@ -29,6 +31,28 @@ export default function ServicesPage() {
 
   return (
     <div>
+      <Seo
+        title="Diagnostic Services"
+        description="Avinya Diagnostics services: browse lab tests, book appointments, choose home sample collection where available, and access reports from your patient account."
+        path="/services"
+        jsonLd={[
+          breadcrumbNode([
+            { name: 'Home', path: '/' },
+            { name: 'Our Services', path: '/services' },
+          ]),
+          webPageNode({
+            path: '/services',
+            name: 'Our diagnostic services',
+            description: 'Pathology laboratory services: lab test booking, home sample collection, report access and appointment workflows.',
+            type: 'WebPage',
+          }),
+          itemListNode({
+            path: '/services',
+            name: 'Avinya Diagnostics services',
+            items: services.map((service) => ({ name: service.title, path: service.to })),
+          }),
+        ]}
+      />
       <section className="page-hero">
         <div className="container">
           <div className="breadcrumb"><Link to="/">Home</Link> / <span>Our Services</span></div>

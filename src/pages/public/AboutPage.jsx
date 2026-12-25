@@ -2,10 +2,29 @@ import { Link } from 'react-router-dom';
 import { ArrowRight, CheckCircle2, ClipboardList, FileText, HeartPulse, ShieldCheck, Sparkles } from 'lucide-react';
 import { BRAND } from '../../lib/brand';
 import IllustrativeImage from '../../components/common/IllustrativeImage';
+import Seo from '../../components/common/Seo';
+import { breadcrumbNode, webPageNode } from '../../lib/seo';
 
 export default function AboutPage() {
   return (
     <div>
+      <Seo
+        title="About Avinya Diagnostics"
+        description="Avinya Diagnostics is a pathology laboratory platform for booking lab tests, scheduling sample collection and accessing reports online. Learn about our approach."
+        path="/about"
+        jsonLd={[
+          breadcrumbNode([
+            { name: 'Home', path: '/' },
+            { name: 'About Us', path: '/about' },
+          ]),
+          webPageNode({
+            path: '/about',
+            name: 'About Avinya Diagnostics',
+            description: 'Avinya Diagnostics is a pathology laboratory platform for booking lab tests, sample collection scheduling and report access.',
+            type: 'AboutPage',
+          }),
+        ]}
+      />
       <section className="page-hero">
         <div className="container">
           <div className="breadcrumb"><Link to="/">Home</Link> / <span>About Us</span></div>
@@ -20,9 +39,9 @@ export default function AboutPage() {
             <span className="section-eyebrow">Who We Are</span>
             <h2 className="section-title">A pathology laboratory appointment platform</h2>
             <p className="section-sub" style={{ marginBottom: '1rem' }}>
-              Avinya Diagnostics is being developed as a modern diagnostic laboratory experience.
-              This website handles pathology test booking, sample collection scheduling, laboratory
-              workflow status tracking and report access — not doctor consultations.
+              Avinya Diagnostics is a pathology laboratory platform built around clear laboratory
+              workflows. This website handles pathology test booking, sample collection scheduling,
+              laboratory workflow tracking and report access — not doctor consultations.
             </p>
             <p className="section-sub" style={{ marginBottom: '1rem' }}>
               Our approach is calm, precise and transparent. Patients can see exactly where their

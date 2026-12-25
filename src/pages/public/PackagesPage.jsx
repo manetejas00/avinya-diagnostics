@@ -5,13 +5,44 @@ import useApi from '../../hooks/useApi';
 import { EmptyState, ErrorState, LoadingState } from '../../components/common/States';
 import PriceBlock from '../../components/common/PriceBlock';
 import { useCart } from '../../context/CartContext';
+import Seo from '../../components/common/Seo';
+import { breadcrumbNode, itemListNode, webPageNode } from '../../lib/seo';
 
 export default function PackagesPage() {
   const { data: packages, loading, error, reload } = useApi('/public/packages');
   const { addItem, hasItem } = useCart();
 
+  const packageItems = Array.isArray(packages) ? packages : [];
+  const seoJsonLd = [
+    breadcrumbNode([
+      { name: 'Home', path: '/' },
+      { name: 'Test Packages', path: '/packages' },
+    ]),
+    webPageNode({
+      path: '/packages',
+      name: 'Health checkup packages',
+      description: 'Bundled pathology investigations covering commonly requested tests in a single appointment.',
+      type: 'CollectionPage',
+    }),
+  ];
+  if (packageItems.length) {
+    seoJsonLd.push(
+      itemListNode({
+        path: '/packages',
+        name: 'Health checkup packages',
+        items: packageItems.map((pkg) => ({ name: pkg.name, path: `/packages/${pkg.id}` })),
+      })
+    );
+  }
+
   return (
     <div>
+      <Seo
+        title="Health Checkup Packages"
+        description="Explore health checkup packages at Avinya Diagnostics — bundled pathology tests in a single appointment, with included tests and pricing shown on each package."
+        path="/packages"
+        jsonLd={seoJsonLd}
+      />
       <section className="page-hero">
         <div className="container">
           <div className="breadcrumb"><Link to="/">Home</Link> / <span>Test Packages</span></div>

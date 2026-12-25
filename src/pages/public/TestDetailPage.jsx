@@ -6,6 +6,8 @@ import { ErrorState, LoadingState } from '../../components/common/States';
 import PriceBlock from '../../components/common/PriceBlock';
 import { useCart } from '../../context/CartContext';
 import { formatCurrency } from '../../lib/api';
+import Seo from '../../components/common/Seo';
+import { breadcrumbNode, medicalTestNode, truncate, webPageNode } from '../../lib/seo';
 
 export default function TestDetailPage() {
   const { id } = useParams();
@@ -13,8 +15,40 @@ export default function TestDetailPage() {
   const { addItem, hasItem } = useCart();
   const inCart = test ? hasItem('test', test.id) : false;
 
+  const testDescription = test
+    ? truncate(
+        test.what_it_does ||
+          test.description ||
+          `${test.name} — sample type ${test.sample_type}, preparation instructions, turnaround and pricing at Avinya Diagnostics.`,
+        155
+      )
+    : 'View sample type, preparation instructions and pricing for diagnostic lab tests at Avinya Diagnostics.';
+  const testJsonLd = test
+    ? [
+        breadcrumbNode([
+          { name: 'Home', path: '/' },
+          { name: 'Individual Lab Tests', path: '/tests' },
+          { name: test.name, path: `/tests/${test.id}` },
+        ]),
+        webPageNode({
+          path: `/tests/${test.id}`,
+          name: test.name,
+          description: testDescription,
+          type: 'WebPage',
+        }),
+        medicalTestNode(test),
+      ]
+    : null;
+
   return (
     <div>
+      <Seo
+        title={test ? test.name : (error ? 'Lab test not found' : 'Lab test details')}
+        description={testDescription}
+        path={`/tests/${id}`}
+        noindex={Boolean(error)}
+        jsonLd={testJsonLd}
+      />
       <section className="page-hero">
         <div className="container">
           <div className="breadcrumb"><Link to="/">Home</Link> / <Link to="/tests">Lab Tests</Link> / <span>{test?.name || 'Test details'}</span></div>

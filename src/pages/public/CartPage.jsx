@@ -6,6 +6,7 @@ import { useCart } from '../../context/CartContext';
 import PriceBlock from '../../components/common/PriceBlock';
 import useApi from '../../hooks/useApi';
 import { EmptyState, ErrorState } from '../../components/common/States';
+import Seo from '../../components/common/Seo';
 
 export default function CartPage() {
   const navigate = useNavigate();
@@ -58,6 +59,7 @@ export default function CartPage() {
 
   return (
     <div>
+      <Seo title="Your test selection" description="Review the lab tests and packages in your Avinya Diagnostics cart before choosing a collection date, time slot and payment method." path="/cart" noindex />
       <section className="page-hero">
         <div className="container">
           <div className="breadcrumb"><Link to="/">Home</Link> / <span>Cart</span></div>

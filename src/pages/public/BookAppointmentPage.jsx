@@ -19,6 +19,7 @@ import useApi from '../../hooks/useApi';
 import { ErrorState, LoadingState } from '../../components/common/States';
 import PriceBlock from '../../components/common/PriceBlock';
 import { useCart } from '../../context/CartContext';
+import Seo from '../../components/common/Seo';
 
 const STEPS = ['Your Selection', 'Date, Slot & Collection', 'Payment & Confirm'];
 
@@ -271,6 +272,7 @@ export default function BookAppointmentPage() {
 
   return (
     <div>
+      <Seo title="Book an appointment" description="Book your Avinya Diagnostics lab tests: choose home sample collection or a lab visit, pick a date and time slot, and confirm your appointment." path="/book" noindex />
       <section className="page-hero">
         <div className="container">
           <div className="breadcrumb"><Link to="/">Home</Link> / <span>Book Appointment</span></div>

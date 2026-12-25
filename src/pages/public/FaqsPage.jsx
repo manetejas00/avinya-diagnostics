@@ -3,6 +3,8 @@ import { Link } from 'react-router-dom';
 import { Search } from 'lucide-react';
 import useApi from '../../hooks/useApi';
 import { EmptyState, ErrorState, LoadingState } from '../../components/common/States';
+import Seo from '../../components/common/Seo';
+import { breadcrumbNode, faqPageNode, webPageNode } from '../../lib/seo';
 
 export default function FaqsPage() {
   const { data: faqs, loading, error, reload } = useApi('/public/faqs');
@@ -23,8 +25,32 @@ export default function FaqsPage() {
     });
   }, [faqs, search, category]);
 
+  const faqJsonLd = [
+    breadcrumbNode([
+      { name: 'Home', path: '/' },
+      { name: 'FAQs', path: '/faqs' },
+    ]),
+    webPageNode({
+      path: '/faqs',
+      name: 'Frequently asked questions',
+      description: 'Answers to common questions about booking lab tests, home sample collection, reports, payments and accounts at Avinya Diagnostics.',
+      type: 'WebPage',
+    }),
+  ];
+  // FAQPage markup describes the visible Q&A; Google no longer shows FAQ rich results
+  // (retired May 2026) — this is for schema.org / answer-engine understanding.
+  if (Array.isArray(faqs) && faqs.length > 0) {
+    faqJsonLd.push(faqPageNode(faqs));
+  }
+
   return (
     <div>
+      <Seo
+        title="Frequently Asked Questions (FAQs)"
+        description="Answers to common questions about booking lab tests, home sample collection, reports, payments, accounts and appointment tracking at Avinya Diagnostics."
+        path="/faqs"
+        jsonLd={faqJsonLd}
+      />
       <section className="page-hero">
         <div className="container">
           <div className="breadcrumb"><Link to="/">Home</Link> / <span>FAQs</span></div>

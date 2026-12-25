@@ -7,6 +7,8 @@ import { EmptyState, ErrorState, LoadingState } from '../../components/common/St
 import Pagination from '../../components/common/Pagination';
 import PriceBlock from '../../components/common/PriceBlock';
 import { useCart } from '../../context/CartContext';
+import Seo from '../../components/common/Seo';
+import { breadcrumbNode, itemListNode, webPageNode } from '../../lib/seo';
 
 export default function TestsPage() {
   const { addItem, hasItem, count } = useCart();
@@ -44,8 +46,36 @@ export default function TestsPage() {
     setParam('search', searchInput.trim());
   };
 
+  const seoJsonLd = [
+    breadcrumbNode([
+      { name: 'Home', path: '/' },
+      { name: 'Individual Lab Tests', path: '/tests' },
+    ]),
+    webPageNode({
+      path: '/tests',
+      name: 'Individual lab tests',
+      description: 'Search pathology lab tests by name or category and review sample type, preparation instructions, test details and pricing.',
+      type: 'CollectionPage',
+    }),
+  ];
+  if (data?.items?.length) {
+    seoJsonLd.push(
+      itemListNode({
+        path: '/tests',
+        name: 'Individual lab tests',
+        items: data.items.map((test) => ({ id: test.id, name: test.name })),
+      })
+    );
+  }
+
   return (
     <div>
+      <Seo
+        title="Individual Lab Tests & Price List"
+        description="Browse pathology lab tests at Avinya Diagnostics. Search by name or category, compare prices and discounts, and review sample type and preparation instructions."
+        path="/tests"
+        jsonLd={seoJsonLd}
+      />
       <section className="page-hero">
         <div className="container">
           <div className="breadcrumb"><Link to="/">Home</Link> / <span>Individual Lab Tests</span></div>

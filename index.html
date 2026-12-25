@@ -6,37 +6,67 @@
     <meta name="theme-color" content="#0b1c3f" />
     <meta
       name="description"
-      content="Avinya Diagnostics — Precision in Every Diagnosis. Book pathology lab tests and health checkup packages, track sample collection and access reports online."
+      content="Avinya Diagnostics — Precision in Every Diagnosis. Book pathology lab tests and health checkup packages, choose home sample collection where available, and access reports from your patient account."
     />
+    <meta name="robots" content="index, follow" />
+    <meta name="author" content="Avinya Diagnostics" />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="apple-touch-icon" href="/favicon.png" />
+    <link rel="sitemap" type="application/xml" title="Sitemap" href="/sitemap.xml" />
+
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Avinya Diagnostics" />
+    <meta property="og:locale" content="en_IN" />
     <meta property="og:title" content="Avinya Diagnostics | Precision in Every Diagnosis." />
     <meta
       property="og:description"
-      content="Avinya Diagnostics — Precision in Every Diagnosis. Book pathology lab tests, track appointments and download reports."
+      content="Book pathology lab tests and health checkup packages, choose home sample collection where available, and access reports from your patient account."
     />
-    <meta name="twitter:card" content="summary" />
-    <link rel="icon" type="image/png" href="/favicon.png" />
-    <link rel="apple-touch-icon" href="/favicon.png" />
+    <meta property="og:url" content="__SITE_URL__/" />
+    <meta property="og:image" content="__SITE_URL__/og-image.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Avinya Diagnostics — sample collection illustration" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Avinya Diagnostics | Precision in Every Diagnosis." />
+    <meta
+      name="twitter:description"
+      content="Book pathology lab tests and health checkup packages, choose home sample collection where available, and access reports from your patient account."
+    />
+    <meta name="twitter:image" content="__SITE_URL__/og-image.jpg" />
+
     <title>Avinya Diagnostics | Precision in Every Diagnosis.</title>
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
         "@graph": [
           {
-            "@type": "WebSite",
-            "name": "Avinya Diagnostics",
-            "slogan": "Precision in Every Diagnosis."
-          },
-          {
-            "@type": "MedicalBusiness",
+            "@type": ["Organization", "MedicalOrganization"],
+            "@id": "__SITE_URL__/#organization",
             "name": "Avinya Diagnostics",
             "slogan": "Precision in Every Diagnosis.",
+            "url": "__SITE_URL__/",
+            "logo": "__SITE_URL__/brand/avinya-logo-512.png",
             "telephone": "+91 88888 87536",
             "sameAs": [
               "https://www.instagram.com/avinya.diagnostics/",
               "https://www.facebook.com/share/1FSycvCcWF/?mibextid=wwXIfr"
-            ]
+            ],
+            "contactPoint": {
+              "@type": "ContactPoint",
+              "telephone": "+91 88888 87536",
+              "contactType": "customer service",
+              "availableLanguage": "en"
+            }
+          },
+          {
+            "@type": "WebSite",
+            "@id": "__SITE_URL__/#website",
+            "name": "Avinya Diagnostics",
+            "url": "__SITE_URL__/",
+            "description": "Book pathology lab tests and health checkup packages with Avinya Diagnostics. Browse tests, choose home sample collection where available, and access reports from your patient account.",
+            "inLanguage": "en",
+            "publisher": { "@id": "__SITE_URL__/#organization" }
           }
         ]
       }
@@ -44,6 +74,27 @@
   </head>
   <body>
     <div id="root"></div>
+    <noscript>
+      <div style="max-width: 760px; margin: 2rem auto; padding: 0 1rem; font-family: system-ui, sans-serif; color: #0b1c3f">
+        <h1>Avinya Diagnostics — Precision in Every Diagnosis.</h1>
+        <p>
+          Avinya Diagnostics is a pathology laboratory website for booking lab tests and health checkup
+          packages, choosing home sample collection where available, and accessing reports from your patient
+          account. This site requires JavaScript for the full booking experience.
+        </p>
+        <ul>
+          <li><a href="/tests">Individual lab tests</a></li>
+          <li><a href="/packages">Health checkup packages</a></li>
+          <li><a href="/home-collection">Home sample collection</a></li>
+          <li><a href="/services">Our services</a></li>
+          <li><a href="/faqs">Frequently asked questions</a></li>
+          <li><a href="/about">About Avinya Diagnostics</a></li>
+          <li><a href="/contact">Contact us</a></li>
+        </ul>
+        <p>Contact: +91 88888 87536 · Instagram: @avinya.diagnostics · Facebook: Avinya Diagnostics</p>
+        <p>These pages are for appointment and general information only and are not a medical diagnosis.</p>
+      </div>
+    </noscript>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

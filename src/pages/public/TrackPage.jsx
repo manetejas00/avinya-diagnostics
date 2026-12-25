@@ -6,7 +6,9 @@ import ProgressTracker from '../../components/common/ProgressTracker';
 import { LoadingState } from '../../components/common/States';
 import { useAuth } from '../../context/AuthContext';
 import TrackingComingSoon from '../../components/common/TrackingComingSoon';
+import Seo from '../../components/common/Seo';
 import { TRACKING_COMING_SOON } from '../../lib/features';
+import { breadcrumbNode, webPageNode } from '../../lib/seo';
 
 /**
  * Original customer-facing appointment tracking interface (lookup + progress).
@@ -207,8 +209,44 @@ export function TrackLookupInterface() {
 }
 
 export default function TrackPage() {
+  const trackJsonLd = [
+    breadcrumbNode([
+      { name: 'Home', path: '/' },
+      { name: 'Appointment Tracking', path: '/track' },
+    ]),
+    webPageNode({
+      path: '/track',
+      name: TRACKING_COMING_SOON ? 'Tracking System Coming Soon' : 'Track your appointment',
+      description: TRACKING_COMING_SOON
+        ? 'Appointment progress tracking is coming soon at Avinya Diagnostics.'
+        : 'Check your Avinya Diagnostics appointment status with your appointment reference and registered mobile number.',
+      type: 'WebPage',
+    }),
+  ];
+
   if (TRACKING_COMING_SOON) {
-    return <TrackingComingSoon />;
+    return (
+      <>
+        <Seo
+          title="Appointment Tracking — Coming Soon"
+          description="Appointment progress tracking is coming soon at Avinya Diagnostics. You can still view your booking status, reports and invoices in your patient account."
+          path="/track"
+          noindex
+          jsonLd={trackJsonLd}
+        />
+        <TrackingComingSoon />
+      </>
+    );
   }
-  return <TrackLookupInterface />;
+  return (
+    <>
+      <Seo
+        title="Track your appointment"
+        description="Track your Avinya Diagnostics appointment status with your appointment reference number and registered mobile number."
+        path="/track"
+        jsonLd={trackJsonLd}
+      />
+      <TrackLookupInterface />
+    </>
+  );
 }

@@ -1,6 +1,28 @@
 {
   "schema_version": 1,
   "file_ownership": {},
-  "active_assignments": [],
-  "completed_assignments": []
+  "active_assignments": [
+    {
+      "task_id": "SEO-AEO-GEO-03",
+      "role": "C \u2014 Reviewer",
+      "status": "ASSIGNED",
+      "assigned_at": "2026-12-25T20:06:44Z"
+    },
+    {
+      "task_id": "SEO-AEO-GEO-04",
+      "role": "D \u2014 Tester",
+      "status": "ASSIGNED",
+      "assigned_at": "2026-12-25T20:06:44Z"
+    }
+  ],
+  "completed_assignments": [
+    {
+      "task_id": "SEO-AEO-GEO-01",
+      "role": "A \u2014 Researcher",
+      "agent": "explore sub-agent",
+      "status": "COMPLETED",
+      "completed_at": "2026-12-25T20:06:44Z",
+      "summary": "Audited metadata, headings, schema, robots/sitemap/llms, FAQ flow, deploy/.htaccess constraints."
+    }
+  ]
 }

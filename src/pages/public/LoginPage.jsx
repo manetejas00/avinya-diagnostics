@@ -5,6 +5,7 @@ import { CheckCircle2, LogIn } from 'lucide-react';
 import BrandLogo from '../../components/common/BrandLogo';
 import { useAuth } from '../../context/AuthContext';
 import { getErrorMessage, getFieldErrors } from '../../lib/api';
+import Seo from '../../components/common/Seo';
 
 export default function LoginPage() {
   const { login } = useAuth();
@@ -58,6 +59,7 @@ export default function LoginPage() {
 
   return (
     <div className="auth-wrap">
+      <Seo title="Sign in" description="Sign in to your Avinya Diagnostics patient account to manage appointments, view reports and invoices." path="/login" noindex />
       <div className="container">
         <div className="auth-card">
           <aside className="auth-aside">
@@ -65,7 +67,7 @@ export default function LoginPage() {
               <Link to="/" aria-label="Avinya Diagnostics home">
                 <BrandLogo variant="light" />
               </Link>
-              <h2>Welcome back</h2>
+              <p className="auth-aside-title">Welcome back</p>
               <p>Sign in to manage your laboratory appointments, track samples and download reports.</p>
             </div>
             <ul>

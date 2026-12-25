@@ -6,7 +6,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "seo": "node scripts/generate-seo.mjs",
+    "build": "node scripts/generate-seo.mjs && vite build",
     "preview": "vite preview",
     "api": "php -S 127.0.0.1:8000 -t backend backend/router.php"
   },

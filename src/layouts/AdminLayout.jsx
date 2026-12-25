@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
+import Seo from '../components/common/Seo';
 import {
   CalendarDays,
   FlaskConical,
@@ -141,6 +142,7 @@ export default function AdminLayout() {
 
   return (
     <div className="dashboard-shell">
+      <Seo title="Laboratory Management" description="Avinya Diagnostics laboratory administration." noindex />
       <aside className={`sidebar ${sidebarOpen ? 'open' : ''}`} aria-label="Admin navigation">
         <button
           type="button"

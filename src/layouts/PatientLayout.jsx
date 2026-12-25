@@ -1,6 +1,7 @@
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { Bell, BookOpen, FileText, Home, LogOut, ReceiptText, UserRound, Users } from 'lucide-react';
 import BrandLogo from '../components/common/BrandLogo';
+import Seo from '../components/common/Seo';
 import { useAuth } from '../context/AuthContext';
 
 const links = [
@@ -24,6 +25,7 @@ export default function PatientLayout() {
 
   return (
     <div style={{ minHeight: '100vh', background: 'var(--bg)' }}>
+      <Seo title="Patient Account" description="Manage your Avinya Diagnostics appointments, reports, invoices and profile." noindex />
       <div className="portal-top">
         <div className="container portal-top-inner">
           <Link to="/" className="brand" aria-label="Avinya Diagnostics home">

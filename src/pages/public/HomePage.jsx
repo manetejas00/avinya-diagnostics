@@ -23,6 +23,8 @@ import PriceBlock from '../../components/common/PriceBlock';
 import { useCart } from '../../context/CartContext';
 import { BRAND } from '../../lib/brand';
 import { formatCurrency } from '../../lib/api';
+import Seo from '../../components/common/Seo';
+import { DEFAULT_DESCRIPTION, webPageNode } from '../../lib/seo';
 
 function TestCard({ test }) {
   const { addItem, hasItem } = useCart();
@@ -117,6 +119,19 @@ export default function HomePage() {
 
   return (
     <div>
+      <Seo
+        title="Avinya Diagnostics | Precision in Every Diagnosis."
+        description="Book pathology lab tests and health checkup packages with Avinya Diagnostics. Browse lab tests, choose home sample collection where available, and access reports from your patient account."
+        path="/"
+        jsonLd={[
+          webPageNode({
+            path: '/',
+            name: 'Avinya Diagnostics — Precision in Every Diagnosis.',
+            description: DEFAULT_DESCRIPTION,
+            type: 'WebPage',
+          }),
+        ]}
+      />
       <section className="hero-v2" aria-labelledby="hero-title">
         <div className="container hero-v2-grid">
           <div className="hero-v2-copy">

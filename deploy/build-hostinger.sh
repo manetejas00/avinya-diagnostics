@@ -10,6 +10,8 @@
 #       └── api/               (Core PHP REST API + its own .htaccess)
 #
 # Usage: bash deploy/build-hostinger.sh
+# Optional: SITE_URL=https://your-domain.example bash deploy/build-hostinger.sh
+# (also accepts STAGING_URL when invoked from deploy/deploy-hostinger-staging.sh)
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -17,7 +19,7 @@ OUT="$ROOT/hostinger-release"
 
 echo "==> Building React production bundle"
 cd "$ROOT"
-npm run build
+SITE_URL="${SITE_URL:-${STAGING_URL:-}}" npm run build
 
 echo "==> Assembling $OUT"
 rm -rf "$OUT"

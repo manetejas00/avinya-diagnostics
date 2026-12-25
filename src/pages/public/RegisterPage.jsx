@@ -5,6 +5,7 @@ import { CheckCircle2, UserPlus } from 'lucide-react';
 import BrandLogo from '../../components/common/BrandLogo';
 import { useAuth } from '../../context/AuthContext';
 import { getErrorMessage, getFieldErrors } from '../../lib/api';
+import Seo from '../../components/common/Seo';
 
 const initial = {
   name: '',
@@ -63,6 +64,7 @@ export default function RegisterPage() {
 
   return (
     <div className="auth-wrap">
+      <Seo title="Patient registration" description="Create a patient account at Avinya Diagnostics to book lab tests, manage appointments and access reports." path="/register" noindex />
       <div className="container">
         <div className="auth-card">
           <aside className="auth-aside">
@@ -70,7 +72,7 @@ export default function RegisterPage() {
               <Link to="/" aria-label="Avinya Diagnostics home">
                 <BrandLogo variant="light" />
               </Link>
-              <h2>Create your patient account</h2>
+              <p className="auth-aside-title">Create your patient account</p>
               <p>One account to book tests, manage family member details, track appointments and download reports.</p>
             </div>
             <ul>

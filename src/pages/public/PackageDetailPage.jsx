@@ -5,6 +5,8 @@ import useApi from '../../hooks/useApi';
 import { ErrorState, LoadingState } from '../../components/common/States';
 import PriceBlock from '../../components/common/PriceBlock';
 import { useCart } from '../../context/CartContext';
+import Seo from '../../components/common/Seo';
+import { breadcrumbNode, productNode, truncate, webPageNode } from '../../lib/seo';
 
 export default function PackageDetailPage() {
   const { id } = useParams();
@@ -12,8 +14,34 @@ export default function PackageDetailPage() {
   const { addItem, hasItem } = useCart();
   const inCart = pkg ? hasItem('package', pkg.id) : false;
 
+  const pkgDescription = pkg
+    ? truncate(
+        pkg.description ||
+          `${pkg.name} — a health checkup package with ${pkg.test_count ?? pkg.items?.length ?? 0} included tests at Avinya Diagnostics.`,
+        155
+      )
+    : 'View the tests included, preparation guidance and pricing for health checkup packages at Avinya Diagnostics.';
+  const pkgJsonLd = pkg
+    ? [
+        breadcrumbNode([
+          { name: 'Home', path: '/' },
+          { name: 'Test Packages', path: '/packages' },
+          { name: pkg.name, path: `/packages/${pkg.id}` },
+        ]),
+        webPageNode({ path: `/packages/${pkg.id}`, name: pkg.name, description: pkgDescription, type: 'WebPage' }),
+        productNode(pkg),
+      ]
+    : null;
+
   return (
     <div>
+      <Seo
+        title={pkg ? pkg.name : (error ? 'Test package not found' : 'Test package details')}
+        description={pkgDescription}
+        path={`/packages/${id}`}
+        noindex={Boolean(error)}
+        jsonLd={pkgJsonLd}
+      />
       <section className="page-hero">
         <div className="container">
           <div className="breadcrumb"><Link to="/">Home</Link> / <Link to="/packages">Test Packages</Link> / <span>{pkg?.name || 'Package details'}</span></div>

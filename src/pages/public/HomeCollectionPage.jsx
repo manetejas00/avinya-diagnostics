@@ -5,6 +5,8 @@ import { ErrorState, LoadingState } from '../../components/common/States';
 import { formatCurrency } from '../../lib/api';
 import PriceBlock from '../../components/common/PriceBlock';
 import IllustrativeImage from '../../components/common/IllustrativeImage';
+import Seo from '../../components/common/Seo';
+import { breadcrumbNode, webPageNode } from '../../lib/seo';
 
 export default function HomeCollectionPage() {
   const { data: meta } = useApi('/public/meta');
@@ -15,6 +17,23 @@ export default function HomeCollectionPage() {
 
   return (
     <div>
+      <Seo
+        title="Home Sample Collection"
+        description="Choose home sample collection where available on each test page. See how home sample collection works, pick a time slot and share your address during booking."
+        path="/home-collection"
+        jsonLd={[
+          breadcrumbNode([
+            { name: 'Home', path: '/' },
+            { name: 'Home Sample Collection', path: '/home-collection' },
+          ]),
+          webPageNode({
+            path: '/home-collection',
+            name: 'Home sample collection',
+            description: 'How home sample collection works at Avinya Diagnostics and which tests can be collected at home.',
+            type: 'WebPage',
+          }),
+        ]}
+      />
       <section className="page-hero">
         <div className="container">
           <div className="breadcrumb"><Link to="/">Home</Link> / <span>Home Sample Collection</span></div>

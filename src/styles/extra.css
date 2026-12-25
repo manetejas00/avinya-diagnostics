@@ -1317,3 +1317,10 @@ select.select-sm { padding: 0.3rem 0.45rem; font-size: 0.8rem; min-height: 0; he
     min-width: 0;
   }
 }
+
+/* ==========================================================================
+   SEO / AEO content structure
+   ========================================================================== */
+.site-footer .footer-heading { color: #fff; font-size: 0.9rem; margin-bottom: 0.8rem; letter-spacing: 0.01em; font-weight: 700; }
+.state-box .state-title { color: var(--ink); font-size: 1rem; margin: 0; }
+.auth-aside p.auth-aside-title { color: #fff; font-size: 1.6rem; margin: 1rem 0 0.5rem; letter-spacing: -0.01em; font-weight: 700; line-height: 1.25; }

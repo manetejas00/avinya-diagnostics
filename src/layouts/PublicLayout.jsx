@@ -152,7 +152,7 @@ function Footer() {
             </div>
           </div>
           <div>
-            <h4>Quick Links</h4>
+            <h3 className="footer-heading">Quick Links</h3>
             <ul className="footer-links">
               <li><Link to="/">Home</Link></li>
               <li><Link to="/about">About Us</Link></li>
@@ -162,7 +162,7 @@ function Footer() {
             </ul>
           </div>
           <div>
-            <h4>Patient Services</h4>
+            <h3 className="footer-heading">Patient Services</h3>
             <ul className="footer-links">
               <li><Link to="/tests">Individual Lab Tests</Link></li>
               <li><Link to="/book">Book Appointment</Link></li>
@@ -172,7 +172,7 @@ function Footer() {
             </ul>
           </div>
           <div>
-            <h4>Contact</h4>
+            <h3 className="footer-heading">Contact</h3>
             <ul className="footer-links">
               <li>
                 <a href={`tel:${BRAND.phone.replace(/\s+/g, '')}`}>{BRAND.phone}</a>
@@ -181,7 +181,8 @@ function Footer() {
               <li>Facebook: Avinya Diagnostics</li>
             </ul>
             <p style={{ marginTop: '0.8rem', fontSize: '0.78rem', color: '#8fbcc4' }}>
-              Laboratory address and email are configured by the laboratory admin when available.
+              For appointment and general information only — not a medical diagnosis. Always consult a
+              qualified healthcare professional about your health.
             </p>
           </div>
         </div>

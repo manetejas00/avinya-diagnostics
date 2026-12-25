@@ -1,0 +1,35 @@
+# Avinya Diagnostics
+
+> Precision in Every Diagnosis. Book pathology lab tests, choose home sample collection where available, and access reports from a secure patient account.
+
+## What this site is
+
+Avinya Diagnostics is a diagnostic laboratory website for booking lab tests and health checkup packages, scheduling sample collection (home sample collection where available), and viewing reports in a patient account. Content on the site is for appointment and general information only and is not a medical diagnosis or medical advice.
+
+## Main pages
+
+- [Home](https://ethernet-guests-geographic-montreal.trycloudflare.com/): Book lab tests and health checkup packages; browse popular tests.
+- [Individual lab tests](https://ethernet-guests-geographic-montreal.trycloudflare.com/tests): Searchable catalogue of lab tests with sample type, preparation instructions, test details and pricing.
+- [Test packages](https://ethernet-guests-geographic-montreal.trycloudflare.com/packages): Health checkup packages that combine multiple tests.
+- [Home sample collection](https://ethernet-guests-geographic-montreal.trycloudflare.com/home-collection): How home sample collection works and tests available for collection at home.
+- [Our services](https://ethernet-guests-geographic-montreal.trycloudflare.com/services): Overview of booking, home collection, reports and laboratory workflows.
+- [FAQs](https://ethernet-guests-geographic-montreal.trycloudflare.com/faqs): Answers about booking, home collection, reports, payments and accounts.
+- [About](https://ethernet-guests-geographic-montreal.trycloudflare.com/about): About Avinya Diagnostics.
+- [Contact](https://ethernet-guests-geographic-montreal.trycloudflare.com/contact): Contact form and confirmed contact channels.
+- [Appointment tracking](https://ethernet-guests-geographic-montreal.trycloudflare.com/track): Currently showing a "Tracking System Coming Soon" notice.
+
+## Key facts (confirmed)
+
+- Brand: Avinya Diagnostics
+- Slogan: Precision in Every Diagnosis.
+- Phone: +91 88888 87536
+- Instagram: https://www.instagram.com/avinya.diagnostics/
+- Facebook: https://www.facebook.com/share/1FSycvCcWF/?mibextid=wwXIfr
+- Appointment reference format: TPL-YYYY-000001
+- Reports are published to the patient account as PDF files after processing and verification.
+- Appointment progress tracking (public tracking page and patient appointment progress view) is currently showing a Coming Soon notice while the tracking experience is being upgraded.
+- Payment options are shown during checkout and on the patient invoice.
+
+## Optional
+
+- [Sitemap](https://ethernet-guests-geographic-montreal.trycloudflare.com/sitemap.xml)
