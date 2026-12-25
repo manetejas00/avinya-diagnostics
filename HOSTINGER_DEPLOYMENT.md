@@ -167,3 +167,51 @@ When `STORAGE_PATH` is blank and the API is located at `<account>/public_html/ap
 - Apache with `mod_rewrite` and `.htaccess` support.
 - Writable `storage/` + `api/logs/` folders.
 - No Node.js daemon, Docker, Redis, Composer, or VPS required in production.
+
+## 14. Staging deployment on a Hostinger subdomain (GitHub Actions)
+
+Staging runs on the same shared-hosting stack: a Hostinger subdomain points to `/home/<user>/domains/<subdomain>/public_html`, with a **separate MySQL database** and its own `.env`/`storage` beside `public_html` (never inside it).
+
+### 14.1 One-time Hostinger hPanel setup
+
+1. **MySQL database** (hPanel → Databases → MySQL Databases): create a new database + user (e.g. `uXXXXXX_avinya_staging` / `uXXXXXX_avinya_stg`) with a strong password; note the **DB name, DB user, DB password** (host is `localhost`, port `3306`).
+2. **Staging subdomain** (hPanel → Domains → Subdomains): create a subdomain (e.g. `staging.example.com` or `diagnostics.test.example.com`) and ensure its document root is `domains/<subdomain>/public_html`. Note the **public URL** and the **domain root path** (`/home/<user>/domains/<subdomain>`).
+3. Enable SSL (Let's Encrypt) for the subdomain and wait until HTTPS is active.
+4. Do not reuse production DB credentials or another project's database.
+
+### 14.2 Deploy with the script
+
+```bash
+export HOSTINGER_SSH_HOST="<hostinger-ssh-ip>"
+export HOSTINGER_SSH_USER="<hostinger-ssh-user>"
+export HOSTINGER_SSH_PORT="65002"
+export STAGING_ROOT="/home/<user>/domains/<subdomain>"
+export STAGING_URL="https://<subdomain>"
+export DB_NAME="<staging-db-name>"
+export DB_USER="<staging-db-user>"
+export DB_PASS="<staging-db-password>"
+
+bash deploy/deploy-hostinger-staging.sh
+```
+
+The script builds `hostinger-release/`, uploads it over SSH/SCP, creates the remote `.env` once (preserved on later deploys unless `STAGING_FORCE_ENV=true`), and on an empty database imports `schema.sql` + fictional `seeders.sql` (disable with `STAGING_SEED_DEMO=false` before creating the DB if you want an empty staging instance). On later deploys it applies the idempotent CRM migration. It swaps `public_html` with a previous-release rollback copy, adds `noindex` for staging (disable with `STAGING_NOINDEX=false`), smoke-tests `/api/health`, `/`, and `/api/public/meta`, and rolls back `public_html` if health fails.
+
+### 14.3 Git auto-deploy (GitHub Actions)
+
+`.github/workflows/deploy-staging.yml` deploys staging on every push to `main` (and via **Run workflow**). Add these repository **Secrets** (Settings → Secrets and variables → Actions → Secrets):
+
+| Secret | Value |
+|---|---|
+| `HOSTINGER_SSH_HOST` | Hostinger SSH host/IP |
+| `HOSTINGER_SSH_USER` | Hostinger SSH user |
+| `HOSTINGER_SSH_PORT` | `65002` |
+| `HOSTINGER_SSH_PRIVATE_KEY` | Private SSH key authorized in hPanel → SSH Access |
+| `STAGING_ROOT` | `/home/<user>/domains/<subdomain>` |
+| `STAGING_URL` | `https://<subdomain>` |
+| `STAGING_DB_NAME` | Staging MySQL database name |
+| `STAGING_DB_USER` | Staging MySQL user |
+| `STAGING_DB_PASS` | Staging MySQL password |
+
+Then add the repository **Variable** `STAGING_ENABLED` = `true` (Settings → Secrets and variables → Actions → Variables). Until it is set to `true`, the workflow is skipped so pushes never produce failing checks. Staging uses the fictional demo accounts/records (password `Demo@1234`) and is marked `noindex`; never promote staging credentials to production.
+
+Set the repository **About → Website** field (GitHub repo homepage) to the staging `STAGING_URL` so reviewers can open the live staging build directly from the repository page.

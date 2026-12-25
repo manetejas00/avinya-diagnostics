@@ -153,7 +153,7 @@ npm run build                 # outputs static assets to dist/
 bash deploy/build-hostinger.sh   # assembles hostinger-release/ (dist + PHP API)
 ```
 
-See [`HOSTINGER_DEPLOYMENT.md`](./HOSTINGER_DEPLOYMENT.md) for full Hostinger shared-hosting deployment steps.
+Hostinger staging deploy: `deploy/deploy-hostinger-staging.sh` uploads the release to a staging subdomain over SSH, creates the remote `.env` once, imports schema + fictional demo data on an empty DB, smoke-tests the deployment and rolls back `public_html` on failure. Pushes to `main` auto-deploy staging through `.github/workflows/deploy-staging.yml` when repository variable `STAGING_ENABLED=true` and the documented secrets are set. See [`HOSTINGER_DEPLOYMENT.md`](./HOSTINGER_DEPLOYMENT.md) §14 for the full Hostinger staging + GitHub Actions setup.
 
 ## Branding & logo notes
 
