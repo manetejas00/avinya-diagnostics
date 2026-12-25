@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
+import toast from 'react-hot-toast';
 import {
   ArrowRight,
   CalendarCheck,
@@ -13,17 +13,20 @@ import {
   Instagram,
   Microscope,
   Phone,
-  Search,
   ShieldCheck,
-  Sparkles,
+  ShoppingCart,
 } from 'lucide-react';
 import useApi from '../../hooks/useApi';
 import { ErrorState, LoadingState, SkeletonCards } from '../../components/common/States';
 import IllustrativeImage from '../../components/common/IllustrativeImage';
+import PriceBlock from '../../components/common/PriceBlock';
+import { useCart } from '../../context/CartContext';
 import { BRAND } from '../../lib/brand';
-import { formatCurrency, formatDate } from '../../lib/api';
+import { formatCurrency } from '../../lib/api';
 
 function TestCard({ test }) {
+  const { addItem, hasItem } = useCart();
+  const inCart = hasItem('test', test.id);
   return (
     <article className="test-card">
       <div className="card-meta">
@@ -32,7 +35,7 @@ function TestCard({ test }) {
           <span className="badge badge-success">Home collection</span>
         )}
       </div>
-      <h3 className="card-title">{test.name}</h3>
+      <h3 className="card-title"><Link to={`/tests/${test.id}`}>{test.name}</Link></h3>
       <p className="card-desc">{test.description}</p>
       <div className="card-meta">
         <span><FlaskConical size={13} style={{ verticalAlign: '-2px', marginRight: 3 }} />{test.sample_type}</span>
@@ -40,11 +43,32 @@ function TestCard({ test }) {
       </div>
       <div className="card-price-row">
         <div>
-          <div className="price">{formatCurrency(test.price)}</div>
-          <div className="price-note">Demo catalogue price</div>
+          <PriceBlock
+            price={test.price}
+            standard_amount={test.standard_amount}
+            discount_percent={test.discount_percent}
+            discount_available={test.discount_available}
+          />
+          <div className="price-note">
+            {Number(test.home_collection_available) === 1 ? 'Home collection available' : 'Lab collection only'}
+          </div>
         </div>
         <div className="card-actions">
           <Link to={`/tests/${test.id}`} className="btn btn-ghost btn-sm">Details</Link>
+          <button
+            type="button"
+            className={`btn btn-sm ${inCart ? 'btn-secondary' : 'btn-ghost'}`}
+            onClick={() => {
+              if (inCart) {
+                toast.success('Already in your cart.');
+                return;
+              }
+              addItem({ ...test, type: 'test' });
+              toast.success(`${test.name} added to cart.`);
+            }}
+          >
+            <ShoppingCart size={13} /> {inCart ? 'In cart' : 'Add to cart'}
+          </button>
           <Link to={`/book?test=${test.id}`} className="btn btn-primary btn-sm">Book Now</Link>
         </div>
       </div>
@@ -86,150 +110,78 @@ function PackageCard({ pkg }) {
 
 export default function HomePage() {
   const { data, loading, error, reload } = useApi('/public/home');
-  const { data: meta } = useApi('/public/meta');
-  const [search, setSearch] = useState('');
-  const navigate = useNavigate();
-  const centersCount = meta?.test_centers?.length || 0;
-
-  const onSearch = (e) => {
-    e.preventDefault();
-    const q = search.trim();
-    navigate(q ? `/tests?search=${encodeURIComponent(q)}` : '/tests');
-  };
-
-  const onQuickSearch = (term) => {
-    setSearch(term);
-    navigate(`/tests?search=${encodeURIComponent(term)}`);
-  };
-
-  const trustPoints = [
-    { icon: CalendarCheck, title: 'Online booking', text: 'Tests & packages' },
-    { icon: Home, title: 'Home collection', text: 'Slots at your door' },
-    { icon: ClipboardList, title: 'Live tracking', text: 'Every stage, one place' },
-    { icon: ShieldCheck, title: 'Secure reports', text: 'Private PDF access' },
-  ];
+  const { count } = useCart();
 
   const settings = data?.settings || {};
   const phone = settings.contact_phone || BRAND.phone;
 
   return (
     <div>
-      <section className="hero">
-        <div className="container hero-grid">
-          <div className="hero-copy">
-            <span className="hero-eyebrow">
-              <span className="hero-pulse" aria-hidden="true" />
-              <Sparkles size={13} /> Pathology &amp; Diagnostic Laboratory
+      <section className="hero-v2" aria-labelledby="hero-title">
+        <div className="container hero-v2-grid">
+          <div className="hero-v2-copy">
+            <span className="hero-v2-eyebrow">
+              <span className="hero-v2-dot" aria-hidden="true" /> Pathology &amp; Diagnostic Laboratory
             </span>
-            <h1>
-              Precision in every diagnosis, <em>from booking to report.</em>
+            <h1 id="hero-title" className="hero-v2-title">
+              Quality Diagnostics. <span className="hero-v2-title-accent">Right at Your Doorstep.</span>
             </h1>
-            <p className="hero-lead">
-              Avinya Diagnostics is a modern pathology laboratory appointment and sample tracking
-              platform. Choose your tests or a health checkup package, pick a test center and
-              collection slot, and follow every stage online.
+            <p className="hero-v2-lead">
+              Book your diagnostic tests online and let our trained professionals collect your samples
+              from the comfort of your home.
             </p>
-            <form className="hero-search hero-search-enhanced" onSubmit={onSearch} role="search">
-              <input
-                type="search"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                placeholder="Search lab tests — e.g. CBC, HbA1c, Thyroid"
-                aria-label="Search lab tests"
-              />
-              <button type="submit" className="btn btn-primary">
-                <Search size={16} /> Search Tests
-              </button>
-            </form>
-            <div className="hero-quick-searches" aria-label="Popular test searches">
-              <span>Popular</span>
-              {['CBC', 'HbA1c', 'Thyroid', 'Lipid Profile'].map((term) => (
-                <button key={term} type="button" onClick={() => onQuickSearch(term)}>
-                  {term}
-                </button>
-              ))}
-            </div>
-            <div className="hero-cta-row">
-              <Link to="/book" className="btn btn-light">
-                Book Appointment <ArrowRight size={15} />
+            <div className="hero-v2-ctas">
+              <Link to="/book" className="hero-v2-btn hero-v2-btn-primary">
+                Book a Test <ArrowRight size={17} />
               </Link>
-              <Link to="/track" className="btn btn-hero-ghost">
-                Track Appointment
+              <Link to="/tests" className="hero-v2-btn hero-v2-btn-secondary">
+                Explore Tests
               </Link>
             </div>
-            <ul className="hero-points hero-points-rich">
-              {trustPoints.map(({ icon: Icon, title, text }) => (
-                <li key={title}>
-                  <span className="hero-point-icon"><Icon size={16} /></span>
-                  <span className="hero-point-copy">
-                    <strong>{title}</strong>
-                    <small>{text}</small>
-                  </span>
-                </li>
-              ))}
-            </ul>
+            <div className="hero-v2-service">
+              <span className="hero-v2-service-icon" aria-hidden="true"><Home size={18} /></span>
+              <span className="hero-v2-service-copy">
+                <strong>Convenient Home Sample Collection</strong>
+                <small>Trained sample collection staff visit you at your booked time slot.</small>
+              </span>
+            </div>
           </div>
 
-          <aside className="hero-visual" aria-label="Illustrative sample collection and appointment tracking preview">
-            <div className="hero-visual-stage">
-              <div className="hero-media-frame">
-                <img
-                  src="/images/diagnostics/sample-collection-tube.jpg"
-                  alt="Illustrative scene: a laboratory professional holding a blood sample tube after collection."
-                  loading="eager"
-                  decoding="async"
-                  fetchpriority="high"
-                />
-                <span className="hero-media-tag"><Sparkles size={12} /> Illustrative visual</span>
-                <span className="hero-media-pill"><ShieldCheck size={13} /> Secure report downloads</span>
-              </div>
-
-              <figure className="hero-thumb-frame">
-                <img
-                  src="/images/diagnostics/sample-collection-prep.jpg"
-                  alt="Illustrative scene: a laboratory professional preparing a seated patient for blood sample collection."
-                  loading="lazy"
-                  decoding="async"
-                />
-                <span className="media-illustrative-tag">Illustrative</span>
-              </figure>
-
-              <div className="hero-track-card">
-                <div className="hero-track-head">
-                  <span className="hero-track-icon"><ClipboardList size={18} /></span>
-                  <div>
-                    <span className="hero-track-eyebrow">Appointment tracking</span>
-                    <h3>Every step, clearly tracked</h3>
-                  </div>
-                </div>
-                <ol className="hero-track-steps">
-                  {[
-                    ['01', 'Book tests & pick a slot'],
-                    ['02', 'Sample collected at home or lab'],
-                    ['03', 'Tested, checked & verified'],
-                    ['04', 'Report ready in your account'],
-                  ].map(([num, text]) => (
-                    <li key={num}>
-                      <span>{num}</span>
-                      <p>{text}</p>
-                    </li>
-                  ))}
-                </ol>
-                <div className="hero-track-foot">
-                  <span className="hero-track-meta">
-                    <span className="hero-live-dot" aria-hidden="true" />
-                    10-stage workflow{centersCount > 0 ? ` · ${centersCount} test centers` : ''}
-                  </span>
-                  <Link to="/track" className="btn btn-secondary btn-sm">
-                    Track <ArrowRight size={13} />
-                  </Link>
-                </div>
+          <div className="hero-v2-visual">
+            <figure className="hero-v2-image-frame">
+              <img
+                className="hero-v2-image"
+                src="/images/hero/home-sample-collection-hero.jpg"
+                alt="Illustrative image: a trained phlebotomist in scrubs and gloves collecting a blood sample from a seated patient at home."
+                width="1145"
+                height="827"
+                loading="eager"
+                decoding="async"
+                fetchpriority="high"
+              />
+            </figure>
+            <div className="hero-v2-float-card">
+              <span className="hero-v2-float-icon" aria-hidden="true"><CalendarCheck size={19} /></span>
+              <div>
+                <strong>Book online, collect at home</strong>
+                <small>Choose a date &amp; time slot — follow every step in your account</small>
               </div>
             </div>
-            <p className="hero-visual-note">Illustrative scenes — not photographs of an actual Avinya Diagnostics facility.</p>
-          </aside>
+            <p className="hero-v2-note">Illustrative visual</p>
+          </div>
         </div>
       </section>
+
+      {count > 0 && (
+        <div className="container" style={{ paddingTop: '0.9rem' }}>
+          <div className="alert alert-info">
+            <span>
+              You have {count} {count === 1 ? 'item' : 'items'} in your cart.{' '}
+              <Link to="/cart" className="ref-link">Review your cart</Link>
+            </span>
+          </div>
+        </div>
+      )}
 
       {loading && (
         <section className="section">
