@@ -3,7 +3,7 @@
 
 This project uses the OpenCode V2 multi-agent organization defined in the master prompt (sections 50–95):
 - 281 discoverable agents in `.opencode/agents/` (`website-cto` primary, 28 department leads, 252 specialists).
-- Reusable workflows in `.opencode/skills/`, with 27+ project/vendor skills already installed and preserved.
+- 37 project/vendor skills installed: `.opencode/skills/` (OpenCode V2) with normalized Command Code mirrors in `.commandcode/skills/` — browse with `/skills`.
 - Central task register in `.opencode/workflow/`; documentation in `docs/agent-system/`.
 - `website-cto` is the default agent and sole final quality authority; it activates only relevant departments per request.
 - For every substantial section assign researcher (A), implementer (B), independent reviewer (C), tester (D), and department lead (E).
