@@ -4,3 +4,4 @@
 .env
 .env.local
 /api/.env
+.vercel

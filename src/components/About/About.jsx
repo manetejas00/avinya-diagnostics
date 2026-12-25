@@ -3,7 +3,7 @@ import './About.css';
 import Header from '../Shared/Header/Header';
 import Footer from '../Shared/Footer/Footer';
 import SubHeader from '../Shared/SubHeader';
-import { FaAward, FaUsers, FaHeart, FaStethoscope, FaCheckCircle, FaArrowRight, FaCertificate } from 'react-icons/fa';
+import { FaAward, FaUsers, FaHeart, FaStethoscope, FaCheckCircle, FaArrowRight, FaCertificate, FaGithub } from 'react-icons/fa';
 import { useGetDoctorsQuery } from '../../redux/api/doctorApi';
 import { Link } from 'react-router-dom';
 import { Empty, Spin } from 'antd';
@@ -118,6 +118,11 @@ const About = () => {
 									</div>
 								))}
 							</div>
+							<p className="about-source">
+								<a href="https://github.com/manetejas00/avinya-diagnostics" target="_blank" rel="noopener noreferrer">
+									<FaGithub className="about-source-icon" /> avinya-diagnostics on GitHub
+								</a>
+							</p>
 						</div>
 						<div className="col-lg-6">
 							<div className="about-image-grid">

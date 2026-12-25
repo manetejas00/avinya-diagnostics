@@ -30,6 +30,30 @@
 	margin-bottom: 1.25rem;
 }
 
+/* Source link (git repository) */
+.about-source {
+	margin-top: 1.5rem;
+	font-size: 0.95rem;
+	color: #374151;
+}
+
+.about-source a {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	color: #1977cc;
+	font-weight: 500;
+	text-decoration: none;
+}
+
+.about-source a:hover {
+	text-decoration: underline;
+}
+
+.about-source-icon {
+	font-size: 1.1rem;
+}
+
 /* Mission Section */
 .about-mission {
 	padding: 5rem 0;
