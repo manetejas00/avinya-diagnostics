@@ -25,12 +25,16 @@ export default function InvoiceModal({ invoiceId, endpoint, onClose }) {
         </tr>`
       )
       .join('');
+    const logoUrl = `${window.location.origin}/brand/avinya-logo-transparent.png`;
     const html = `
       <div class="brand-head">
-        <div>
-          <div class="brand-name">${escapeHtml(BRAND.name)}</div>
-          <div class="brand-slogan">${escapeHtml(BRAND.slogan)}</div>
-          <div class="brand-slogan">${escapeHtml(BRAND.phone)}</div>
+        <div class="brand-lock">
+          <img class="brand-logo" src="${logoUrl}" alt="" />
+          <div>
+            <div class="brand-name">${escapeHtml(BRAND.name)}</div>
+            <div class="brand-slogan">${escapeHtml(BRAND.slogan)}</div>
+            <div class="brand-slogan">${escapeHtml(BRAND.phone)}</div>
+          </div>
         </div>
         <div>
           <div class="doc-title">INVOICE</div>
@@ -86,10 +90,17 @@ export default function InvoiceModal({ invoiceId, endpoint, onClose }) {
       {invoice && (
         <div className="invoice-sheet">
           <div className="invoice-top">
-            <div>
-              <div style={{ fontWeight: 800, fontSize: '1.05rem', color: 'var(--teal-900)' }}>{BRAND.name}</div>
-              <div className="small">{BRAND.slogan}</div>
-              <div className="small">{BRAND.phone}</div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.8rem' }}>
+              <img
+                src="/brand/avinya-logo-transparent.png"
+                alt=""
+                style={{ height: 58, width: 58, objectFit: 'contain', flex: 'none' }}
+              />
+              <div>
+                <div style={{ fontWeight: 800, fontSize: '1.05rem', color: 'var(--brand-navy)' }}>{BRAND.name}</div>
+                <div className="small">{BRAND.slogan}</div>
+                <div className="small">{BRAND.phone}</div>
+              </div>
             </div>
             <div style={{ textAlign: 'right' }}>
               <div className="invoice-num">{invoice.invoice_number}</div>

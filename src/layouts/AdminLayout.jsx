@@ -126,8 +126,9 @@ export default function AdminLayout() {
           <X size={18} />
         </button>
         <div className="sidebar-brand">
-          <Link to="/admin" aria-label="Avinya Diagnostics admin home">
+          <Link to="/admin" className="sidebar-brand-link" aria-label="Avinya Diagnostics admin home">
             <BrandLogo variant="light" compact />
+            <span className="sidebar-brand-name">Laboratory<br />Portal</span>
           </Link>
         </div>
         <div className="sidebar-user">

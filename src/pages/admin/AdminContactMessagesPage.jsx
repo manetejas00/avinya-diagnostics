@@ -145,7 +145,7 @@ export default function AdminContactMessagesPage() {
               <div className="row"><dt>Status</dt><dd><StatusBadge status={selected.status} label={selected.status} /></dd></div>
             </div>
             <div className="section-label"><Mail size={14} style={{ verticalAlign: '-2px', marginRight: 4 }} />Message</div>
-            <div style={{ background: '#f7fbfc', border: '1px solid var(--line-soft)', borderRadius: 10, padding: '0.9rem', fontSize: '0.9rem', whiteSpace: 'pre-wrap' }}>
+            <div style={{ background: '#fbf6f0', border: '1px solid var(--line-soft)', borderRadius: 10, padding: '0.9rem', fontSize: '0.9rem', whiteSpace: 'pre-wrap' }}>
               {selected.message}
             </div>
           </>

@@ -102,7 +102,7 @@ export default function AdminAuditLogsPage() {
                       <td className="mono">{log.ip_address || '—'}</td>
                       <td>
                         {log.metadata ? (
-                          <code style={{ fontSize: '0.74rem', background: '#f4f9fa', padding: '0.15rem 0.35rem', borderRadius: 5 }}>
+                          <code style={{ fontSize: '0.74rem', background: '#fbf6f0', padding: '0.15rem 0.35rem', borderRadius: 5 }}>
                             {JSON.stringify(log.metadata).slice(0, 140)}
                           </code>
                         ) : '—'}

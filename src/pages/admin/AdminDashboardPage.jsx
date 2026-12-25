@@ -50,13 +50,13 @@ const ICONS = {
   todays_collections: CalendarDays,
 };
 
-const PIE_COLORS = ['#0d849b', '#14a8bf', '#4cc1d4', '#067647', '#b54708', '#175cd3', '#b42318', '#5a7078', '#084e5b'];
+const PIE_COLORS = ['#f26b0f', '#0b4ea2', '#3a9d32', '#f7a766', '#122a58', '#6f9fe0', '#8bc77f', '#f9c08c', '#0b1c3f'];
 
 function ChartTooltip({ active, payload, label, currency }) {
   if (!active || !payload || payload.length === 0) return null;
   const value = payload[0].value;
   return (
-    <div style={{ background: '#063b45', color: '#fff', padding: '0.5rem 0.7rem', borderRadius: 8, fontSize: '0.8rem' }}>
+    <div style={{ background: '#0b1c3f', color: '#fff', padding: '0.5rem 0.7rem', borderRadius: 8, fontSize: '0.8rem' }}>
       <div style={{ opacity: 0.8, marginBottom: 2 }}>{label ?? payload[0].name}</div>
       <div style={{ fontWeight: 700 }}>{currency ? formatCurrency(value) : value}</div>
     </div>
@@ -201,11 +201,11 @@ export default function AdminDashboardPage() {
                 <div className="chart-box">
                   <ResponsiveContainer width="100%" height="100%">
                     <LineChart data={charts.daily_bookings || []} margin={{ top: 8, right: 12, bottom: 0, left: -18 }}>
-                      <CartesianGrid strokeDasharray="3 3" stroke="#e8f1f3" />
+                      <CartesianGrid strokeDasharray="3 3" stroke="#f1eae2" />
                       <XAxis dataKey="label" tick={{ fontSize: 11 }} interval="preserveStartEnd" />
                       <YAxis allowDecimals={false} tick={{ fontSize: 11 }} />
                       <Tooltip content={<ChartTooltip />} />
-                      <Line type="monotone" dataKey="value" stroke="#0d849b" strokeWidth={2.5} dot={{ r: 2.5 }} activeDot={{ r: 5 }} name="Bookings" />
+                      <Line type="monotone" dataKey="value" stroke="#f26b0f" strokeWidth={2.5} dot={{ r: 2.5 }} activeDot={{ r: 5 }} name="Bookings" />
                     </LineChart>
                   </ResponsiveContainer>
                 </div>
@@ -217,11 +217,11 @@ export default function AdminDashboardPage() {
                 <div className="chart-box">
                   <ResponsiveContainer width="100%" height="100%">
                     <BarChart data={charts.weekly_bookings || []} margin={{ top: 8, right: 12, bottom: 0, left: -18 }}>
-                      <CartesianGrid strokeDasharray="3 3" stroke="#e8f1f3" />
+                      <CartesianGrid strokeDasharray="3 3" stroke="#f1eae2" />
                       <XAxis dataKey="label" tick={{ fontSize: 11 }} />
                       <YAxis allowDecimals={false} tick={{ fontSize: 11 }} />
                       <Tooltip content={<ChartTooltip />} />
-                      <Bar dataKey="value" fill="#14a8bf" radius={[5, 5, 0, 0]} name="Bookings" />
+                      <Bar dataKey="value" fill="#0b4ea2" radius={[5, 5, 0, 0]} name="Bookings" />
                     </BarChart>
                   </ResponsiveContainer>
                 </div>
@@ -233,11 +233,11 @@ export default function AdminDashboardPage() {
                 <div className="chart-box">
                   <ResponsiveContainer width="100%" height="100%">
                     <BarChart data={charts.monthly_bookings || []} margin={{ top: 8, right: 12, bottom: 0, left: -18 }}>
-                      <CartesianGrid strokeDasharray="3 3" stroke="#e8f1f3" />
+                      <CartesianGrid strokeDasharray="3 3" stroke="#f1eae2" />
                       <XAxis dataKey="label" tick={{ fontSize: 11 }} />
                       <YAxis allowDecimals={false} tick={{ fontSize: 11 }} />
                       <Tooltip content={<ChartTooltip />} />
-                      <Bar dataKey="value" fill="#084e5b" radius={[5, 5, 0, 0]} name="Bookings" />
+                      <Bar dataKey="value" fill="#3a9d32" radius={[5, 5, 0, 0]} name="Bookings" />
                     </BarChart>
                   </ResponsiveContainer>
                 </div>
@@ -249,11 +249,11 @@ export default function AdminDashboardPage() {
                 <div className="chart-box">
                   <ResponsiveContainer width="100%" height="100%">
                     <BarChart data={charts.revenue_monthly || []} margin={{ top: 8, right: 12, bottom: 0, left: 8 }}>
-                      <CartesianGrid strokeDasharray="3 3" stroke="#e8f1f3" />
+                      <CartesianGrid strokeDasharray="3 3" stroke="#f1eae2" />
                       <XAxis dataKey="label" tick={{ fontSize: 11 }} />
                       <YAxis tick={{ fontSize: 11 }} width={64} />
                       <Tooltip content={<ChartTooltip currency />} />
-                      <Bar dataKey="value" fill="#067647" radius={[5, 5, 0, 0]} name="Revenue" />
+                      <Bar dataKey="value" fill="#f26b0f" radius={[5, 5, 0, 0]} name="Revenue" />
                     </BarChart>
                   </ResponsiveContainer>
                 </div>
@@ -301,11 +301,11 @@ export default function AdminDashboardPage() {
                         layout="vertical"
                         margin={{ top: 4, right: 18, bottom: 0, left: 8 }}
                       >
-                        <CartesianGrid strokeDasharray="3 3" stroke="#e8f1f3" />
+                        <CartesianGrid strokeDasharray="3 3" stroke="#f1eae2" />
                         <XAxis type="number" allowDecimals={false} tick={{ fontSize: 11 }} />
                         <YAxis type="category" dataKey="label" width={150} tick={{ fontSize: 11 }} />
                         <Tooltip content={<ChartTooltip />} />
-                        <Bar dataKey="value" fill="#0d849b" radius={[0, 5, 5, 0]} name="Bookings" />
+                        <Bar dataKey="value" fill="#0b4ea2" radius={[0, 5, 5, 0]} name="Bookings" />
                       </BarChart>
                     </ResponsiveContainer>
                   </div>

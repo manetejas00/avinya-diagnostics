@@ -54,7 +54,7 @@ avinya-diagnostics/
 │   ├── layouts/
 │   ├── context/ hooks/ lib/
 │   └── styles/
-├── public/                     # Static assets (favicon, robots; add official logo at public/brand/avinya-logo.png)
+├── public/                     # Static assets: favicon.png, robots.txt, brand/avinya-logo-*.png
 ├── database/
 │   ├── schema.sql              # MySQL schema
 │   └── seeders.sql             # Fictional development/QA data
@@ -149,7 +149,13 @@ See [`HOSTINGER_DEPLOYMENT.md`](./HOSTINGER_DEPLOYMENT.md) for full Hostinger sh
 
 - Brand: **Avinya Diagnostics** — slogan **Precision in Every Diagnosis.**
 - Confirmed contacts only: **+91 88888 87536**, Instagram **@avinya.diagnostics**, Facebook **Avinya Diagnostics**.
-- **Logo:** the repository did not contain an approved Avinya Diagnostics logo file (the only existing logo was the upstream *DoctorOnCall* logo, which was removed along with doctor content). The UI renders `/brand/avinya-logo.png` when that approved file is placed at `public/brand/avinya-logo.png`; until then it falls back to a typographic wordmark. No replacement logo was fabricated or substituted, and the Avinya Care Foundation logo was not used.
+- **Logo:** The official Avinya Diagnostics logo supplied by the company is stored in `public/brand/`:
+  - `avinya-logo-transparent.png` — used in the header, patient portal, footer, admin sidebar, login/register pages, invoice modal and printed invoices/receipts
+  - `avinya-logo-512.png` — opaque web-sized version
+  - `docs/brand/avinya-logo-original.png` — original 2048×2048 file preserved for reference
+  - `public/favicon.png` — favicon generated from the logo
+  - The repository originally contained only the upstream *DoctorOnCall* logo, which was removed with the doctor content; no replacement was fabricated. The Avinya Care Foundation logo is not used.
+- **Brand palette (from the logo):** orange `#f26b0f`, blue `#0b4ea2`, green `#3a9d32`, navy `#0b1c3f`, with warm off-white surfaces. These drive the CSS design tokens, page gradients, buttons, badges, charts and print templates.
 - Laboratory address/email are intentionally blank until confirmed by the business; admins can configure them in **Settings & Slots**, and blank values are hidden publicly.
 
 ## Documentation index

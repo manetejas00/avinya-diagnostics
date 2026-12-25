@@ -14,21 +14,23 @@ export function openPrintWindow(title, bodyHtml) {
 <title>${escapeHtml(title)}</title>
 <style>
   body { font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif; color: #10242b; padding: 32px; font-size: 13px; line-height: 1.5; }
-  .brand-head { display:flex; justify-content:space-between; gap:16px; border-bottom: 2px solid #063b45; padding-bottom: 14px; margin-bottom: 18px; }
-  .brand-name { font-size: 20px; font-weight: 800; color: #063b45; letter-spacing: -0.01em; }
-  .brand-slogan { font-size: 11px; color: #5a7078; }
-  .doc-title { font-size: 16px; font-weight: 800; text-align: right; }
-  .doc-meta { font-size: 11px; color: #5a7078; text-align: right; margin-top: 4px; }
+  .brand-head { display:flex; justify-content:space-between; gap:16px; border-bottom: 3px solid #0b1c3f; padding-bottom: 14px; margin-bottom: 18px; }
+  .brand-lock { display:flex; align-items:center; gap:12px; }
+  .brand-logo { height: 64px; width: 64px; object-fit: contain; }
+  .brand-name { font-size: 20px; font-weight: 800; color: #0b1c3f; letter-spacing: -0.01em; }
+  .brand-slogan { font-size: 11px; color: #5c6678; }
+  .doc-title { font-size: 16px; font-weight: 800; text-align: right; color: #f26b0f; }
+  .doc-meta { font-size: 11px; color: #5c6678; text-align: right; margin-top: 4px; }
   .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 16px; }
-  .box { border: 1px solid #d9e6e9; border-radius: 8px; padding: 10px 12px; }
-  .box h4 { margin: 0 0 6px; font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: #5a7078; }
+  .box { border: 1px solid #e8dfd5; border-radius: 8px; padding: 10px 12px; }
+  .box h4 { margin: 0 0 6px; font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: #5c6678; }
   table { width: 100%; border-collapse: collapse; margin-bottom: 14px; }
-  th, td { text-align: left; padding: 7px 9px; border-bottom: 1px solid #e8f1f3; font-size: 12px; }
-  th { background: #f2fbfc; font-size: 10px; text-transform: uppercase; letter-spacing: 0.05em; color: #42606a; }
+  th, td { text-align: left; padding: 7px 9px; border-bottom: 1px solid #f1eae2; font-size: 12px; }
+  th { background: #fcf7f2; font-size: 10px; text-transform: uppercase; letter-spacing: 0.05em; color: #5b6274; }
   td.right, th.right { text-align: right; }
-  .total-row td { font-weight: 800; font-size: 14px; border-top: 2px solid #063b45; }
-  .note { font-size: 11px; color: #5a7078; margin-top: 18px; border-top: 1px dashed #d9e6e9; padding-top: 10px; }
-  .status { display: inline-block; padding: 2px 8px; border-radius: 999px; background: #effafb; border: 1px solid #d9f1f5; font-weight: 700; font-size: 11px; color: #084e5b; }
+  .total-row td { font-weight: 800; font-size: 14px; border-top: 2px solid #f26b0f; }
+  .note { font-size: 11px; color: #5c6678; margin-top: 18px; border-top: 1px dashed #e8dfd5; padding-top: 10px; }
+  .status { display: inline-block; padding: 2px 8px; border-radius: 999px; background: #fff4ea; border: 1px solid #ffd9b8; font-weight: 700; font-size: 11px; color: #d75900; }
 </style>
 </head>
 <body>${bodyHtml}</body>

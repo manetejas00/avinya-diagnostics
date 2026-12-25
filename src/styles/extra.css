@@ -124,3 +124,148 @@ a.tab {
   text-decoration: none;
 }
 
+/* ==========================================================================
+   Avinya Diagnostics logo lockup & palette accents
+   ========================================================================== */
+.brand-lockup {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  min-width: 0;
+}
+
+.brand-lockup .brand-logo-img {
+  height: 54px;
+  width: 54px;
+  max-width: 54px;
+  object-fit: contain;
+  flex: none;
+}
+
+.brand-logo-tile {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #ffffff;
+  padding: 7px;
+  border-radius: 14px;
+  box-shadow: 0 8px 20px rgba(11, 28, 63, 0.28);
+  flex: none;
+}
+
+.brand-logo-tile .brand-logo-img {
+  height: 104px;
+  width: 104px;
+  max-width: none;
+  object-fit: contain;
+}
+
+.sidebar-brand-link {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.sidebar-brand .brand-logo-tile {
+  padding: 4px;
+  border-radius: 11px;
+  box-shadow: none;
+}
+
+.sidebar-brand .brand-logo-tile .brand-logo-img {
+  height: 46px;
+  width: 46px;
+}
+
+.sidebar-brand-name {
+  color: #fff;
+  font-size: 0.8rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.site-footer .brand-logo-tile {
+  padding: 5px;
+  border-radius: 12px;
+}
+
+.site-footer .brand-logo-tile .brand-logo-img {
+  height: 70px;
+  width: 70px;
+}
+
+.auth-aside .brand-logo-tile .brand-logo-img {
+  height: 116px;
+  width: 116px;
+}
+
+/* Orange / blue / green icon accents drawn from the logo */
+.feature-card .feature-icon,
+.service-card .feature-icon,
+.step-card .feature-icon,
+.stat-card:nth-child(3n + 1) .stat-icon {
+  background: var(--brand-orange-soft);
+  color: var(--brand-orange);
+}
+
+.feature-card:nth-child(3n + 2) .feature-icon,
+.service-card:nth-child(3n + 2) .feature-icon,
+.step-card:nth-child(3n + 2) .feature-icon,
+.stat-card:nth-child(3n + 2) .stat-icon {
+  background: var(--brand-blue-light);
+  color: var(--brand-blue);
+}
+
+.feature-card:nth-child(3n) .feature-icon,
+.service-card:nth-child(3n) .feature-icon,
+.step-card:nth-child(3n) .feature-icon,
+.stat-card:nth-child(3n) .stat-icon {
+  background: var(--brand-green-light);
+  color: var(--brand-green);
+}
+
+.contact-tile:nth-child(2) .feature-icon {
+  background: var(--brand-blue-light);
+  color: var(--brand-blue);
+}
+
+.contact-tile:nth-child(3) .feature-icon {
+  background: var(--brand-green-light);
+  color: var(--brand-green);
+}
+
+.timeline-dot {
+  background: var(--brand-orange);
+  box-shadow: 0 0 0 2px var(--brand-orange-light);
+}
+
+.alert-info {
+  border-color: #bcd0f0;
+}
+
+.badge-info {
+  border-color: #bcd0f0;
+}
+
+@media (max-width: 768px) {
+  .brand-lockup .brand-logo-img {
+    height: 44px;
+    width: 44px;
+    max-width: 44px;
+  }
+
+  .brand-text strong {
+    font-size: 1rem;
+  }
+
+  .brand-text span {
+    font-size: 0.66rem;
+  }
+
+  .auth-aside .brand-logo-tile .brand-logo-img {
+    height: 96px;
+    width: 96px;
+  }
+}
+
+

@@ -93,7 +93,7 @@ export default function AboutPage() {
                   'Only the confirmed contact details shown on this website should be used for enquiries.',
                 ].map((line) => (
                   <li key={line} style={{ display: 'flex', gap: '0.55rem', fontSize: '0.88rem', alignItems: 'flex-start', padding: '0.5rem 0' }}>
-                    <CheckCircle2 size={16} color="#0d849b" style={{ marginTop: 2, flex: 'none' }} />
+                    <CheckCircle2 size={16} color="#2f8f28" style={{ marginTop: 2, flex: 'none' }} />
                     <span>{line}</span>
                   </li>
                 ))}

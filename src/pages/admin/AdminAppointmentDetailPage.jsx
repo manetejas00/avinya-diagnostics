@@ -355,12 +355,16 @@ export default function AdminAppointmentDetailPage() {
       .join('');
     const itemsSum = (appt.items || []).reduce((sum, i) => sum + Number(i.price), 0);
     const extra = Number(appt.total_amount) - itemsSum;
+    const logoUrl = `${window.location.origin}/brand/avinya-logo-transparent.png`;
     const html = `
       <div class="brand-head">
-        <div>
-          <div class="brand-name">${escapeHtml(BRAND.name)}</div>
-          <div class="brand-slogan">${escapeHtml(BRAND.slogan)}</div>
-          <div class="brand-slogan">${escapeHtml(BRAND.phone)}</div>
+        <div class="brand-lock">
+          <img class="brand-logo" src="${logoUrl}" alt="" />
+          <div>
+            <div class="brand-name">${escapeHtml(BRAND.name)}</div>
+            <div class="brand-slogan">${escapeHtml(BRAND.slogan)}</div>
+            <div class="brand-slogan">${escapeHtml(BRAND.phone)}</div>
+          </div>
         </div>
         <div>
           <div class="doc-title">APPOINTMENT RECEIPT</div>

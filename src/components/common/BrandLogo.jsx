@@ -1,37 +1,51 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { BRAND } from '../../lib/brand';
 
 /**
- * Renders the official Avinya Diagnostics logo when available at
- * /brand/avinya-logo.png. Until the approved logo file is added to that
- * location, it falls back to a clean typographic wordmark (never a
- * fabricated or substituted logo image).
+ * Renders the official Avinya Diagnostics logo supplied by the company
+ * (stored at public/brand/avinya-logo-transparent.png).
+ * - default ("dark"): logo + typographic name/slogan for light backgrounds (header/portal)
+ * - "light": logo in a white tile for dark surfaces (footer, admin sidebar, auth aside)
  */
 export default function BrandLogo({ variant = 'dark', compact = false }) {
-  const [logoFailed, setLogoFailed] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const logoSrc = '/brand/avinya-logo-transparent.png';
 
-  useEffect(() => {
-    setLogoFailed(false);
-  }, [variant]);
-
-  if (!logoFailed) {
+  if (variant === 'light') {
     return (
-      <img
-        src="/brand/avinya-logo.png"
-        alt="Avinya Diagnostics"
-        className="brand-logo-img"
-        onError={() => setLogoFailed(true)}
-      />
+      <span className="brand-logo-tile" aria-label={`${BRAND.name} logo`}>
+        {failed ? (
+          <span className="brand-mark" aria-hidden="true">A</span>
+        ) : (
+          <img
+            src={logoSrc}
+            alt={`${BRAND.name} logo`}
+            className="brand-logo-img"
+            onError={() => setFailed(true)}
+          />
+        )}
+      </span>
     );
   }
 
   return (
-    <span className={`brand-fallback ${variant === 'light' ? 'light' : ''}`}>
-      <span className="brand-mark" aria-hidden="true">A</span>
-      <span className="brand-text">
-        <strong>{BRAND.name}</strong>
-        {!compact && <span>{BRAND.slogan}</span>}
-      </span>
+    <span className="brand-lockup">
+      {failed ? (
+        <span className="brand-mark" aria-hidden="true">A</span>
+      ) : (
+        <img
+          src={logoSrc}
+          alt=""
+          className="brand-logo-img"
+          onError={() => setFailed(true)}
+        />
+      )}
+      {!compact && (
+        <span className="brand-text">
+          <strong>{BRAND.name}</strong>
+          <span>{BRAND.slogan}</span>
+        </span>
+      )}
     </span>
   );
 }

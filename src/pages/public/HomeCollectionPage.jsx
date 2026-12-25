@@ -50,10 +50,10 @@ export default function HomeCollectionPage() {
                 <div className="panel-head"><h3>Things to know</h3></div>
                 <div className="panel-body">
                   <ul className="info-list">
-                    <li style={{ display: 'flex', gap: '0.55rem', fontSize: '0.88rem' }}><CheckCircle2 size={16} color="#0d849b" style={{ marginTop: 2, flex: 'none' }} /><span>Home collection availability is shown on each test and package page.</span></li>
-                    <li style={{ display: 'flex', gap: '0.55rem', fontSize: '0.88rem' }}><CheckCircle2 size={16} color="#0d849b" style={{ marginTop: 2, flex: 'none' }} /><span>Follow the preparation instructions shown for your selected tests.</span></li>
-                    <li style={{ display: 'flex', gap: '0.55rem', fontSize: '0.88rem' }}><CheckCircle2 size={16} color="#0d849b" style={{ marginTop: 2, flex: 'none' }} /><span>If a collection is missed or needs changing, contact the laboratory to reschedule.</span></li>
-                    <li style={{ display: 'flex', gap: '0.55rem', fontSize: '0.88rem' }}><CheckCircle2 size={16} color="#0d849b" style={{ marginTop: 2, flex: 'none' }} /><span>{charge > 0 ? `A home collection charge of ${formatCurrency(charge)} applies.` : 'No extra home collection charge is currently configured.'}</span></li>
+                    <li style={{ display: 'flex', gap: '0.55rem', fontSize: '0.88rem' }}><CheckCircle2 size={16} color="#2f8f28" style={{ marginTop: 2, flex: 'none' }} /><span>Home collection availability is shown on each test and package page.</span></li>
+                    <li style={{ display: 'flex', gap: '0.55rem', fontSize: '0.88rem' }}><CheckCircle2 size={16} color="#2f8f28" style={{ marginTop: 2, flex: 'none' }} /><span>Follow the preparation instructions shown for your selected tests.</span></li>
+                    <li style={{ display: 'flex', gap: '0.55rem', fontSize: '0.88rem' }}><CheckCircle2 size={16} color="#2f8f28" style={{ marginTop: 2, flex: 'none' }} /><span>If a collection is missed or needs changing, contact the laboratory to reschedule.</span></li>
+                    <li style={{ display: 'flex', gap: '0.55rem', fontSize: '0.88rem' }}><CheckCircle2 size={16} color="#2f8f28" style={{ marginTop: 2, flex: 'none' }} /><span>{charge > 0 ? `A home collection charge of ${formatCurrency(charge)} applies.` : 'No extra home collection charge is currently configured.'}</span></li>
                   </ul>
                 </div>
               </div>

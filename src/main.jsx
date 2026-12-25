@@ -17,11 +17,11 @@ createRoot(document.getElementById('root')).render(
           toastOptions={{
             style: {
               borderRadius: '10px',
-              background: '#063b45',
+              background: '#0b1c3f',
               color: '#fff',
               fontSize: '0.87rem',
             },
-            success: { iconTheme: { primary: '#4cc1d4', secondary: '#063b45' } },
+            success: { iconTheme: { primary: '#f26b0f', secondary: '#0b1c3f' } },
           }}
         />
       </AuthProvider>

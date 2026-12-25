@@ -312,7 +312,7 @@ export default function HomePage() {
                       'Report files are stored privately and downloads are authorised per patient account.',
                     ].map((line) => (
                       <li key={line} style={{ display: 'flex', gap: '0.55rem', fontSize: '0.88rem', alignItems: 'flex-start' }}>
-                        <CheckCircle2 size={16} color="#0d849b" style={{ marginTop: 2, flex: 'none' }} />
+                        <CheckCircle2 size={16} color="#2f8f28" style={{ marginTop: 2, flex: 'none' }} />
                         <span>{line}</span>
                       </li>
                     ))}
