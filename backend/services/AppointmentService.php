@@ -214,7 +214,7 @@ class AppointmentService
             $items, $total, $collectionFee, $sampleTypeSummary, $expectedReportAt, $actor
         ): int {
             // Lock the slot row so concurrent bookings cannot oversubscribe it.
-            $slot = Database::fetchOne('SELECT * FROM time_slots WHERE id = ? FOR UPDATE', [$slotId]);
+            $slot = Database::fetchOne('SELECT * FROM time_slots WHERE id = ? AND deleted_at IS NULL FOR UPDATE', [$slotId]);
             if ($slot === null || $slot['status'] !== 'active') {
                 throw new HttpException('The selected time slot is not available.', 422, ['time_slot_id' => 'Please choose an available time slot.']);
             }
@@ -532,7 +532,7 @@ class AppointmentService
             throw new HttpException('A collection address is required for home sample collection.', 422, ['collection_address' => 'Enter the address for home collection.']);
         }
 
-        $slot = Database::fetchOne('SELECT * FROM time_slots WHERE id = ?', [$slotId]);
+        $slot = Database::fetchOne('SELECT * FROM time_slots WHERE id = ? AND deleted_at IS NULL', [$slotId]);
         if ($slot === null || $slot['status'] !== 'active') {
             throw new HttpException('The selected time slot is not available.', 422, ['time_slot_id' => 'Please choose an available time slot.']);
         }

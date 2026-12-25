@@ -9,8 +9,8 @@ class CrmService
                p.full_name AS patient_name, p.mobile AS patient_mobile,
                a.appointment_ref, a.appointment_date, a.status AS appointment_status,
                t.name AS test_name, pk.name AS package_name,
-               (SELECT COUNT(*) FROM crm_activities ca WHERE ca.lead_id = l.id AND ca.completed_at IS NULL) AS open_activity_count,
-               (SELECT MAX(ca.created_at) FROM crm_activities ca WHERE ca.lead_id = l.id) AS last_activity_at
+               (SELECT COUNT(*) FROM crm_activities ca WHERE ca.lead_id = l.id AND ca.deleted_at IS NULL AND ca.completed_at IS NULL) AS open_activity_count,
+               (SELECT MAX(ca.created_at) FROM crm_activities ca WHERE ca.lead_id = l.id AND ca.deleted_at IS NULL) AS last_activity_at
         FROM crm_leads l
         LEFT JOIN users u ON u.id = l.assigned_to_user_id
         LEFT JOIN roles r ON r.id = u.role_id
@@ -233,7 +233,7 @@ class CrmService
              FROM crm_activities a
              LEFT JOIN users u ON u.id = a.assigned_to_user_id
              LEFT JOIN users cu ON cu.id = a.created_by_user_id
-             WHERE a.lead_id = ?
+             WHERE a.lead_id = ? AND a.deleted_at IS NULL
              ORDER BY (a.completed_at IS NULL) DESC,
                       CASE WHEN a.completed_at IS NULL THEN COALESCE(a.due_at, a.created_at) END ASC,
                       a.completed_at DESC, a.id DESC',
@@ -654,7 +654,7 @@ class CrmService
     // ------------------------------------------------------------------
     public static function listActivities(array $filters, int $page, int $perPage, int $offset): array
     {
-        $where = ['l.deleted_at IS NULL'];
+        $where = ['l.deleted_at IS NULL', 'a.deleted_at IS NULL'];
         $params = [];
 
         $view = (string) ($filters['view'] ?? 'open');
@@ -727,7 +727,7 @@ class CrmService
              JOIN crm_leads l ON l.id = a.lead_id AND l.deleted_at IS NULL
              LEFT JOIN users u ON u.id = a.assigned_to_user_id
              LEFT JOIN users cu ON cu.id = a.created_by_user_id
-             WHERE a.id = ?',
+             WHERE a.id = ? AND a.deleted_at IS NULL',
             [$id]
         );
         if ($row === null) {
@@ -830,7 +830,7 @@ class CrmService
             $activity = Database::fetchOne(
                 'SELECT a.*, l.deleted_at AS lead_deleted_at FROM crm_activities a
                  JOIN crm_leads l ON l.id = a.lead_id
-                 WHERE a.id = ? FOR UPDATE',
+                 WHERE a.id = ? AND a.deleted_at IS NULL FOR UPDATE',
                 [$id]
             );
             if ($activity === null || $activity['lead_deleted_at'] !== null) {
@@ -866,11 +866,11 @@ class CrmService
     public static function deleteActivity(int $id, array $actor): void
     {
         Database::transaction(function () use ($id, $actor): void {
-            $activity = Database::fetchOne('SELECT * FROM crm_activities WHERE id = ? FOR UPDATE', [$id]);
+            $activity = Database::fetchOne('SELECT * FROM crm_activities WHERE id = ? AND deleted_at IS NULL FOR UPDATE', [$id]);
             if ($activity === null) {
                 throw new HttpException('Activity not found.', 404);
             }
-            Database::execute('DELETE FROM crm_activities WHERE id = ?', [$id]);
+            Database::execute('UPDATE crm_activities SET deleted_at = NOW(), updated_at = NOW() WHERE id = ?', [$id]);
             self::recomputeNextFollowUp((int) $activity['lead_id']);
             Audit::log((int) $actor['id'], 'crm.activity_deleted', 'crm_leads', (int) $activity['lead_id'], ['activity_id' => $id]);
         });
@@ -879,7 +879,7 @@ class CrmService
     private static function recomputeNextFollowUp(int $leadId): void
     {
         $row = Database::fetchOne(
-            'SELECT MIN(due_at) AS next_due FROM crm_activities WHERE lead_id = ? AND completed_at IS NULL AND due_at IS NOT NULL',
+            'SELECT MIN(due_at) AS next_due FROM crm_activities WHERE lead_id = ? AND deleted_at IS NULL AND completed_at IS NULL AND due_at IS NOT NULL',
             [$leadId]
         );
         $next = $row['next_due'] ?? null;
@@ -958,7 +958,7 @@ class CrmService
                     COALESCE(SUM(CASE WHEN a.due_at IS NOT NULL AND a.due_at <= TIMESTAMP(CURDATE(), '23:59:59') THEN 1 ELSE 0 END), 0) AS due_by_today
              FROM crm_activities a
              JOIN crm_leads l ON l.id = a.lead_id AND l.deleted_at IS NULL
-             WHERE a.completed_at IS NULL"
+             WHERE a.completed_at IS NULL AND a.deleted_at IS NULL"
         );
         $openTasks = (int) ($taskStats['open_total'] ?? 0);
         $overdue = (int) ($taskStats['overdue'] ?? 0);
@@ -1031,7 +1031,7 @@ class CrmService
              JOIN crm_leads l ON l.id = a.lead_id AND l.deleted_at IS NULL
              LEFT JOIN users u ON u.id = a.assigned_to_user_id
              LEFT JOIN users cu ON cu.id = a.created_by_user_id
-             WHERE a.completed_at IS NULL AND a.due_at IS NOT NULL
+             WHERE a.completed_at IS NULL AND a.due_at IS NOT NULL AND a.deleted_at IS NULL
              ORDER BY a.due_at ASC, a.id ASC
              LIMIT 8"
         );

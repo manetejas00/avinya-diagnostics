@@ -114,7 +114,7 @@ function Header() {
             </Link>
             {user ? (
               <>
-                <Link to={dashboardPath} className="btn btn-secondary btn-sm">My Account</Link>
+                <Link to={dashboardPath} className="btn btn-secondary btn-sm">{user.role_name === 'patient' ? 'My Account' : 'Dashboard'}</Link>
                 <button type="button" className="btn btn-ghost btn-sm" onClick={handleLogout}>Logout</button>
               </>
             ) : (

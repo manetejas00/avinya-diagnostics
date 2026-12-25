@@ -110,7 +110,7 @@ class TestService
             "SELECT p.id, p.name, p.slug, p.price
              FROM test_package_items tpi
              JOIN test_packages p ON p.id = tpi.package_id
-             WHERE tpi.test_id = ? AND p.status = 'active' AND p.deleted_at IS NULL",
+             WHERE tpi.test_id = ? AND tpi.deleted_at IS NULL AND p.status = 'active' AND p.deleted_at IS NULL",
             [$id]
         );
         return $test;
@@ -129,7 +129,7 @@ class TestService
              FROM test_package_items tpi
              JOIN tests t ON t.id = tpi.test_id
              JOIN test_categories c ON c.id = t.category_id
-             WHERE tpi.package_id IN ({$placeholders}) AND t.deleted_at IS NULL
+             WHERE tpi.package_id IN ({$placeholders}) AND tpi.deleted_at IS NULL AND t.deleted_at IS NULL
              ORDER BY t.name ASC",
             $ids
         );
@@ -184,7 +184,7 @@ class TestService
         return Database::fetchAll(
             "SELECT id, question, answer, category
              FROM faqs
-             WHERE status = 'active'
+             WHERE status = 'active' AND deleted_at IS NULL
              ORDER BY sort_order ASC, id ASC"
         );
     }
@@ -649,7 +649,7 @@ class TestService
         $inPackages = Database::fetchOne(
             'SELECT COUNT(*) AS c FROM test_package_items tpi
              JOIN test_packages p ON p.id = tpi.package_id
-             WHERE tpi.test_id = ? AND p.deleted_at IS NULL',
+             WHERE tpi.test_id = ? AND tpi.deleted_at IS NULL AND p.deleted_at IS NULL',
             [$id]
         );
         if ((int) ($inPackages['c'] ?? 0) > 0) {
@@ -693,22 +693,31 @@ class TestService
     private static function syncPackageItems(int $packageId, array $testIds): void
     {
         $testIds = array_values(array_unique(array_map('intval', $testIds)));
-        Database::execute('DELETE FROM test_package_items WHERE package_id = ?', [$packageId]);
+        if ($testIds !== []) {
+            $placeholders = implode(',', array_fill(0, count($testIds), '?'));
+            $found = Database::fetchAll(
+                "SELECT id FROM tests WHERE id IN ({$placeholders}) AND deleted_at IS NULL",
+                $testIds
+            );
+            $validIds = array_map(static fn ($r) => (int) $r['id'], $found);
+            if (count($validIds) !== count($testIds)) {
+                throw new HttpException('One or more selected tests could not be found.', 422, ['test_ids' => 'One or more selected tests could not be found.']);
+            }
+        }
+        // Removed items are soft-deleted (kept for history/audit); nothing is hard-deleted.
         if ($testIds === []) {
+            Database::execute('UPDATE test_package_items SET deleted_at = NOW() WHERE package_id = ? AND deleted_at IS NULL', [$packageId]);
             return;
         }
         $placeholders = implode(',', array_fill(0, count($testIds), '?'));
-        $found = Database::fetchAll(
-            "SELECT id FROM tests WHERE id IN ({$placeholders}) AND deleted_at IS NULL",
-            $testIds
+        Database::execute(
+            "UPDATE test_package_items SET deleted_at = NOW() WHERE package_id = ? AND deleted_at IS NULL AND test_id NOT IN ({$placeholders})",
+            array_merge([$packageId], $testIds)
         );
-        $validIds = array_map(static fn ($r) => (int) $r['id'], $found);
-        if (count($validIds) !== count($testIds)) {
-            throw new HttpException('One or more selected tests could not be found.', 422, ['test_ids' => 'One or more selected tests could not be found.']);
-        }
-        foreach ($validIds as $testId) {
+        foreach ($testIds as $testId) {
             Database::execute(
-                'INSERT INTO test_package_items (package_id, test_id, created_at) VALUES (?, ?, NOW())',
+                'INSERT INTO test_package_items (package_id, test_id, created_at) VALUES (?, ?, NOW())
+                 ON DUPLICATE KEY UPDATE deleted_at = NULL',
                 [$packageId, $testId]
             );
         }

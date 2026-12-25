@@ -1,4 +1,4 @@
-import { Navigate, Route, Routes } from 'react-router-dom';
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import PublicLayout from './layouts/PublicLayout';
 import PatientLayout from './layouts/PatientLayout';
 import AdminLayout from './layouts/AdminLayout';
@@ -72,6 +72,29 @@ function AdminHomeRoute() {
   );
 }
 
+/**
+ * Customer booking page is for patients. Staff who can create appointments
+ * (Admin, Super Admin, CRM) are sent to the admin Create Appointment page instead,
+ * keeping any preselected test/package query params.
+ */
+function BookRoute() {
+  const { user, loading, hasPermission } = useAuth();
+  const location = useLocation();
+  if (!loading && user && user.role_name !== 'patient' && hasPermission('appointments.create')) {
+    const params = new URLSearchParams(location.search);
+    const next = new URLSearchParams();
+    if (params.get('test')) next.set('test', params.get('test'));
+    if (params.get('package')) next.set('package', params.get('package'));
+    const qs = next.toString();
+    return <Navigate to={`/admin/appointments/new${qs ? `?${qs}` : ''}`} replace />;
+  }
+  return (
+    <RequireAuth roles={['patient']}>
+      <BookAppointmentPage />
+    </RequireAuth>
+  );
+}
+
 export default function App() {
   return (
     <Routes>
@@ -91,14 +114,7 @@ export default function App() {
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
 
-        <Route
-          path="/book"
-          element={
-            <RequireAuth roles={['patient']}>
-              <BookAppointmentPage />
-            </RequireAuth>
-          }
-        />
+        <Route path="/book" element={<BookRoute />} />
 
         <Route path="*" element={<NotFoundPage />} />
       </Route>

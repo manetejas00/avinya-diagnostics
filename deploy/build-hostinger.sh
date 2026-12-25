@@ -63,10 +63,11 @@ Avinya Diagnostics — Hostinger release package
 3. Copy .env.example to .env one level above public_html and fill in your Hostinger
    MySQL database credentials, APP_ENV=production, APP_DEBUG=false and STORAGE_PATH.
 4. Import schema.sql then seeders.sql into your MySQL database (phpMyAdmin),
-   then apply database/migrations/2026_12_25_007_price_list_import.sql (the real
-   price-list catalogue) and 2026_12_26_010_remove_demo_catalogue.sql (removes the
-   seeded demo tests/packages). For an EXISTING database, apply database/migrations/
-   files in order (only those not yet listed in the schema_migrations table).
+   then apply the data migrations in database/migrations/ in order:
+   007 (real price-list catalogue), 010 (demo catalogue cleanup) and 011
+   (final 61-test catalogue, all home-collection enabled; adds CB234 as a draft).
+   For an EXISTING database, apply database/migrations/ files in order (only those
+   not yet listed in the schema_migrations table).
    For demo data only; delete/replace demo accounts before going live.
 5. Ensure storage/reports is writable (755) and public_html/api/logs is writable (755).
 6. Enable SSL (HTTPS) in Hostinger hPanel.

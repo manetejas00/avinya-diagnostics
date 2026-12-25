@@ -163,12 +163,12 @@ class SettingsService
     // ------------------------------------------------------------------
     public static function adminTimeSlots(): array
     {
-        return Database::fetchAll('SELECT * FROM time_slots ORDER BY sort_order ASC, start_time ASC');
+        return Database::fetchAll('SELECT * FROM time_slots WHERE deleted_at IS NULL ORDER BY sort_order ASC, start_time ASC');
     }
 
     public static function slotFind(int $id): array
     {
-        $slot = Database::fetchOne('SELECT * FROM time_slots WHERE id = ?', [$id]);
+        $slot = Database::fetchOne('SELECT * FROM time_slots WHERE id = ? AND deleted_at IS NULL', [$id]);
         if ($slot === null) {
             throw new HttpException('Time slot not found.', 404);
         }
@@ -199,9 +199,26 @@ class SettingsService
         if ($start >= $end) {
             throw new HttpException('End time must be after start time.', 422, ['end_time' => 'End time must be after start time.']);
         }
-        $exists = Database::fetchOne('SELECT id FROM time_slots WHERE label = ?', [$input['label']]);
+        $exists = Database::fetchOne('SELECT id, deleted_at FROM time_slots WHERE label = ?', [$input['label']]);
         if ($exists !== null) {
-            throw new HttpException('A time slot with this label already exists.', 422, ['label' => 'Label must be unique.']);
+            if ($exists['deleted_at'] === null) {
+                throw new HttpException('A time slot with this label already exists.', 422, ['label' => 'Label must be unique.']);
+            }
+            // Restore the previously removed slot instead of inserting a duplicate label.
+            $restoreId = (int) $exists['id'];
+            Database::execute(
+                'UPDATE time_slots SET label = ?, start_time = ?, end_time = ?, max_appointments = ?, status = ?, sort_order = ?, deleted_at = NULL, updated_at = NOW() WHERE id = ?',
+                [
+                    $input['label'],
+                    $start,
+                    $end,
+                    (int) $input['max_appointments'],
+                    $input['status'] ?? 'active',
+                    (int) ($input['sort_order'] ?? 0),
+                    $restoreId,
+                ]
+            );
+            return self::slotFind($restoreId);
         }
         $id = Database::insert(
             'INSERT INTO time_slots (label, start_time, end_time, max_appointments, status, sort_order, created_at, updated_at)
@@ -242,9 +259,16 @@ class SettingsService
             throw new HttpException('End time must be after start time.', 422, ['end_time' => 'End time must be after start time.']);
         }
         $label = $input['label'] ?? $slot['label'];
-        $exists = Database::fetchOne('SELECT id FROM time_slots WHERE label = ? AND id <> ?', [$label, $id]);
+        $exists = Database::fetchOne('SELECT id, deleted_at FROM time_slots WHERE label = ? AND id <> ?', [$label, $id]);
         if ($exists !== null) {
-            throw new HttpException('A time slot with this label already exists.', 422, ['label' => 'Label must be unique.']);
+            if ($exists['deleted_at'] === null) {
+                throw new HttpException('A time slot with this label already exists.', 422, ['label' => 'Label must be unique.']);
+            }
+            // Free the label from the removed slot so the unique label can be reused.
+            Database::execute(
+                'UPDATE time_slots SET label = ? WHERE id = ?',
+                [mb_substr($label . ' (removed #' . (int) $exists['id'] . ')', 0, 80), (int) $exists['id']]
+            );
         }
         Database::execute(
             'UPDATE time_slots SET label = ?, start_time = ?, end_time = ?, max_appointments = ?, status = ?, sort_order = ?, updated_at = NOW() WHERE id = ?',
@@ -268,7 +292,7 @@ class SettingsService
         if ((int) ($used['c'] ?? 0) > 0) {
             throw new HttpException('This time slot is referenced by existing appointments and cannot be deleted. You can mark it inactive instead.', 409);
         }
-        Database::execute('DELETE FROM time_slots WHERE id = ?', [$id]);
+        Database::execute("UPDATE time_slots SET deleted_at = NOW(), status = 'inactive', updated_at = NOW() WHERE id = ?", [$id]);
     }
 
     public static function slotAvailability(string $date): array
@@ -278,7 +302,7 @@ class SettingsService
             throw new HttpException('Please provide a valid date (YYYY-MM-DD).', 422, ['date' => 'Invalid date.']);
         }
 
-        $blocked = Database::fetchOne('SELECT blocked_date, reason FROM collection_blocked_dates WHERE blocked_date = ?', [$date]);
+        $blocked = Database::fetchOne('SELECT blocked_date, reason FROM collection_blocked_dates WHERE blocked_date = ? AND deleted_at IS NULL', [$date]);
 
         $dailyCapacity = max(1, (int) self::getValue('daily_capacity', '40'));
         $dayBooked = (int) (Database::fetchOne(
@@ -288,7 +312,7 @@ class SettingsService
 
         $slots = Database::fetchAll(
             "SELECT id, label, start_time, end_time, max_appointments, sort_order
-             FROM time_slots WHERE status = 'active' ORDER BY sort_order ASC, start_time ASC"
+             FROM time_slots WHERE status = 'active' AND deleted_at IS NULL ORDER BY sort_order ASC, start_time ASC"
         );
 
         $booked = [];
@@ -338,7 +362,7 @@ class SettingsService
     // ------------------------------------------------------------------
     public static function isDateBlocked(string $date): bool
     {
-        return Database::fetchOne('SELECT id FROM collection_blocked_dates WHERE blocked_date = ?', [$date]) !== null;
+        return Database::fetchOne('SELECT id FROM collection_blocked_dates WHERE blocked_date = ? AND deleted_at IS NULL', [$date]) !== null;
     }
 
     public static function blockedDates(): array
@@ -347,6 +371,7 @@ class SettingsService
             'SELECT b.id, b.blocked_date, b.reason, b.created_at, u.name AS created_by_name
              FROM collection_blocked_dates b
              LEFT JOIN users u ON u.id = b.created_by_user_id
+             WHERE b.deleted_at IS NULL
              ORDER BY b.blocked_date ASC'
         );
         foreach ($rows as &$row) {
@@ -365,13 +390,26 @@ class SettingsService
         if ($date < date('Y-m-d')) {
             throw new HttpException('Blocked dates cannot be in the past.', 422, ['blocked_date' => 'Choose today or a future date.']);
         }
-        $existing = Database::fetchOne('SELECT id FROM collection_blocked_dates WHERE blocked_date = ?', [$date]);
+        $reason = isset($input['reason']) && trim((string) $input['reason']) !== '' ? trim((string) $input['reason']) : null;
+        $existing = Database::fetchOne('SELECT id, deleted_at FROM collection_blocked_dates WHERE blocked_date = ?', [$date]);
         if ($existing !== null) {
-            throw new HttpException('This date is already marked unavailable.', 422, ['blocked_date' => 'Date is already blocked.']);
+            if ($existing['deleted_at'] === null) {
+                throw new HttpException('This date is already marked unavailable.', 422, ['blocked_date' => 'Date is already blocked.']);
+            }
+            // Restore the previously removed block so the unique date can be reused.
+            $restoreId = (int) $existing['id'];
+            Database::execute(
+                'UPDATE collection_blocked_dates SET deleted_at = NULL, reason = ?, created_by_user_id = ?, created_at = NOW() WHERE id = ?',
+                [$reason, (int) $actor['id'], $restoreId]
+            );
+            Audit::log((int) $actor['id'], 'blocked_date.created', 'collection_blocked_dates', $restoreId, ['blocked_date' => $date]);
+            $row = Database::fetchOne('SELECT * FROM collection_blocked_dates WHERE id = ?', [$restoreId]);
+            $row['id'] = (int) $row['id'];
+            return $row;
         }
         $id = Database::insert(
             'INSERT INTO collection_blocked_dates (blocked_date, reason, created_by_user_id, created_at) VALUES (?, ?, ?, NOW())',
-            [$date, isset($input['reason']) && trim((string) $input['reason']) !== '' ? trim((string) $input['reason']) : null, (int) $actor['id']]
+            [$date, $reason, (int) $actor['id']]
         );
         Audit::log((int) $actor['id'], 'blocked_date.created', 'collection_blocked_dates', $id, ['blocked_date' => $date]);
         $row = Database::fetchOne('SELECT * FROM collection_blocked_dates WHERE id = ?', [$id]);
@@ -381,11 +419,11 @@ class SettingsService
 
     public static function deleteBlockedDate(int $id, array $actor): void
     {
-        $row = Database::fetchOne('SELECT * FROM collection_blocked_dates WHERE id = ?', [$id]);
+        $row = Database::fetchOne('SELECT * FROM collection_blocked_dates WHERE id = ? AND deleted_at IS NULL', [$id]);
         if ($row === null) {
             throw new HttpException('Blocked date not found.', 404);
         }
-        Database::execute('DELETE FROM collection_blocked_dates WHERE id = ?', [$id]);
+        Database::execute('UPDATE collection_blocked_dates SET deleted_at = NOW() WHERE id = ?', [$id]);
         Audit::log((int) $actor['id'], 'blocked_date.deleted', 'collection_blocked_dates', $id, ['blocked_date' => $row['blocked_date']]);
     }
 
@@ -471,12 +509,12 @@ class SettingsService
     // ------------------------------------------------------------------
     public static function adminFaqs(): array
     {
-        return Database::fetchAll('SELECT * FROM faqs ORDER BY sort_order ASC, id ASC');
+        return Database::fetchAll('SELECT * FROM faqs WHERE deleted_at IS NULL ORDER BY sort_order ASC, id ASC');
     }
 
     public static function faqFind(int $id): array
     {
-        $faq = Database::fetchOne('SELECT * FROM faqs WHERE id = ?', [$id]);
+        $faq = Database::fetchOne('SELECT * FROM faqs WHERE id = ? AND deleted_at IS NULL', [$id]);
         if ($faq === null) {
             throw new HttpException('FAQ not found.', 404);
         }
@@ -539,7 +577,7 @@ class SettingsService
     public static function faqDelete(int $id): void
     {
         self::faqFind($id);
-        Database::execute('DELETE FROM faqs WHERE id = ?', [$id]);
+        Database::execute("UPDATE faqs SET deleted_at = NOW(), status = 'inactive', updated_at = NOW() WHERE id = ?", [$id]);
     }
 
     // ------------------------------------------------------------------

@@ -252,9 +252,11 @@ CREATE TABLE test_package_items (
   package_id INT UNSIGNED NOT NULL,
   test_id INT UNSIGNED NOT NULL,
   created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  deleted_at DATETIME NULL,
   PRIMARY KEY (id),
   UNIQUE KEY uq_package_test (package_id, test_id),
   KEY idx_package_items_test (test_id),
+  KEY idx_package_items_deleted_at (deleted_at),
   CONSTRAINT fk_package_items_package FOREIGN KEY (package_id) REFERENCES test_packages (id) ON DELETE CASCADE,
   CONSTRAINT fk_package_items_test FOREIGN KEY (test_id) REFERENCES tests (id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -269,9 +271,11 @@ CREATE TABLE time_slots (
   sort_order INT NOT NULL DEFAULT 0,
   created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  deleted_at DATETIME NULL,
   PRIMARY KEY (id),
   UNIQUE KEY uq_time_slots_label (label),
-  KEY idx_time_slots_status (status)
+  KEY idx_time_slots_status (status),
+  KEY idx_time_slots_deleted_at (deleted_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE laboratory_settings (
@@ -446,9 +450,11 @@ CREATE TABLE collection_blocked_dates (
   reason VARCHAR(190) NULL,
   created_by_user_id INT UNSIGNED NULL,
   created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  deleted_at DATETIME NULL,
   PRIMARY KEY (id),
   UNIQUE KEY uq_collection_blocked_dates_date (blocked_date),
   KEY idx_collection_blocked_dates_user (created_by_user_id),
+  KEY idx_collection_blocked_dates_deleted_at (deleted_at),
   CONSTRAINT fk_blocked_dates_user FOREIGN KEY (created_by_user_id) REFERENCES users (id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -641,8 +647,10 @@ CREATE TABLE faqs (
   status ENUM('active','inactive') NOT NULL DEFAULT 'active',
   created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  deleted_at DATETIME NULL,
   PRIMARY KEY (id),
-  KEY idx_faqs_status (status)
+  KEY idx_faqs_status (status),
+  KEY idx_faqs_deleted_at (deleted_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE audit_logs (
@@ -738,12 +746,14 @@ CREATE TABLE crm_activities (
   created_by_user_id INT UNSIGNED NULL,
   created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  deleted_at DATETIME NULL,
   PRIMARY KEY (id),
   KEY idx_crm_activities_lead (lead_id),
   KEY idx_crm_activities_due (due_at),
   KEY idx_crm_activities_completed (completed_at),
   KEY idx_crm_activities_assigned (assigned_to_user_id),
   KEY idx_crm_activities_type (type),
+  KEY idx_crm_activities_deleted_at (deleted_at),
   CONSTRAINT fk_crm_activities_lead FOREIGN KEY (lead_id) REFERENCES crm_leads (id) ON DELETE CASCADE,
   CONSTRAINT fk_crm_activities_assigned FOREIGN KEY (assigned_to_user_id) REFERENCES users (id) ON DELETE SET NULL,
   CONSTRAINT fk_crm_activities_creator FOREIGN KEY (created_by_user_id) REFERENCES users (id) ON DELETE SET NULL

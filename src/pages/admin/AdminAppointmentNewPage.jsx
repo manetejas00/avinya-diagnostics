@@ -32,8 +32,14 @@ export default function AdminAppointmentNewPage() {
   const [newPatient, setNewPatient] = useState({ full_name: '', mobile: '', email: '', gender: '', date_of_birth: '' });
 
   const [itemSearch, setItemSearch] = useState('');
-  const [testIds, setTestIds] = useState([]);
-  const [packageIds, setPackageIds] = useState([]);
+  const [testIds, setTestIds] = useState(() => {
+    const id = Number(searchParams.get('test'));
+    return Number.isFinite(id) && id > 0 ? [id] : [];
+  });
+  const [packageIds, setPackageIds] = useState(() => {
+    const id = Number(searchParams.get('package'));
+    return Number.isFinite(id) && id > 0 ? [id] : [];
+  });
 
   const [date, setDate] = useState(todayISO());
   const [slotId, setSlotId] = useState(null);
