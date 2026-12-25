@@ -42,6 +42,14 @@ cp "$ROOT/database/schema.sql" "$OUT/schema.sql"
 cp "$ROOT/database/seeders.sql" "$OUT/seeders.sql"
 mkdir -p "$OUT/database/migrations"
 cp -R "$ROOT/database/migrations/." "$OUT/database/migrations/"
+if [ -d "$ROOT/database/data" ]; then
+  mkdir -p "$OUT/database/data"
+  cp -R "$ROOT/database/data/." "$OUT/database/data/"
+fi
+if [ -d "$ROOT/database/archive" ]; then
+  mkdir -p "$OUT/database/archive"
+  cp -R "$ROOT/database/archive/." "$OUT/database/archive/"
+fi
 
 # Placeholder files so empty folders survive upload
 touch "$OUT/storage/reports/.gitkeep" "$OUT/storage/tmp/.gitkeep"
@@ -54,9 +62,10 @@ Avinya Diagnostics — Hostinger release package
 2. Keep storage/ and .env OUTSIDE public_html (e.g. /home/uXXXXXXX/storage and /home/uXXXXXXX/.env).
 3. Copy .env.example to .env one level above public_html and fill in your Hostinger
    MySQL database credentials, APP_ENV=production, APP_DEBUG=false and STORAGE_PATH.
-4. Import schema.sql then seeders.sql into your MySQL database (phpMyAdmin).
-   For an EXISTING database, apply database/migrations/ files in order instead
-   (001_crm_schema.sql, and optionally 002_crm_demo_data.sql for demo leads).
+4. Import schema.sql then seeders.sql into your MySQL database (phpMyAdmin),
+   then apply database/migrations/2026_12_25_007_price_list_import.sql (the real
+   price-list catalogue). For an EXISTING database, apply database/migrations/
+   files in order (only those not yet listed in the schema_migrations table).
    For demo data only; delete/replace demo accounts before going live.
 5. Ensure storage/reports is writable (755) and public_html/api/logs is writable (755).
 6. Enable SSL (HTTPS) in Hostinger hPanel.

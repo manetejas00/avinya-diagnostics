@@ -23,6 +23,8 @@ DROP TABLE IF EXISTS invoices;
 DROP TABLE IF EXISTS sample_tracking;
 DROP TABLE IF EXISTS laboratory_samples;
 DROP TABLE IF EXISTS sample_collections;
+DROP TABLE IF EXISTS collection_blocked_dates;
+DROP TABLE IF EXISTS schema_migrations;
 DROP TABLE IF EXISTS appointment_status_history;
 DROP TABLE IF EXISTS appointment_tests;
 DROP TABLE IF EXISTS appointments;
@@ -78,28 +80,9 @@ CREATE TABLE role_permissions (
   CONSTRAINT fk_role_permissions_permission FOREIGN KEY (permission_id) REFERENCES permissions (id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE test_centers (
-  id INT UNSIGNED NOT NULL AUTO_INCREMENT,
-  name VARCHAR(150) NOT NULL,
-  code VARCHAR(30) NOT NULL,
-  city VARCHAR(100) NULL,
-  address VARCHAR(255) NULL,
-  phone VARCHAR(20) NULL,
-  email VARCHAR(190) NULL,
-  status ENUM('active','inactive') NOT NULL DEFAULT 'active',
-  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  deleted_at DATETIME NULL,
-  PRIMARY KEY (id),
-  UNIQUE KEY uq_test_centers_code (code),
-  KEY idx_test_centers_status (status),
-  KEY idx_test_centers_city (city)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
 CREATE TABLE users (
   id INT UNSIGNED NOT NULL AUTO_INCREMENT,
   role_id INT UNSIGNED NOT NULL,
-  test_center_id INT UNSIGNED NULL,
   name VARCHAR(150) NOT NULL,
   email VARCHAR(190) NOT NULL,
   phone VARCHAR(20) NULL,
@@ -113,10 +96,8 @@ CREATE TABLE users (
   PRIMARY KEY (id),
   UNIQUE KEY uq_users_email (email),
   KEY idx_users_role (role_id),
-  KEY idx_users_test_center (test_center_id),
   KEY idx_users_status (status),
-  CONSTRAINT fk_users_role FOREIGN KEY (role_id) REFERENCES roles (id),
-  CONSTRAINT fk_users_test_center FOREIGN KEY (test_center_id) REFERENCES test_centers (id) ON DELETE SET NULL
+  CONSTRAINT fk_users_role FOREIGN KEY (role_id) REFERENCES roles (id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Opaque bearer tokens (stored as SHA-256 hashes; never store raw tokens)
@@ -220,6 +201,14 @@ CREATE TABLE tests (
   preparation_instructions TEXT NULL,
   report_turnaround_hours INT UNSIGNED NOT NULL DEFAULT 24,
   price DECIMAL(10,2) NOT NULL DEFAULT 0.00,
+  net_amount DECIMAL(10,2) NULL,
+  standard_amount DECIMAL(10,2) NULL,
+  markup_percent DECIMAL(6,2) NOT NULL DEFAULT 50.00,
+  profit_amount DECIMAL(10,2) NULL,
+  profit_margin_percent DECIMAL(6,2) NULL,
+  discount_amount DECIMAL(10,2) NULL,
+  discount_percent DECIMAL(6,2) NULL,
+  pricing_status ENUM('valid','below_minimum_margin','incomplete') NOT NULL DEFAULT 'incomplete',
   home_collection_available TINYINT(1) NOT NULL DEFAULT 1,
   is_popular TINYINT(1) NOT NULL DEFAULT 0,
   status ENUM('active','inactive') NOT NULL DEFAULT 'active',
@@ -231,6 +220,7 @@ CREATE TABLE tests (
   KEY idx_tests_category (category_id),
   KEY idx_tests_status (status),
   KEY idx_tests_popular (is_popular),
+  KEY idx_tests_pricing_status (pricing_status),
   CONSTRAINT fk_tests_category FOREIGN KEY (category_id) REFERENCES test_categories (id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -300,12 +290,23 @@ CREATE TABLE appointments (
   id INT UNSIGNED NOT NULL AUTO_INCREMENT,
   appointment_ref VARCHAR(30) NOT NULL,
   patient_id INT UNSIGNED NOT NULL,
-  test_center_id INT UNSIGNED NOT NULL,
+  contact_name VARCHAR(150) NULL,
+  contact_mobile VARCHAR(20) NULL,
+  alternate_mobile VARCHAR(20) NULL,
   booked_by_user_id INT UNSIGNED NULL,
   appointment_date DATE NOT NULL,
   time_slot_id INT UNSIGNED NOT NULL,
   collection_method ENUM('lab_visit','home_collection') NOT NULL DEFAULT 'lab_visit',
   collection_address TEXT NULL,
+  address_flat VARCHAR(100) NULL,
+  address_building VARCHAR(150) NULL,
+  address_street VARCHAR(190) NULL,
+  address_area VARCHAR(150) NULL,
+  address_city VARCHAR(100) NULL,
+  address_state VARCHAR(100) NULL,
+  address_pincode CHAR(6) NULL,
+  latitude DECIMAL(9,6) NULL,
+  longitude DECIMAL(9,6) NULL,
   special_instructions TEXT NULL,
   payment_method ENUM('cash','online','pay_at_lab') NOT NULL DEFAULT 'pay_at_lab',
   payment_status ENUM('pending','paid','refunded') NOT NULL DEFAULT 'pending',
@@ -313,6 +314,8 @@ CREATE TABLE appointments (
     'booking_confirmed',
     'appointment_scheduled',
     'collection_agent_assigned',
+    'collector_on_the_way',
+    'collector_arrived',
     'sample_collection_pending',
     'sample_collected',
     'sample_received',
@@ -323,6 +326,7 @@ CREATE TABLE appointments (
     'cancelled'
   ) NOT NULL DEFAULT 'booking_confirmed',
   total_amount DECIMAL(10,2) NOT NULL DEFAULT 0.00,
+  collection_fee DECIMAL(10,2) NOT NULL DEFAULT 0.00,
   collection_agent_id INT UNSIGNED NULL,
   expected_report_at DATETIME NULL,
   cancelled_at DATETIME NULL,
@@ -333,14 +337,13 @@ CREATE TABLE appointments (
   PRIMARY KEY (id),
   UNIQUE KEY uq_appointments_ref (appointment_ref),
   KEY idx_appointments_patient (patient_id),
-  KEY idx_appointments_test_center (test_center_id),
   KEY idx_appointments_date (appointment_date),
   KEY idx_appointments_status (status),
   KEY idx_appointments_slot (time_slot_id),
   KEY idx_appointments_agent (collection_agent_id),
   KEY idx_appointments_payment (payment_status),
+  KEY idx_appointments_method_date (collection_method, appointment_date),
   CONSTRAINT fk_appointments_patient FOREIGN KEY (patient_id) REFERENCES patients (id),
-  CONSTRAINT fk_appointments_test_center FOREIGN KEY (test_center_id) REFERENCES test_centers (id) ON DELETE RESTRICT,
   CONSTRAINT fk_appointments_slot FOREIGN KEY (time_slot_id) REFERENCES time_slots (id),
   CONSTRAINT fk_appointments_agent FOREIGN KEY (collection_agent_id) REFERENCES collection_staff (id) ON DELETE SET NULL,
   CONSTRAINT fk_appointments_booked_by FOREIGN KEY (booked_by_user_id) REFERENCES users (id) ON DELETE SET NULL
@@ -356,6 +359,8 @@ CREATE TABLE appointment_tests (
   test_code VARCHAR(40) NULL,
   sample_type VARCHAR(100) NULL,
   price DECIMAL(10,2) NOT NULL DEFAULT 0.00,
+  standard_amount DECIMAL(10,2) NULL,
+  discount_percent DECIMAL(6,2) NULL,
   created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
   KEY idx_appointment_tests_appointment (appointment_id),
@@ -373,6 +378,8 @@ CREATE TABLE appointment_status_history (
     'booking_confirmed',
     'appointment_scheduled',
     'collection_agent_assigned',
+    'collector_on_the_way',
+    'collector_arrived',
     'sample_collection_pending',
     'sample_collected',
     'sample_received',
@@ -407,6 +414,9 @@ CREATE TABLE sample_collections (
   patient_contact VARCHAR(20) NOT NULL,
   sample_type VARCHAR(150) NULL,
   remarks TEXT NULL,
+  handover_notes TEXT NULL,
+  handed_over_at DATETIME NULL,
+  handed_over_by_user_id INT UNSIGNED NULL,
   assigned_at DATETIME NULL,
   collected_at DATETIME NULL,
   received_at DATETIME NULL,
@@ -418,8 +428,30 @@ CREATE TABLE sample_collections (
   KEY idx_sample_collections_staff (staff_id),
   KEY idx_sample_collections_status (status),
   KEY idx_sample_collections_date (scheduled_date),
+  KEY idx_sample_collections_handed_by (handed_over_by_user_id),
   CONSTRAINT fk_sample_collections_appointment FOREIGN KEY (appointment_id) REFERENCES appointments (id) ON DELETE CASCADE,
-  CONSTRAINT fk_sample_collections_staff FOREIGN KEY (staff_id) REFERENCES collection_staff (id) ON DELETE SET NULL
+  CONSTRAINT fk_sample_collections_staff FOREIGN KEY (staff_id) REFERENCES collection_staff (id) ON DELETE SET NULL,
+  CONSTRAINT fk_sample_collections_handed_by FOREIGN KEY (handed_over_by_user_id) REFERENCES users (id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Dates the laboratory is closed for appointments (holidays / maintenance).
+CREATE TABLE collection_blocked_dates (
+  id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  blocked_date DATE NOT NULL,
+  reason VARCHAR(190) NULL,
+  created_by_user_id INT UNSIGNED NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  UNIQUE KEY uq_collection_blocked_dates_date (blocked_date),
+  KEY idx_collection_blocked_dates_user (created_by_user_id),
+  CONSTRAINT fk_blocked_dates_user FOREIGN KEY (created_by_user_id) REFERENCES users (id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Applied SQL migrations (see database/migrations/).
+CREATE TABLE schema_migrations (
+  filename VARCHAR(190) NOT NULL,
+  applied_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (filename)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE sample_tracking (

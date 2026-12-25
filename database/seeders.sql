@@ -12,13 +12,12 @@ SET @demo_hash = '$2y$12$k9BrC9QpDSBdcNXXicwede9XGwmUJ4pz9u/2A19lYrNlphM.JnCTy';
 -- Roles & permissions
 -- ---------------------------------------------------------------------------
 INSERT INTO roles (id, name, label, description) VALUES
-(1, 'super_admin', 'Super Admin', 'Full system access including settings, centres and audit logs'),
-(2, 'lab_admin', 'Admin', 'Manages all laboratory data, centres, staff, appointments, reports and settings; can view audit logs'),
+(1, 'super_admin', 'Super Admin', 'Full system access including pricing, settings and audit logs'),
+(2, 'lab_admin', 'Admin', 'Manages all laboratory data, pricing, staff, appointments, reports and settings; can view audit logs'),
 (3, 'crm', 'CRM', 'Manages CRM leads, front-desk bookings, patients, payments and contact enquiries'),
 (4, 'lab_technician', 'Lab Technician', 'Processes samples and uploads/verifies reports'),
 (5, 'collection_staff', 'Sample Collection Staff', 'Handles assigned home sample collections'),
-(6, 'patient', 'Patient', 'User account that books test appointments and views own records'),
-(7, 'test_center', 'Test Center', 'Manages appointments assigned to their own test centre only');
+(6, 'patient', 'Patient', 'User account that books test appointments and views own records');
 
 INSERT INTO permissions (code, label) VALUES
 ('dashboard.view', 'View dashboard'),
@@ -30,6 +29,8 @@ INSERT INTO permissions (code, label) VALUES
 ('appointments.export', 'Export appointments'),
 ('tests.view', 'View test catalogue'),
 ('tests.manage', 'Manage tests, categories and packages'),
+('pricing.view', 'View test net amount, markup, profit and margin'),
+('pricing.manage', 'Update test pricing and run bulk markup updates'),
 ('samples.view', 'View sample collections'),
 ('samples.assign', 'Assign sample collection staff'),
 ('samples.update', 'Update sample collection / processing status'),
@@ -49,9 +50,7 @@ INSERT INTO permissions (code, label) VALUES
 ('contact.manage', 'Manage contact messages'),
 ('audit.view', 'View audit logs'),
 ('crm.view', 'View CRM leads and activities'),
-('crm.manage', 'Manage CRM leads, activities and conversions'),
-('centers.view', 'View test centers'),
-('centers.manage', 'Manage test centers');
+('crm.manage', 'Manage CRM leads, activities and conversions');
 
 -- super_admin: all permissions
 INSERT INTO role_permissions (role_id, permission_id)
@@ -61,11 +60,10 @@ SELECT 1, id FROM permissions;
 INSERT INTO role_permissions (role_id, permission_id)
 SELECT 2, id FROM permissions WHERE code IN (
   'dashboard.view','appointments.view','appointments.create','appointments.manage','appointments.assign','appointments.status','appointments.export',
-  'tests.view','tests.manage','samples.view','samples.assign','samples.update',
+  'tests.view','tests.manage','pricing.view','pricing.manage','samples.view','samples.assign','samples.update',
   'reports.view','reports.manage','reports.verify','reports.publish',
   'payments.view','payments.manage','users.view','users.manage','patients.view','patients.manage',
-  'settings.view','settings.manage','contact.view','contact.manage','audit.view','crm.view','crm.manage',
-  'centers.view','centers.manage'
+  'settings.view','settings.manage','contact.view','contact.manage','audit.view','crm.view','crm.manage'
 );
 
 -- crm (replaces the old receptionist role; no audit log access)
@@ -73,7 +71,7 @@ INSERT INTO role_permissions (role_id, permission_id)
 SELECT 3, id FROM permissions WHERE code IN (
   'dashboard.view','appointments.view','appointments.create','appointments.manage','appointments.assign','appointments.status','appointments.export',
   'tests.view','patients.view','patients.manage','payments.view','payments.manage','reports.view','contact.view','contact.manage',
-  'crm.view','crm.manage','centers.view'
+  'crm.view','crm.manage'
 );
 
 -- lab_technician
@@ -89,25 +87,10 @@ SELECT 5, id FROM permissions WHERE code IN (
   'dashboard.view','appointments.view','samples.view','samples.update'
 );
 
--- test_center: manages appointments that belong to the user's own test centre only
-INSERT INTO role_permissions (role_id, permission_id)
-SELECT 7, id FROM permissions WHERE code IN (
-  'appointments.view','appointments.create','appointments.manage','appointments.assign','appointments.status','appointments.export',
-  'tests.view','patients.view'
-);
-
 -- patient (User) has no admin permissions; patient API routes enforce ownership by role.
 
 -- ---------------------------------------------------------------------------
--- Test centers (fictional demo centers; replace before production use)
--- ---------------------------------------------------------------------------
-INSERT INTO test_centers (id, name, code, city, address, phone, email, status) VALUES
-(1, 'Demo Test Center North', 'DTC-N', 'Demo City', 'Fictional demo location - North zone', '9000000301', 'center1@demo.avinya.test', 'active'),
-(2, 'Demo Test Center Central', 'DTC-C', 'Demo City', 'Fictional demo location - Central zone', '9000000302', 'center2@demo.avinya.test', 'active'),
-(3, 'Demo Test Center South', 'DTC-S', 'Demo City', 'Fictional demo location - South zone', '9000000303', 'center3@demo.avinya.test', 'active');
-
--- ---------------------------------------------------------------------------
--- Users (DEMO ACCOUNTS — password Demo@1234)
+-- Users (DEMO ACCOUNTS — password Demo@1234). Avinya Diagnostics is ONE laboratory.
 -- ---------------------------------------------------------------------------
 INSERT INTO users (id, role_id, name, email, phone, password_hash, status, is_demo) VALUES
 (1, 1, 'Demo Super Admin', 'superadmin@demo.avinya.test', '9000000001', @demo_hash, 'active', 1),
@@ -142,12 +125,6 @@ INSERT INTO users (id, role_id, name, email, phone, password_hash, status, is_de
 (30, 6, 'Demo Patient 18', 'patient18@demo.avinya.test', '9000000118', @demo_hash, 'active', 1),
 (31, 6, 'Demo Patient 19', 'patient19@demo.avinya.test', '9000000119', @demo_hash, 'active', 1),
 (32, 6, 'Demo Patient 20', 'patient20@demo.avinya.test', '9000000120', @demo_hash, 'active', 1);
-
--- Demo Test Center administrators (one per centre; each sees only its own centre's appointments)
-INSERT INTO users (id, role_id, test_center_id, name, email, phone, password_hash, status, is_demo) VALUES
-(33, 7, 1, 'Demo Test Center North Admin', 'center1@demo.avinya.test', '9000000301', @demo_hash, 'active', 1),
-(34, 7, 2, 'Demo Test Center Central Admin', 'center2@demo.avinya.test', '9000000302', @demo_hash, 'active', 1),
-(35, 7, 3, 'Demo Test Center South Admin', 'center3@demo.avinya.test', '9000000303', @demo_hash, 'active', 1);
 
 -- ---------------------------------------------------------------------------
 -- Patients (20 fictional patients, linked to patient users above)
@@ -248,6 +225,8 @@ INSERT INTO laboratory_settings (setting_key, setting_value) VALUES
 ('home_collection_charge', '0'),
 ('lab_address', ''),
 ('lab_email', ''),
+('lab_operating_hours', ''),
+('report_contact_info', ''),
 ('cancellation_policy', 'Appointments may be cancelled from your account before sample collection. Contact the laboratory for rescheduling.'),
 ('report_note', 'Demo report generated for development and QA. Not a genuine medical diagnostic report.');
 
@@ -298,14 +277,13 @@ INSERT INTO seed_appts VALUES
 (30, -12, 5, 'home_collection', 'online', 'paid', 'report_delivered', 5);
 
 INSERT INTO appointments (
-  appointment_ref, patient_id, test_center_id, booked_by_user_id, appointment_date, time_slot_id,
+  appointment_ref, patient_id, booked_by_user_id, appointment_date, time_slot_id,
   collection_method, collection_address, special_instructions, payment_method, payment_status,
   status, collection_agent_id, expected_report_at, cancelled_at, cancellation_reason, created_at
 )
 SELECT
   CONCAT('TPL-', YEAR(CURDATE()), '-', LPAD(s.n, 6, '0')),
   ((s.n - 1) % 20) + 1,
-  ((s.n - 1) % 3) + 1,
   (SELECT user_id FROM patients p WHERE p.id = ((s.n - 1) % 20) + 1),
   DATE_ADD(CURDATE(), INTERVAL s.day_offset DAY),
   s.slot_id,
@@ -328,13 +306,13 @@ VALUES (YEAR(CURDATE()), 30)
 ON DUPLICATE KEY UPDATE last_number = GREATEST(last_number, 30);
 
 -- Each appointment includes one individual test; every 4th also includes a package line.
-INSERT INTO appointment_tests (appointment_id, test_id, package_id, item_type, test_name, test_code, sample_type, price, created_at)
-SELECT a.id, t.id, NULL, 'test', t.name, t.code, t.sample_type, t.price, a.created_at
+INSERT INTO appointment_tests (appointment_id, test_id, package_id, item_type, test_name, test_code, sample_type, price, standard_amount, discount_percent, created_at)
+SELECT a.id, t.id, NULL, 'test', t.name, t.code, t.sample_type, t.price, t.standard_amount, t.discount_percent, a.created_at
 FROM (SELECT id, created_at, ROW_NUMBER() OVER (ORDER BY id) rn FROM appointments) a
 JOIN tests t ON t.id = ((a.rn - 1) % 10) + 1;
 
-INSERT INTO appointment_tests (appointment_id, test_id, package_id, item_type, test_name, test_code, sample_type, price, created_at)
-SELECT a.id, NULL, p.id, 'package', p.name, NULL, 'Multiple sample types', p.price, a.created_at
+INSERT INTO appointment_tests (appointment_id, test_id, package_id, item_type, test_name, test_code, sample_type, price, standard_amount, discount_percent, created_at)
+SELECT a.id, NULL, p.id, 'package', p.name, NULL, 'Multiple sample types', p.price, NULL, NULL, a.created_at
 FROM (SELECT id, created_at, ROW_NUMBER() OVER (ORDER BY id) rn FROM appointments) a
 JOIN test_packages p ON p.id = ((FLOOR((a.rn - 1) / 4) % 5) + 1)
 WHERE a.rn % 4 = 0;
@@ -623,3 +601,15 @@ LEFT JOIN users u ON u.email = s.user_email;
 
 DROP TEMPORARY TABLE IF EXISTS seed_crm_activities;
 DROP TEMPORARY TABLE IF EXISTS seed_appts;
+
+-- ---------------------------------------------------------------------------
+-- This schema.sql already includes migrations 001-006; record them as applied.
+-- Migration 007 (price-list import) is applied separately on fresh installs.
+-- ---------------------------------------------------------------------------
+INSERT IGNORE INTO schema_migrations (filename) VALUES
+('2026_12_25_001_crm_schema.sql'),
+('2026_12_25_002_crm_demo_data.sql'),
+('2026_12_25_003_roles_test_centers.sql'),
+('2026_12_25_004_pricing_fields.sql'),
+('2026_12_25_005_home_collection.sql'),
+('2026_12_25_006_single_lab_removal.sql');

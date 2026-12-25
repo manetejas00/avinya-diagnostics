@@ -171,6 +171,23 @@ if ! "${MYSQL[@]}" -e "SELECT 1" >/dev/null 2>&1; then
 fi
 
 table_count=$("${MYSQL[@]}" -N -B -e "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = 'appointments'")
+
+# Apply every database/migrations/*.sql that is not yet recorded in schema_migrations.
+run_pending_migrations() {
+  local dir="$1"
+  [[ -d "$dir" ]] || return 0
+  for f in "$dir"/*.sql; do
+    [[ -f "$f" ]] || continue
+    local name applied
+    name="$(basename "$f")"
+    applied=$("${MYSQL[@]}" -N -B -e "SELECT COUNT(*) FROM schema_migrations WHERE filename = '${name//\'/\'\'}'")
+    if [[ "$applied" == "0" ]]; then
+      echo "==> Applying migration $name"
+      "${MYSQL[@]}" < "$f"
+    fi
+  done
+}
+
 if [[ "$table_count" == "0" ]]; then
   echo "==> Empty database detected: importing schema.sql"
   "${MYSQL[@]}" < "$stage/schema.sql"
@@ -178,18 +195,33 @@ if [[ "$table_count" == "0" ]]; then
     echo "==> Importing fictional staging demo data (seeders.sql)"
     "${MYSQL[@]}" < "$stage/seeders.sql"
   fi
+  # seeders.sql records migrations 001-006 as applied (they are part of schema.sql);
+  # any remaining data migrations (e.g. 007 price-list import) are applied here.
+  run_pending_migrations "$stage/database/migrations"
 else
-  echo "==> Existing database detected: applying idempotent migrations"
-  if [[ -f "$stage/database/migrations/2026_12_25_001_crm_schema.sql" ]]; then
-    "${MYSQL[@]}" < "$stage/database/migrations/2026_12_25_001_crm_schema.sql"
-  fi
-  if [[ -f "$stage/database/migrations/2026_12_25_003_roles_test_centers.sql" ]]; then
-    has_center_col=$("${MYSQL[@]}" -N -B -e "SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'appointments' AND column_name = 'test_center_id'")
-    if [[ "$has_center_col" == "0" ]]; then
-      echo "==> Applying roles / test centers migration (003)"
-      "${MYSQL[@]}" < "$stage/database/migrations/2026_12_25_003_roles_test_centers.sql"
+  echo "==> Existing database detected: applying pending migrations"
+  has_migrations_table=$("${MYSQL[@]}" -N -B -e "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = 'schema_migrations'")
+  if [[ "$has_migrations_table" == "0" ]]; then
+    echo "==> Bootstrapping schema_migrations for a database created before migration tracking"
+    "${MYSQL[@]}" -e "CREATE TABLE IF NOT EXISTS schema_migrations (filename VARCHAR(190) NOT NULL, applied_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, PRIMARY KEY (filename)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;"
+    has_crm=$("${MYSQL[@]}" -N -B -e "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = 'crm_leads'")
+    if [[ "$has_crm" != "0" ]]; then
+      "${MYSQL[@]}" -e "INSERT IGNORE INTO schema_migrations (filename) VALUES ('2026_12_25_001_crm_schema.sql'), ('2026_12_25_002_crm_demo_data.sql');"
+    fi
+    has_pricing_col=$("${MYSQL[@]}" -N -B -e "SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'tests' AND column_name = 'net_amount'")
+    if [[ "$has_pricing_col" != "0" ]]; then
+      "${MYSQL[@]}" -e "INSERT IGNORE INTO schema_migrations (filename) VALUES ('2026_12_25_003_roles_test_centers.sql'), ('2026_12_25_004_pricing_fields.sql');"
     fi
   fi
+  # Migration 003 only ran on the retired multi-centre model. If its markers are absent
+  # (fresh single-lab schema) never re-apply it; otherwise mark it applied so it is skipped.
+  has_center_col=$("${MYSQL[@]}" -N -B -e "SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'appointments' AND column_name = 'test_center_id'")
+  has_center_table=$("${MYSQL[@]}" -N -B -e "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = 'test_centers'")
+  has_pricing_col=$("${MYSQL[@]}" -N -B -e "SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'tests' AND column_name = 'net_amount'")
+  if [[ "$has_center_col" != "0" || "$has_center_table" != "0" || "$has_pricing_col" != "0" ]]; then
+    "${MYSQL[@]}" -e "INSERT IGNORE INTO schema_migrations (filename) VALUES ('2026_12_25_003_roles_test_centers.sql');"
+  fi
+  run_pending_migrations "$stage/database/migrations"
 fi
 
 # Metadata kept beside public_html for reference/migrations.

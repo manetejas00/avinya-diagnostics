@@ -1,0 +1,43 @@
+-- Archive of retired multi-centre data (taken 2026-12-25 before migration 006)
+INSERT INTO `test_centers` VALUES (1,'Demo Test Center North','DTC-N','Demo City','Fictional demo location - North zone','9000000301','center1@demo.avinya.test','active','2026-12-25 12:45:13','2026-12-25 12:45:13',NULL),(2,'Demo Test Center Central','DTC-C','Demo City','Fictional demo location - Central zone','9000000302','center2@demo.avinya.test','active','2026-12-25 12:45:13','2026-12-25 12:45:13',NULL),(3,'Demo Test Center South','DTC-S','Demo City','Fictional demo location - South zone','9000000303','center3@demo.avinya.test','active','2026-12-25 12:45:13','2026-12-25 12:45:13',NULL),(4,'QA Test Center Updated','QAT1','Demo City 2','Fictional QA address','9000000399','qa.center@demo.avinya.test','inactive','2026-12-25 12:52:22','2026-12-25 12:52:43','2026-12-25 12:52:43');
+
+-- Appointment -> test center mapping at time of retirement (informational only)
+CREATE TABLE IF NOT EXISTS legacy_appointment_center_map (appointment_ref VARCHAR(30) PRIMARY KEY, test_center_id INT UNSIGNED, test_center_code VARCHAR(30));
+INSERT IGNORE INTO legacy_appointment_center_map (appointment_ref, test_center_id, test_center_code) VALUES ('TPL-2026-000001', 2, 'DTC-C');
+INSERT IGNORE INTO legacy_appointment_center_map (appointment_ref, test_center_id, test_center_code) VALUES ('TPL-2026-000002', 3, 'DTC-S');
+INSERT IGNORE INTO legacy_appointment_center_map (appointment_ref, test_center_id, test_center_code) VALUES ('TPL-2026-000003', 1, 'DTC-N');
+INSERT IGNORE INTO legacy_appointment_center_map (appointment_ref, test_center_id, test_center_code) VALUES ('TPL-2026-000004', 2, 'DTC-C');
+INSERT IGNORE INTO legacy_appointment_center_map (appointment_ref, test_center_id, test_center_code) VALUES ('TPL-2026-000005', 3, 'DTC-S');
+INSERT IGNORE INTO legacy_appointment_center_map (appointment_ref, test_center_id, test_center_code) VALUES ('TPL-2026-000006', 1, 'DTC-N');
+INSERT IGNORE INTO legacy_appointment_center_map (appointment_ref, test_center_id, test_center_code) VALUES ('TPL-2026-000007', 2, 'DTC-C');
+INSERT IGNORE INTO legacy_appointment_center_map (appointment_ref, test_center_id, test_center_code) VALUES ('TPL-2026-000008', 3, 'DTC-S');
+INSERT IGNORE INTO legacy_appointment_center_map (appointment_ref, test_center_id, test_center_code) VALUES ('TPL-2026-000009', 1, 'DTC-N');
+INSERT IGNORE INTO legacy_appointment_center_map (appointment_ref, test_center_id, test_center_code) VALUES ('TPL-2026-000010', 2, 'DTC-C');
+INSERT IGNORE INTO legacy_appointment_center_map (appointment_ref, test_center_id, test_center_code) VALUES ('TPL-2026-000011', 3, 'DTC-S');
+INSERT IGNORE INTO legacy_appointment_center_map (appointment_ref, test_center_id, test_center_code) VALUES ('TPL-2026-000012', 1, 'DTC-N');
+INSERT IGNORE INTO legacy_appointment_center_map (appointment_ref, test_center_id, test_center_code) VALUES ('TPL-2026-000013', 2, 'DTC-C');
+INSERT IGNORE INTO legacy_appointment_center_map (appointment_ref, test_center_id, test_center_code) VALUES ('TPL-2026-000014', 3, 'DTC-S');
+INSERT IGNORE INTO legacy_appointment_center_map (appointment_ref, test_center_id, test_center_code) VALUES ('TPL-2026-000015', 1, 'DTC-N');
+INSERT IGNORE INTO legacy_appointment_center_map (appointment_ref, test_center_id, test_center_code) VALUES ('TPL-2026-000016', 2, 'DTC-C');
+INSERT IGNORE INTO legacy_appointment_center_map (appointment_ref, test_center_id, test_center_code) VALUES ('TPL-2026-000017', 3, 'DTC-S');
+INSERT IGNORE INTO legacy_appointment_center_map (appointment_ref, test_center_id, test_center_code) VALUES ('TPL-2026-000018', 1, 'DTC-N');
+INSERT IGNORE INTO legacy_appointment_center_map (appointment_ref, test_center_id, test_center_code) VALUES ('TPL-2026-000019', 2, 'DTC-C');
+INSERT IGNORE INTO legacy_appointment_center_map (appointment_ref, test_center_id, test_center_code) VALUES ('TPL-2026-000020', 3, 'DTC-S');
+INSERT IGNORE INTO legacy_appointment_center_map (appointment_ref, test_center_id, test_center_code) VALUES ('TPL-2026-000021', 1, 'DTC-N');
+INSERT IGNORE INTO legacy_appointment_center_map (appointment_ref, test_center_id, test_center_code) VALUES ('TPL-2026-000022', 2, 'DTC-C');
+INSERT IGNORE INTO legacy_appointment_center_map (appointment_ref, test_center_id, test_center_code) VALUES ('TPL-2026-000023', 3, 'DTC-S');
+INSERT IGNORE INTO legacy_appointment_center_map (appointment_ref, test_center_id, test_center_code) VALUES ('TPL-2026-000024', 1, 'DTC-N');
+INSERT IGNORE INTO legacy_appointment_center_map (appointment_ref, test_center_id, test_center_code) VALUES ('TPL-2026-000025', 2, 'DTC-C');
+INSERT IGNORE INTO legacy_appointment_center_map (appointment_ref, test_center_id, test_center_code) VALUES ('TPL-2026-000026', 3, 'DTC-S');
+INSERT IGNORE INTO legacy_appointment_center_map (appointment_ref, test_center_id, test_center_code) VALUES ('TPL-2026-000027', 1, 'DTC-N');
+INSERT IGNORE INTO legacy_appointment_center_map (appointment_ref, test_center_id, test_center_code) VALUES ('TPL-2026-000028', 2, 'DTC-C');
+INSERT IGNORE INTO legacy_appointment_center_map (appointment_ref, test_center_id, test_center_code) VALUES ('TPL-2026-000029', 3, 'DTC-S');
+INSERT IGNORE INTO legacy_appointment_center_map (appointment_ref, test_center_id, test_center_code) VALUES ('TPL-2026-000030', 1, 'DTC-N');
+INSERT IGNORE INTO legacy_appointment_center_map (appointment_ref, test_center_id, test_center_code) VALUES ('TPL-2026-000031', 3, 'DTC-S');
+INSERT IGNORE INTO legacy_appointment_center_map (appointment_ref, test_center_id, test_center_code) VALUES ('TPL-2026-000032', 1, 'DTC-N');
+INSERT IGNORE INTO legacy_appointment_center_map (appointment_ref, test_center_id, test_center_code) VALUES ('TPL-2026-000033', 2, 'DTC-C');
+INSERT IGNORE INTO legacy_appointment_center_map (appointment_ref, test_center_id, test_center_code) VALUES ('TPL-2026-000034', 3, 'DTC-S');
+INSERT IGNORE INTO legacy_appointment_center_map (appointment_ref, test_center_id, test_center_code) VALUES ('TPL-2026-000035', 3, 'DTC-S');
+INSERT IGNORE INTO legacy_appointment_center_map (appointment_ref, test_center_id, test_center_code) VALUES ('TPL-2026-000036', 2, 'DTC-C');
+INSERT IGNORE INTO legacy_appointment_center_map (appointment_ref, test_center_id, test_center_code) VALUES ('TPL-2026-000037', 2, 'DTC-C');
+INSERT IGNORE INTO legacy_appointment_center_map (appointment_ref, test_center_id, test_center_code) VALUES ('TPL-2026-000038', 2, 'DTC-C');
