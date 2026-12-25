@@ -1,12 +1,16 @@
 import { Link, useParams } from 'react-router-dom';
-import { ArrowRight, Clock, FlaskConical, Home } from 'lucide-react';
+import toast from 'react-hot-toast';
+import { ArrowRight, Check, Clock, FlaskConical, Home, ShoppingCart } from 'lucide-react';
 import useApi from '../../hooks/useApi';
 import { ErrorState, LoadingState } from '../../components/common/States';
-import { formatCurrency } from '../../lib/api';
+import PriceBlock from '../../components/common/PriceBlock';
+import { useCart } from '../../context/CartContext';
 
 export default function PackageDetailPage() {
   const { id } = useParams();
   const { data: pkg, loading, error, reload } = useApi(`/public/packages/${id}`);
+  const { addItem, hasItem } = useCart();
+  const inCart = pkg ? hasItem('package', pkg.id) : false;
 
   return (
     <div>
@@ -56,7 +60,15 @@ export default function PackageDetailPage() {
                               </td>
                               <td>{item.category_name}</td>
                               <td>{item.sample_type}</td>
-                              <td style={{ textAlign: 'right' }}>{formatCurrency(item.price)}</td>
+                              <td style={{ textAlign: 'right' }}>
+                                <PriceBlock
+                                  price={item.price}
+                                  standard_amount={item.standard_amount}
+                                  discount_percent={item.discount_percent}
+                                  discount_available={item.discount_available}
+                                  size="sm"
+                                />
+                              </td>
                             </tr>
                           ))}
                         </tbody>
@@ -68,17 +80,40 @@ export default function PackageDetailPage() {
 
               <aside className="summary-panel">
                 <div className="section-label">Package summary</div>
-                <div className="price" style={{ fontSize: '1.5rem' }}>{formatCurrency(pkg.price)}</div>
-                <div className="price-note mb-2">Package price (demo catalogue)</div>
+                <PriceBlock price={pkg.price} size="lg" />
                 <div className="info-list mb-2">
                   <div className="row"><dt><FlaskConical size={14} style={{ verticalAlign: '-2px', marginRight: 4 }} />Included tests</dt><dd>{pkg.test_count}</dd></div>
                   <div className="row"><dt><Clock size={14} style={{ verticalAlign: '-2px', marginRight: 4 }} />Turnaround</dt><dd>~{pkg.report_turnaround_hours} hours</dd></div>
                   <div className="row"><dt><Home size={14} style={{ verticalAlign: '-2px', marginRight: 4 }} />Home collection</dt><dd>{Number(pkg.home_collection_available) === 1 ? 'Available' : 'Not available'}</dd></div>
                 </div>
-                <Link to={`/book?package=${pkg.id}`} className="btn btn-primary btn-block">
-                  Book this package <ArrowRight size={15} />
-                </Link>
-                <Link to="/packages" className="btn btn-ghost btn-block" style={{ marginTop: '0.5rem' }}>All packages</Link>
+                <div className="stack" style={{ gap: '0.5rem' }}>
+                  <button
+                    type="button"
+                    className={`btn btn-block ${inCart ? 'btn-secondary' : 'btn-ghost'}`}
+                    onClick={() => {
+                      if (inCart) {
+                        toast.success('Already in your cart.');
+                        return;
+                      }
+                      addItem({
+                        type: 'package',
+                        id: pkg.id,
+                        name: pkg.name,
+                        price: pkg.price,
+                        sample_type: 'Multiple sample types',
+                        report_turnaround_hours: pkg.report_turnaround_hours,
+                        home_collection_available: pkg.home_collection_available,
+                      });
+                      toast.success(`${pkg.name} added to cart.`);
+                    }}
+                  >
+                    {inCart ? <Check size={15} /> : <ShoppingCart size={15} />} {inCart ? 'In cart' : 'Add to cart'}
+                  </button>
+                  <Link to={`/book?package=${pkg.id}`} className="btn btn-primary btn-block">
+                    Book this package <ArrowRight size={15} />
+                  </Link>
+                  <Link to="/packages" className="btn btn-ghost btn-block">All packages</Link>
+                </div>
               </aside>
             </div>
           )}

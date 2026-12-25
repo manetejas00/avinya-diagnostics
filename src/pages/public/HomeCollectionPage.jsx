@@ -49,8 +49,8 @@ export default function HomeCollectionPage() {
               </div>
               <div style={{ marginTop: '1.2rem' }}>
                 <IllustrativeImage
-                  src="/images/diagnostics/sample-collection-draw.jpg"
-                  alt="Illustrative scene: a laboratory professional collecting a blood sample from a seated patient."
+                  src="/images/diagnostics/sample-collection-tube.jpg"
+                  alt="Illustrative scene: a laboratory professional holding a blood sample tube after collection."
                   caption="Illustrative scene — blood sample collection. Not a photograph of an actual Avinya Diagnostics facility."
                 />
               </div>

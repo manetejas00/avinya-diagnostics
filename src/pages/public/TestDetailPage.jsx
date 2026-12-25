@@ -1,12 +1,17 @@
 import { Link, useParams } from 'react-router-dom';
-import { ArrowRight, Clock, FileText, FlaskConical, Home, Info, Package } from 'lucide-react';
+import toast from 'react-hot-toast';
+import { ArrowRight, Check, Clock, FileText, FlaskConical, Home, Info, Package, ShoppingCart } from 'lucide-react';
 import useApi from '../../hooks/useApi';
 import { ErrorState, LoadingState } from '../../components/common/States';
+import PriceBlock from '../../components/common/PriceBlock';
+import { useCart } from '../../context/CartContext';
 import { formatCurrency } from '../../lib/api';
 
 export default function TestDetailPage() {
   const { id } = useParams();
   const { data: test, loading, error, reload } = useApi(`/public/tests/${id}`);
+  const { addItem, hasItem } = useCart();
+  const inCart = test ? hasItem('test', test.id) : false;
 
   return (
     <div>
@@ -99,22 +104,43 @@ export default function TestDetailPage() {
 
               <aside className="summary-panel">
                 <div className="section-label">Booking summary</div>
-                <div className="price" style={{ fontSize: '1.5rem' }}>{formatCurrency(test.price)}</div>
-                <div className="price-note mb-2">Test price (demo catalogue)</div>
+                <PriceBlock
+                  price={test.price}
+                  standard_amount={test.standard_amount}
+                  discount_percent={test.discount_percent}
+                  discount_available={test.discount_available}
+                  size="lg"
+                />
                 <div className="info-list mb-2">
                   <div className="row"><dt>Code</dt><dd>{test.code}</dd></div>
                   <div className="row"><dt>Category</dt><dd>{test.category_name}</dd></div>
                   <div className="row"><dt>Turnaround</dt><dd>~{test.report_turnaround_hours} hours</dd></div>
                 </div>
-                <Link to={`/book?test=${test.id}`} className="btn btn-primary btn-block">
-                  Book this test <ArrowRight size={15} />
-                </Link>
-                <Link to="/tests" className="btn btn-ghost btn-block" style={{ marginTop: '0.5rem' }}>
-                  Browse more tests
-                </Link>
+                <div className="stack" style={{ gap: '0.5rem' }}>
+                  <button
+                    type="button"
+                    className={`btn btn-block ${inCart ? 'btn-secondary' : 'btn-ghost'}`}
+                    onClick={() => {
+                      if (inCart) {
+                        toast.success('Already in your cart.');
+                        return;
+                      }
+                      addItem({ ...test, type: 'test' });
+                      toast.success(`${test.name} added to cart.`);
+                    }}
+                  >
+                    {inCart ? <Check size={15} /> : <ShoppingCart size={15} />} {inCart ? 'In cart' : 'Add to cart'}
+                  </button>
+                  <Link to={`/book?test=${test.id}`} className="btn btn-primary btn-block">
+                    Book this test <ArrowRight size={15} />
+                  </Link>
+                  <Link to="/tests" className="btn btn-ghost btn-block">
+                    Browse more tests
+                  </Link>
+                </div>
                 <p className="small-muted" style={{ marginTop: '0.9rem' }}>
                   <Package size={13} style={{ verticalAlign: '-2px', marginRight: 4 }} />
-                  You can add more tests or a package during booking.
+                  Add more tests or a package to your cart before booking.
                 </p>
               </aside>
             </div>

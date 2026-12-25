@@ -94,14 +94,14 @@ export default function ServicesPage() {
             <div>
               <span className="section-eyebrow">For Laboratory Teams</span>
               <h2 className="section-title">Role-based laboratory management</h2>
-              <p className="section-sub">Separate access levels for Admins, the CRM team, test centers, lab technicians and sample collection staff.</p>
+              <p className="section-sub">Separate access levels for Admins, the CRM team, lab technicians and sample collection staff.</p>
             </div>
           </div>
           <div className="grid-4">
             {[
-              { icon: ShieldCheck, title: 'Admins & Super Admin', text: 'Manage the catalogue, staff, centers, settings, reports and every appointment across all centers.' },
+              { icon: ShieldCheck, title: 'Admins & Super Admin', text: 'Manage the catalogue, pricing, staff, settings, reports and every appointment for the laboratory.' },
               { icon: CalendarCheck, title: 'CRM team', text: 'Handle leads, bookings for walk-in patients, payments, receipts and contact enquiries.' },
-              { icon: Microscope, title: 'Test centers', text: 'Each center account only sees and manages appointments assigned to its own center.' },
+              { icon: Microscope, title: 'Lab technicians', text: 'Process laboratory samples, upload reports and complete quality checks.' },
               { icon: Home, title: 'Lab & collection staff', text: 'Technicians update testing and reports; collection staff mark their assigned collections.' },
             ].map(({ icon: Icon, title, text }) => (
               <div className="feature-card" key={title}>

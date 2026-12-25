@@ -4,6 +4,8 @@ const DEFAULT_LABELS = {
   booking_confirmed: 'Booking Confirmed',
   appointment_scheduled: 'Appointment Scheduled',
   collection_agent_assigned: 'Collection Agent Assigned',
+  collector_on_the_way: 'Collector On The Way',
+  collector_arrived: 'Collector Arrived',
   sample_collection_pending: 'Sample Collection Pending',
   sample_collected: 'Sample Collected',
   sample_received: 'Sample Received at Laboratory',

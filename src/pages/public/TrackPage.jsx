@@ -122,10 +122,10 @@ export default function TrackPage() {
                     <div className="row"><dt><UserRound size={15} style={{ verticalAlign: '-2px', marginRight: 5 }} />Patient</dt><dd>{result.patient_name}</dd></div>
                     <div className="row"><dt>Appointment date</dt><dd>{formatDate(result.appointment_date)}</dd></div>
                     <div className="row"><dt><Clock size={15} style={{ verticalAlign: '-2px', marginRight: 5 }} />Time slot</dt><dd>{result.time_slot}</dd></div>
-                    {result.test_center?.name && (
+                    {result.laboratory?.name && (
                       <div className="row">
-                        <dt><Building2 size={15} style={{ verticalAlign: '-2px', marginRight: 5 }} />Test center</dt>
-                        <dd>{result.test_center.name}{result.test_center.city ? ` · ${result.test_center.city}` : ''}</dd>
+                        <dt><Building2 size={15} style={{ verticalAlign: '-2px', marginRight: 5 }} />Laboratory</dt>
+                        <dd>{result.laboratory.name}{result.laboratory.address ? ` · ${result.laboratory.address}` : ''}</dd>
                       </div>
                     )}
                     <div className="row"><dt><Home size={15} style={{ verticalAlign: '-2px', marginRight: 5 }} />Collection method</dt><dd>{result.collection_method_label}</dd></div>

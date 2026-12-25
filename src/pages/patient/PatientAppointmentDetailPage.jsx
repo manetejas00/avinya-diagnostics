@@ -3,7 +3,6 @@ import { Link, useLocation, useParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import {
   ArrowLeft,
-  Building2,
   CalendarDays,
   ClipboardList,
   Clock,
@@ -16,12 +15,13 @@ import {
   XCircle,
 } from 'lucide-react';
 import useApi from '../../hooks/useApi';
-import api, { downloadFile, formatCurrency, formatDate, formatDateTime, getErrorMessage, getFieldErrors } from '../../lib/api';
+import api, { downloadFile, formatCurrency, formatDate, formatDateTime, getErrorMessage } from '../../lib/api';
 import { ErrorState, LoadingState } from '../../components/common/States';
 import StatusBadge from '../../components/common/StatusBadge';
 import ProgressTracker from '../../components/common/ProgressTracker';
 import Modal from '../../components/common/Modal';
 import InvoiceModal from '../../components/common/InvoiceModal';
+import PriceBlock from '../../components/common/PriceBlock';
 
 export default function PatientAppointmentDetailPage() {
   const { id } = useParams();
@@ -94,8 +94,7 @@ export default function PatientAppointmentDetailPage() {
         <div>
           <h1 className="page-title">{appt.appointment_ref}</h1>
           <p className="page-sub">
-            {formatDate(appt.appointment_date)} · {appt.time_slot_label}
-            {appt.test_center?.name ? ` · ${appt.test_center.name}` : ''} · Booked {formatDateTime(appt.created_at)}
+            {formatDate(appt.appointment_date)} · {appt.time_slot_label} · Booked {formatDateTime(appt.created_at)}
           </p>
         </div>
         <div className="head-actions">
@@ -149,7 +148,14 @@ export default function PatientAppointmentDetailPage() {
                           <div className="cell-sub">{item.item_type === 'package' ? 'Test package' : `Lab test${item.test_code ? ` · ${item.test_code}` : ''}`}</div>
                         </td>
                         <td>{item.sample_type || '—'}</td>
-                        <td style={{ textAlign: 'right' }}>{formatCurrency(item.price)}</td>
+                        <td style={{ textAlign: 'right' }}>
+                          <PriceBlock
+                            price={item.price}
+                            standard_amount={item.standard_amount}
+                            discount_percent={item.discount_percent}
+                            size="sm"
+                          />
+                        </td>
                       </tr>
                     ))}
                   </tbody>
@@ -273,15 +279,13 @@ export default function PatientAppointmentDetailPage() {
               <div className="row"><dt><CalendarDays size={14} style={{ verticalAlign: '-2px', marginRight: 4 }} />Date</dt><dd>{formatDate(appt.appointment_date)}</dd></div>
               <div className="row"><dt><Clock size={14} style={{ verticalAlign: '-2px', marginRight: 4 }} />Time slot</dt><dd>{appt.time_slot_label}</dd></div>
               <div className="row"><dt><MapPin size={14} style={{ verticalAlign: '-2px', marginRight: 4 }} />Collection</dt><dd>{appt.collection_method_label}</dd></div>
-              <div className="row">
-                <dt><Building2 size={14} style={{ verticalAlign: '-2px', marginRight: 4 }} />Test center</dt>
-                <dd>
-                  {appt.test_center?.name || '—'}
-                  {appt.test_center?.city ? ` · ${appt.test_center.city}` : ''}
-                  {appt.test_center?.phone ? ` · ${appt.test_center.phone}` : ''}
-                </dd>
-              </div>
               {appt.collection_address && <div className="row"><dt>Address</dt><dd>{appt.collection_address}</dd></div>}
+              {appt.collection_method === 'home_collection' && appt.contact_mobile && (
+                <div className="row"><dt>Collection contact</dt><dd>{appt.contact_name || appt.patient_name} · {appt.contact_mobile}</dd></div>
+              )}
+              {Number(appt.collection_fee) > 0 && (
+                <div className="row"><dt>Home collection fee</dt><dd>{formatCurrency(appt.collection_fee)}</dd></div>
+              )}
               {appt.special_instructions && <div className="row"><dt>Instructions</dt><dd>{appt.special_instructions}</dd></div>}
               <div className="row"><dt><UserRound size={14} style={{ verticalAlign: '-2px', marginRight: 4 }} />Patient</dt><dd>{appt.patient_name} · {appt.patient_mobile}</dd></div>
             </div>

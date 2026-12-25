@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { Facebook, Instagram, LogOut, Menu, Phone, X } from 'lucide-react';
+import { Facebook, Instagram, LogOut, Menu, Phone, ShoppingCart } from 'lucide-react';
 import BrandLogo from '../components/common/BrandLogo';
 import { useAuth } from '../context/AuthContext';
+import { useCart } from '../context/CartContext';
 import { BRAND } from '../lib/brand';
 
 const navItems = [
@@ -22,6 +23,7 @@ function Header() {
   const location = useLocation();
   const navigate = useNavigate();
   const { user, logout } = useAuth();
+  const { count } = useCart();
 
   useEffect(() => {
     setOpen(false);
@@ -68,6 +70,10 @@ function Header() {
               ))}
             </div>
             <div className="nav-actions">
+              <Link to="/cart" className="cart-link" aria-label={`Cart, ${count} ${count === 1 ? 'item' : 'items'}`}>
+                <ShoppingCart size={17} />
+                {count > 0 && <span className="cart-count">{count}</span>}
+              </Link>
               {user ? (
                 <>
                   <Link to={dashboardPath} className="btn btn-secondary btn-sm">
@@ -103,6 +109,9 @@ function Header() {
             </NavLink>
           ))}
           <div className="mobile-actions">
+            <Link to="/cart" className="btn btn-ghost btn-sm" onClick={() => setOpen(false)}>
+              <ShoppingCart size={15} /> Cart{count > 0 ? ` (${count})` : ''}
+            </Link>
             {user ? (
               <>
                 <Link to={dashboardPath} className="btn btn-secondary btn-sm">My Account</Link>

@@ -1,12 +1,15 @@
 import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { Clock, FlaskConical, Home, Search } from 'lucide-react';
+import toast from 'react-hot-toast';
+import { Check, Clock, FlaskConical, Search, ShoppingCart } from 'lucide-react';
 import useApi from '../../hooks/useApi';
 import { EmptyState, ErrorState, LoadingState } from '../../components/common/States';
 import Pagination from '../../components/common/Pagination';
-import { formatCurrency } from '../../lib/api';
+import PriceBlock from '../../components/common/PriceBlock';
+import { useCart } from '../../context/CartContext';
 
 export default function TestsPage() {
+  const { addItem, hasItem, count } = useCart();
   const [searchParams, setSearchParams] = useSearchParams();
   const searchParam = searchParams.get('search') || '';
   const categoryParam = searchParams.get('category') || '';
@@ -117,37 +120,69 @@ export default function TestsPage() {
                   action={<button type="button" className="btn btn-secondary btn-sm" onClick={() => setSearchParams({}, { replace: true })}>Clear filters</button>}
                 />
               ) : (
+                <>
+                {count > 0 && (
+                  <div className="alert alert-info" style={{ marginBottom: '1rem' }}>
+                    <span>
+                      You have {count} {count === 1 ? 'item' : 'items'} in your cart.{' '}
+                      <Link to="/cart" className="ref-link">Review your cart</Link>
+                    </span>
+                  </div>
+                )}
                 <div className="grid-3">
-                  {data.items.map((test) => (
-                    <article className="test-card" key={test.id}>
-                      <div className="card-meta">
-                        <span className="badge badge-teal">{test.category_name}</span>
-                        {Number(test.home_collection_available) === 1 && (
-                          <span className="badge badge-success">Home collection</span>
-                        )}
-                      </div>
-                      <h3 className="card-title">{test.name}</h3>
-                      <div className="small-muted">Code: {test.code}</div>
-                      <p className="card-desc">{test.description}</p>
-                      <div className="card-meta">
-                        <span><FlaskConical size={13} style={{ verticalAlign: '-2px', marginRight: 3 }} />{test.sample_type}</span>
-                        <span><Clock size={13} style={{ verticalAlign: '-2px', marginRight: 3 }} />~{test.report_turnaround_hours}h</span>
-                      </div>
-                      <div className="card-price-row">
-                        <div>
-                          <div className="price">{formatCurrency(test.price)}</div>
-                          <div className="price-note">
-                            {Number(test.home_collection_available) === 1 ? 'Home collection available' : 'Lab collection only'}
+                  {data.items.map((test) => {
+                    const inCart = hasItem('test', test.id);
+                    return (
+                      <article className="test-card" key={test.id}>
+                        <div className="card-meta">
+                          <span className="badge badge-teal">{test.category_name}</span>
+                          {Number(test.home_collection_available) === 1 && (
+                            <span className="badge badge-success">Home collection</span>
+                          )}
+                        </div>
+                        <h3 className="card-title"><Link to={`/tests/${test.id}`}>{test.name}</Link></h3>
+                        <div className="small-muted">Code: {test.code}</div>
+                        <p className="card-desc">{test.description}</p>
+                        <div className="card-meta">
+                          <span><FlaskConical size={13} style={{ verticalAlign: '-2px', marginRight: 3 }} />{test.sample_type}</span>
+                          <span><Clock size={13} style={{ verticalAlign: '-2px', marginRight: 3 }} />~{test.report_turnaround_hours}h</span>
+                        </div>
+                        <div className="card-price-row">
+                          <div>
+                            <PriceBlock
+                              price={test.price}
+                              standard_amount={test.standard_amount}
+                              discount_percent={test.discount_percent}
+                              discount_available={test.discount_available}
+                            />
+                            <div className="price-note">
+                              {Number(test.home_collection_available) === 1 ? 'Home collection available' : 'Lab collection only'}
+                            </div>
+                          </div>
+                          <div className="card-actions">
+                            <Link to={`/tests/${test.id}`} className="btn btn-ghost btn-sm">Details</Link>
+                            <button
+                              type="button"
+                              className={`btn btn-sm ${inCart ? 'btn-secondary' : 'btn-ghost'}`}
+                              onClick={() => {
+                                if (inCart) {
+                                  toast.success('Already in your cart.');
+                                  return;
+                                }
+                                addItem({ ...test, type: 'test' });
+                                toast.success(`${test.name} added to cart.`);
+                              }}
+                            >
+                              {inCart ? <Check size={13} /> : <ShoppingCart size={13} />} {inCart ? 'In cart' : 'Add to cart'}
+                            </button>
+                            <Link to={`/book?test=${test.id}`} className="btn btn-primary btn-sm">Book now</Link>
                           </div>
                         </div>
-                        <div className="card-actions">
-                          <Link to={`/tests/${test.id}`} className="btn btn-ghost btn-sm">View details</Link>
-                          <Link to={`/book?test=${test.id}`} className="btn btn-primary btn-sm">Book now</Link>
-                        </div>
-                      </div>
-                    </article>
-                  ))}
+                      </article>
+                    );
+                  })}
                 </div>
+                </>
               )}
               <Pagination pagination={data.pagination} onPageChange={(page) => setParam('page', String(page))} />
             </>

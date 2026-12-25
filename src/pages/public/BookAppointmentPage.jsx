@@ -8,52 +8,56 @@ import {
   CheckCircle2,
   Clock,
   FlaskConical,
-  Home,
   Info,
+  LocateFixed,
   MapPin,
-  Package,
-  Search,
   UserRound,
   X,
 } from 'lucide-react';
 import api, { formatCurrency, formatDate, getErrorMessage, getFieldErrors, todayISO } from '../../lib/api';
 import useApi from '../../hooks/useApi';
 import { ErrorState, LoadingState } from '../../components/common/States';
+import PriceBlock from '../../components/common/PriceBlock';
+import { useCart } from '../../context/CartContext';
 
-const STEPS = ['Select Tests & Packages', 'Date, Slot & Collection', 'Payment & Confirm'];
+const STEPS = ['Your Selection', 'Date, Slot & Collection', 'Payment & Confirm'];
+
+const PIN_REGEX = /^[1-9][0-9]{5}$/;
+const MOBILE_REGEX = /^[0-9+\-\s]{7,20}$/;
+
+const EMPTY_ADDRESS = {
+  contact_name: '',
+  contact_mobile: '',
+  alternate_mobile: '',
+  address_flat: '',
+  address_building: '',
+  address_street: '',
+  address_area: '',
+  address_city: '',
+  address_state: '',
+  address_pincode: '',
+};
 
 export default function BookAppointmentPage() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const preloaded = useRef(false);
+  const { items: cartItems, subtotal, testIds, packageIds, addItem, removeItem, clearCart, count } = useCart();
 
   const [step, setStep] = useState(1);
-  const [itemSearch, setItemSearch] = useState('');
-  const [testIds, setTestIds] = useState([]);
-  const [packageIds, setPackageIds] = useState([]);
   const [date, setDate] = useState(todayISO());
-  const [centerId, setCenterId] = useState('');
   const [slotId, setSlotId] = useState(null);
   const [method, setMethod] = useState('lab_visit');
-  const [address, setAddress] = useState('');
+  const [address, setAddress] = useState(EMPTY_ADDRESS);
+  const [coordinates, setCoordinates] = useState({ latitude: null, longitude: null });
+  const [locating, setLocating] = useState(false);
   const [instructions, setInstructions] = useState('');
   const [paymentMethod, setPaymentMethod] = useState('pay_at_lab');
   const [fieldErrors, setFieldErrors] = useState({});
   const [formError, setFormError] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const [prefilling, setPrefilling] = useState(false);
 
-  const {
-    data: testsData,
-    loading: testsLoading,
-    error: testsError,
-    reload: reloadTests,
-  } = useApi('/public/tests', { per_page: 100, sort: 'name' });
-  const {
-    data: packages,
-    loading: packagesLoading,
-    error: packagesError,
-    reload: reloadPackages,
-  } = useApi('/public/packages');
   const { data: meta } = useApi('/public/meta');
   const { data: profile } = useApi('/patient/profile');
 
@@ -63,14 +67,17 @@ export default function BookAppointmentPage() {
     loading: slotsLoading,
     error: slotsError,
     reload: reloadSlots,
-  } = useApi(slotsUrl, { date, test_center_id: centerId || undefined });
+  } = useApi(slotsUrl, { date });
 
-  const tests = testsData?.items || [];
-  const packageList = packages || [];
   const settings = meta?.settings || {};
-  const centers = meta?.test_centers || [];
-  const selectedCenter = centers.find((c) => Number(c.id) === Number(centerId));
+  const homeCollectionEnabled = settings.home_collection_enabled !== false;
+  const allItemsAllowHome =
+    cartItems.length > 0 && cartItems.every((item) => Number(item.home_collection_available) === 1);
+  const canHomeCollect = homeCollectionEnabled && allItemsAllowHome && cartItems.length > 0;
+  const homeCharge = method === 'home_collection' ? Number(settings.home_collection_charge || 0) : 0;
+  const total = subtotal + homeCharge;
 
+  // Deep links: /book?test=12 or /book?package=3 add the item to the cart.
   useEffect(() => {
     if (preloaded.current) return;
     const testId = Number(searchParams.get('test') || 0);
@@ -79,26 +86,36 @@ export default function BookAppointmentPage() {
       preloaded.current = true;
       return;
     }
-    if (testsLoading || packagesLoading) return;
-    if (testId && tests.some((t) => Number(t.id) === testId)) setTestIds([testId]);
-    if (packageId && packageList.some((p) => Number(p.id) === packageId)) setPackageIds([packageId]);
     preloaded.current = true;
-  }, [searchParams, tests, packageList, testsLoading, packagesLoading]);
+    api
+      .post('/public/cart/validate', { test_ids: testId ? [testId] : [], package_ids: packageId ? [packageId] : [] })
+      .then(({ data }) => {
+        const found = data?.data?.items?.[0];
+        if (found) {
+          addItem(found);
+          toast.success(`${found.name} added to your cart.`);
+        } else {
+          toast.error('That test or package is not available right now.');
+        }
+      })
+      .catch(() => toast.error('Could not load the selected item.'));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searchParams]);
 
-  const selectedTests = useMemo(
-    () => tests.filter((t) => testIds.includes(Number(t.id))),
-    [tests, testIds]
-  );
-  const selectedPackages = useMemo(
-    () => packageList.filter((p) => packageIds.includes(Number(p.id))),
-    [packageList, packageIds]
-  );
-
-  const homeCollectionEnabled = settings.home_collection_enabled !== false;
-  const itemsAllowHome =
-    selectedTests.every((t) => Number(t.home_collection_available) === 1) &&
-    selectedPackages.every((p) => Number(p.home_collection_available) === 1);
-  const canHomeCollect = homeCollectionEnabled && itemsAllowHome && selectedTests.length + selectedPackages.length > 0;
+  // Prefill contact details from the patient profile once.
+  useEffect(() => {
+    if (!profile || prefilling) return;
+    setPrefilling(true);
+    setAddress((prev) => ({
+      ...prev,
+      contact_name: prev.contact_name || profile.full_name || '',
+      contact_mobile: prev.contact_mobile || profile.mobile || '',
+      address_street: prev.address_street || profile.address_line || '',
+      address_city: prev.address_city || profile.city || '',
+      address_state: prev.address_state || profile.state || '',
+      address_pincode: prev.address_pincode || profile.pincode || '',
+    }));
+  }, [profile, prefilling]);
 
   useEffect(() => {
     if (method === 'home_collection' && !canHomeCollect) {
@@ -113,52 +130,37 @@ export default function BookAppointmentPage() {
     }
   }, [availability, slotId]);
 
-  const itemsTotal =
-    selectedTests.reduce((sum, t) => sum + Number(t.price), 0) +
-    selectedPackages.reduce((sum, p) => sum + Number(p.price), 0);
-  const homeCharge = method === 'home_collection' ? Number(settings.home_collection_charge || 0) : 0;
-  const total = itemsTotal + homeCharge;
-  const selectedCount = selectedTests.length + selectedPackages.length;
-
-  const filteredTests = useMemo(() => {
-    const q = itemSearch.trim().toLowerCase();
-    if (!q) return tests;
-    return tests.filter(
-      (t) =>
-        t.name.toLowerCase().includes(q) ||
-        t.code.toLowerCase().includes(q) ||
-        (t.category_name || '').toLowerCase().includes(q)
-    );
-  }, [tests, itemSearch]);
-
-  const filteredPackages = useMemo(() => {
-    const q = itemSearch.trim().toLowerCase();
-    if (!q) return packageList;
-    return packageList.filter(
-      (p) => p.name.toLowerCase().includes(q) || (p.description || '').toLowerCase().includes(q)
-    );
-  }, [packageList, itemSearch]);
-
-  const toggleTest = (id) => {
-    setTestIds((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
-    setFieldErrors((prev) => ({ ...prev, items: undefined }));
-    setFormError('');
+  const setAddressField = (key, value) => {
+    setAddress((prev) => ({ ...prev, [key]: value }));
+    setFieldErrors((prev) => ({ ...prev, [key]: undefined }));
   };
 
-  const togglePackage = (id) => {
-    setPackageIds((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
-    setFieldErrors((prev) => ({ ...prev, items: undefined }));
-    setFormError('');
-  };
-
-  const removeItem = (type, id) => {
-    if (type === 'test') setTestIds((prev) => prev.filter((x) => x !== id));
-    else setPackageIds((prev) => prev.filter((x) => x !== id));
+  const useMyLocation = () => {
+    if (!navigator.geolocation) {
+      toast.error('Location is not supported by this browser.');
+      return;
+    }
+    setLocating(true);
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        setCoordinates({
+          latitude: Number(position.coords.latitude.toFixed(6)),
+          longitude: Number(position.coords.longitude.toFixed(6)),
+        });
+        setLocating(false);
+        toast.success('Location added to your booking.');
+      },
+      () => {
+        setLocating(false);
+        toast.error('Could not get your location. You can still continue without it.');
+      },
+      { enableHighAccuracy: true, timeout: 10000 }
+    );
   };
 
   const goToStep2 = () => {
-    if (selectedCount === 0) {
-      setFieldErrors({ items: 'Select at least one test or package to continue.' });
+    if (cartItems.length === 0) {
+      setFieldErrors({ items: 'Add at least one test or package to continue.' });
       return;
     }
     setFieldErrors({});
@@ -166,18 +168,32 @@ export default function BookAppointmentPage() {
     setStep(2);
   };
 
-  const goToStep3 = () => {
+  const validateStep2 = () => {
     const errors = {};
-    if (!date) errors.appointment_date = 'Please choose an appointment date.';
+    if (!date) errors.appointment_date = 'Please choose a collection date.';
     else if (date < todayISO()) errors.appointment_date = 'Choose today or a future date.';
-    if (!centerId) errors.test_center_id = 'Please select a test center.';
     if (!slotId) errors.time_slot_id = 'Please choose an available time slot.';
     if (method === 'home_collection') {
       if (!homeCollectionEnabled) errors.collection_method = 'Home sample collection is currently unavailable.';
-      else if (itemsAllowHome === false) errors.collection_method = 'One or more selected items are not available for home collection.';
-      if (address.trim().length < 5) errors.collection_address = 'Enter the full address for home sample collection.';
+      else if (!allItemsAllowHome) errors.collection_method = 'One or more selected items are not available for home collection.';
+      if (!address.contact_mobile.trim()) errors.contact_mobile = 'Mobile number is required.';
+      else if (!MOBILE_REGEX.test(address.contact_mobile.trim())) errors.contact_mobile = 'Enter a valid mobile number.';
+      if (address.alternate_mobile.trim() && !MOBILE_REGEX.test(address.alternate_mobile.trim())) {
+        errors.alternate_mobile = 'Enter a valid alternate contact number.';
+      }
+      if (!address.address_flat.trim()) errors.address_flat = 'Flat / house number is required.';
+      if (!address.address_area.trim()) errors.address_area = 'Area / locality is required.';
+      if (!address.address_city.trim()) errors.address_city = 'City is required.';
+      if (!address.address_state.trim()) errors.address_state = 'State is required.';
+      if (!address.address_pincode.trim()) errors.address_pincode = 'PIN code is required.';
+      else if (!PIN_REGEX.test(address.address_pincode.trim())) errors.address_pincode = 'Enter a valid 6-digit PIN code.';
     }
     if (instructions.length > 1000) errors.special_instructions = 'Special instructions cannot exceed 1000 characters.';
+    return errors;
+  };
+
+  const goToStep3 = () => {
+    const errors = validateStep2();
     setFieldErrors(errors);
     if (Object.keys(errors).length > 0) return;
     setFormError('');
@@ -192,28 +208,45 @@ export default function BookAppointmentPage() {
       const payload = {
         appointment_date: date,
         time_slot_id: Number(slotId),
-        test_center_id: Number(centerId),
         collection_method: method,
-        collection_address: method === 'home_collection' ? address.trim() : undefined,
         special_instructions: instructions.trim() || undefined,
         payment_method: paymentMethod,
-        test_ids: testIds.map(Number),
-        package_ids: packageIds.map(Number),
+        test_ids: testIds,
+        package_ids: packageIds,
       };
+      if (method === 'home_collection') {
+        Object.assign(payload, {
+          contact_name: address.contact_name.trim() || undefined,
+          contact_mobile: address.contact_mobile.trim(),
+          alternate_mobile: address.alternate_mobile.trim() || undefined,
+          address_flat: address.address_flat.trim(),
+          address_building: address.address_building.trim() || undefined,
+          address_street: address.address_street.trim() || undefined,
+          address_area: address.address_area.trim(),
+          address_city: address.address_city.trim(),
+          address_state: address.address_state.trim(),
+          address_pincode: address.address_pincode.trim(),
+          latitude: coordinates.latitude ?? undefined,
+          longitude: coordinates.longitude ?? undefined,
+        });
+      }
       const { data } = await api.post('/patient/appointments', payload);
-      toast.success('Appointment booked successfully.');
+      toast.success('Booking confirmed.');
+      clearCart();
       navigate(`/account/appointments/${data.data.id}`, { state: { justBooked: true } });
     } catch (error) {
       const errs = getFieldErrors(error);
       setFieldErrors(errs);
-      setFormError(getErrorMessage(error, 'Could not book the appointment.'));
-      if (errs.time_slot_id || errs.appointment_date || errs.test_center_id) {
+      setFormError(getErrorMessage(error, 'Could not complete the booking.'));
+      if (errs.time_slot_id || errs.appointment_date) {
         reloadSlots();
         setStep(2);
       } else if (errs.items) {
         setStep(1);
+      } else if (Object.keys(errs).some((key) => key.startsWith('address_') || key === 'contact_mobile' || key === 'alternate_mobile')) {
+        setStep(2);
       }
-      toast.error(getErrorMessage(error, 'Could not book the appointment.'));
+      toast.error(getErrorMessage(error, 'Could not complete the booking.'));
     } finally {
       setSubmitting(false);
     }
@@ -221,13 +254,28 @@ export default function BookAppointmentPage() {
 
   const selectedSlot = availability?.slots?.find((s) => Number(s.id) === Number(slotId));
 
+  const formattedAddress = useMemo(() => {
+    const parts = [
+      address.address_flat,
+      address.address_building,
+      address.address_street,
+      address.address_area,
+      address.address_city,
+      address.address_state,
+      address.address_pincode ? `PIN ${address.address_pincode}` : '',
+    ]
+      .map((part) => part.trim())
+      .filter(Boolean);
+    return parts.join(', ');
+  }, [address]);
+
   return (
     <div>
       <section className="page-hero">
         <div className="container">
           <div className="breadcrumb"><Link to="/">Home</Link> / <span>Book Appointment</span></div>
-          <h1>Book a laboratory appointment</h1>
-          <p>Choose your tests, pick an available date and time slot, and confirm your collection and payment details.</p>
+          <h1>Book your diagnostic tests</h1>
+          <p>Review your cart, choose home sample collection or a lab visit, pick a collection date and time slot, and confirm your booking.</p>
         </div>
       </section>
 
@@ -256,99 +304,73 @@ export default function BookAppointmentPage() {
                 <div className="panel">
                   <div className="panel-head">
                     <div>
-                      <h2>1. Select tests and packages</h2>
-                      <div className="small-muted">Pick one or more individual tests, a package, or both.</div>
+                      <h2>1. Your selection</h2>
+                      <div className="small-muted">These are the tests and packages in your cart.</div>
                     </div>
-                    <span className="badge badge-teal">{selectedCount} selected</span>
+                    <span className="badge badge-teal">{count} {count === 1 ? 'item' : 'items'}</span>
                   </div>
                   <div className="panel-body">
-                    {(testsLoading || packagesLoading) && <LoadingState label="Loading catalogue…" />}
-                    {(testsError || packagesError) && (
-                      <ErrorState
-                        error={testsError || packagesError}
-                        onRetry={() => {
-                          if (testsError) reloadTests();
-                          if (packagesError) reloadPackages();
-                        }}
-                      />
-                    )}
-                    {!testsLoading && !packagesLoading && !testsError && !packagesError && (
-                      <>
-                        <div className="search-box mb-2">
-                          <Search size={16} />
-                          <input
-                            className="input"
-                            type="search"
-                            placeholder="Filter tests or packages by name, code or category…"
-                            value={itemSearch}
-                            onChange={(e) => setItemSearch(e.target.value)}
-                            aria-label="Filter tests and packages"
-                          />
-                        </div>
-                        {fieldErrors.items && <div className="alert alert-error">{fieldErrors.items}</div>}
-
-                        <div className="form-section-title">
-                          <Package size={15} style={{ verticalAlign: '-2px', marginRight: 5 }} />
-                          Test Packages
-                        </div>
-                        {filteredPackages.length === 0 ? (
-                          <p className="small-muted mb-2">No packages match your search.</p>
-                        ) : (
-                          <div className="select-list mb-2">
-                            {filteredPackages.map((pkg) => {
-                              const selected = packageIds.includes(Number(pkg.id));
-                              return (
-                                <label key={pkg.id} className={`select-item ${selected ? 'selected' : ''}`}>
-                                  <input type="checkbox" checked={selected} onChange={() => togglePackage(Number(pkg.id))} />
-                                  <div>
-                                    <div className="si-title">{pkg.name}</div>
-                                    <div className="si-meta">
-                                      {pkg.test_count} tests · Report ~{pkg.report_turnaround_hours}h
-                                      {Number(pkg.home_collection_available) === 1 ? ' · Home collection' : ''}
-                                    </div>
-                                    <div className="si-price">{formatCurrency(pkg.price)}</div>
-                                  </div>
-                                </label>
-                              );
-                            })}
+                    {fieldErrors.items && <div className="alert alert-error">{fieldErrors.items}</div>}
+                    {cartItems.length === 0 ? (
+                      <div className="alert alert-info">
+                        <Info size={16} style={{ flex: 'none', marginTop: 2 }} />
+                        <span>Your cart is empty. Add tests or packages from the catalogue to continue.</span>
+                      </div>
+                    ) : (
+                      <div className="cart-list">
+                        {cartItems.map((item) => (
+                          <div className="cart-item" key={`${item.type}-${item.id}`}>
+                            <div className="cart-item-main">
+                              <div className="card-meta">
+                                <span className="badge badge-teal">{item.type === 'package' ? 'Package' : (item.category_name || 'Test')}</span>
+                                {Number(item.home_collection_available) === 1 ? (
+                                  <span className="badge badge-success">Home collection</span>
+                                ) : (
+                                  <span className="badge badge-muted">Lab visit only</span>
+                                )}
+                              </div>
+                              <h3 className="cart-item-title">{item.name}</h3>
+                              <div className="small-muted">
+                                {item.code ? `Code: ${item.code} · ` : ''}
+                                {item.sample_type || 'Multiple sample types'}
+                                {item.report_turnaround_hours ? ` · Report in ~${item.report_turnaround_hours}h` : ''}
+                              </div>
+                            </div>
+                            <div className="cart-item-side">
+                              <PriceBlock
+                                price={item.price}
+                                standard_amount={item.standard_amount}
+                                discount_percent={item.discount_percent}
+                                discount_available={item.discount_available}
+                                size="sm"
+                              />
+                              <button
+                                type="button"
+                                className="btn btn-ghost btn-sm"
+                                style={{ marginTop: '0.35rem' }}
+                                onClick={() => removeItem(item.type, item.id)}
+                                aria-label={`Remove ${item.name}`}
+                              >
+                                <X size={13} /> Remove
+                              </button>
+                            </div>
                           </div>
-                        )}
-
-                        <div className="form-section-title">
-                          <FlaskConical size={15} style={{ verticalAlign: '-2px', marginRight: 5 }} />
-                          Individual Lab Tests
-                        </div>
-                        {filteredTests.length === 0 ? (
-                          <p className="small-muted">No tests match your search.</p>
-                        ) : (
-                          <div className="select-list">
-                            {filteredTests.map((test) => {
-                              const selected = testIds.includes(Number(test.id));
-                              return (
-                                <label key={test.id} className={`select-item ${selected ? 'selected' : ''}`}>
-                                  <input type="checkbox" checked={selected} onChange={() => toggleTest(Number(test.id))} />
-                                  <div>
-                                    <div className="si-title">{test.name}</div>
-                                    <div className="si-meta">
-                                      {test.category_name} · {test.sample_type} · ~{test.report_turnaround_hours}h
-                                      {Number(test.home_collection_available) === 1 ? ' · Home collection' : ' · Lab visit only'}
-                                    </div>
-                                    <div className="si-price">{formatCurrency(test.price)}</div>
-                                  </div>
-                                </label>
-                              );
-                            })}
-                          </div>
-                        )}
-
-                        <div className="form-actions" style={{ marginTop: '1rem' }}>
-                          <button type="button" className="btn btn-primary" onClick={goToStep2}>
-                            Next: Date, Slot &amp; Collection <ArrowRight size={15} />
-                          </button>
-                          <Link to="/tests" className="btn btn-ghost">Browse test catalogue</Link>
-                        </div>
-                      </>
+                        ))}
+                      </div>
                     )}
+
+                    {!homeCollectionEnabled && cartItems.length > 0 && (
+                      <div className="alert alert-warn" style={{ marginTop: '0.8rem' }}>
+                        Home sample collection is currently unavailable. You can continue with a lab visit.
+                      </div>
+                    )}
+
+                    <div className="form-actions" style={{ marginTop: '1rem' }}>
+                      <Link to="/tests" className="btn btn-ghost"><FlaskConical size={15} /> Add more tests</Link>
+                      <button type="button" className="btn btn-primary" onClick={goToStep2} disabled={cartItems.length === 0}>
+                        Next: Date, Slot &amp; Collection <ArrowRight size={15} />
+                      </button>
+                    </div>
                   </div>
                 </div>
               )}
@@ -360,40 +382,12 @@ export default function BookAppointmentPage() {
                       <h2>2. Date, time slot &amp; collection</h2>
                       <div className="small-muted">Slots show live availability for your selected date.</div>
                     </div>
-                    <span className="badge badge-teal">{selectedCount} items selected</span>
+                    <span className="badge badge-teal">{count} items</span>
                   </div>
                   <div className="panel-body">
                     <div className="form-grid">
                       <div className="field">
-                        <label htmlFor="book-center">Test center *</label>
-                        <select
-                          id="book-center"
-                          className={`select ${fieldErrors.test_center_id ? 'has-error' : ''}`}
-                          value={centerId}
-                          onChange={(e) => {
-                            setCenterId(e.target.value);
-                            setSlotId(null);
-                            setFieldErrors((prev) => ({ ...prev, test_center_id: undefined, time_slot_id: undefined }));
-                          }}
-                        >
-                          <option value="">Select a test center…</option>
-                          {centers.map((center) => (
-                            <option key={center.id} value={center.id}>
-                              {center.name}{center.city ? ` — ${center.city}` : ''}
-                            </option>
-                          ))}
-                        </select>
-                        {fieldErrors.test_center_id && <span className="field-error">{fieldErrors.test_center_id}</span>}
-                        {centers.length === 0 && <span className="field-error">No test centers are currently available for booking.</span>}
-                        {selectedCenter && (
-                          <span className="hint">
-                            {selectedCenter.address || selectedCenter.city || 'Selected center'}
-                            {selectedCenter.phone ? ` · ${selectedCenter.phone}` : ''}
-                          </span>
-                        )}
-                      </div>
-                      <div className="field">
-                        <label htmlFor="book-date"><CalendarDays size={14} style={{ verticalAlign: '-2px', marginRight: 4 }} />Appointment date *</label>
+                        <label htmlFor="book-date"><CalendarDays size={14} style={{ verticalAlign: '-2px', marginRight: 4 }} />Collection date *</label>
                         <input
                           id="book-date"
                           type="date"
@@ -408,6 +402,7 @@ export default function BookAppointmentPage() {
                         />
                         {fieldErrors.appointment_date && <span className="field-error">{fieldErrors.appointment_date}</span>}
                       </div>
+
                       <div className="field">
                         <label>Collection method *</label>
                         <div className="radio-group">
@@ -417,7 +412,7 @@ export default function BookAppointmentPage() {
                               name="collection_method"
                               value="lab_visit"
                               checked={method === 'lab_visit'}
-                              onChange={() => { setMethod('lab_visit'); setFieldErrors((prev) => ({ ...prev, collection_address: undefined, collection_method: undefined })); }}
+                              onChange={() => { setMethod('lab_visit'); setFieldErrors((prev) => ({ ...prev, collection_method: undefined })); }}
                             />
                             <div>
                               <div className="rc-title">Lab visit</div>
@@ -438,9 +433,9 @@ export default function BookAppointmentPage() {
                               <div className="rc-desc">
                                 {!homeCollectionEnabled
                                   ? 'Currently unavailable — lab visit only.'
-                                  : !itemsAllowHome
+                                  : !allItemsAllowHome
                                     ? 'One or more selected items are lab-visit only. Remove them to use home collection.'
-                                    : 'A collection agent visits your address at the booked slot.'}
+                                    : 'Our trained sample collection staff visit your address at the booked slot.'}
                               </div>
                             </div>
                           </label>
@@ -450,17 +445,137 @@ export default function BookAppointmentPage() {
                     </div>
 
                     {method === 'home_collection' && (
-                      <div className="field">
-                        <label htmlFor="book-address"><MapPin size={14} style={{ verticalAlign: '-2px', marginRight: 4 }} />Home collection address *</label>
-                        <textarea
-                          id="book-address"
-                          className={`textarea ${fieldErrors.collection_address ? 'has-error' : ''}`}
-                          value={address}
-                          onChange={(e) => { setAddress(e.target.value); setFieldErrors((prev) => ({ ...prev, collection_address: undefined })); }}
-                          placeholder="House / flat, building, street area, city, state and pincode"
-                          maxLength={500}
-                        />
-                        {fieldErrors.collection_address && <span className="field-error">{fieldErrors.collection_address}</span>}
+                      <div className="address-block">
+                        <div className="form-section-title" style={{ marginTop: '0.6rem' }}>
+                          <MapPin size={15} style={{ verticalAlign: '-2px', marginRight: 5 }} />
+                          Home collection details
+                        </div>
+                        <div className="form-grid">
+                          <div className="field">
+                            <label htmlFor="addr-contact-name">Customer name</label>
+                            <input
+                              id="addr-contact-name"
+                              className={`input ${fieldErrors.contact_name ? 'has-error' : ''}`}
+                              value={address.contact_name}
+                              onChange={(e) => setAddressField('contact_name', e.target.value)}
+                              maxLength={150}
+                            />
+                            {fieldErrors.contact_name && <span className="field-error">{fieldErrors.contact_name}</span>}
+                          </div>
+                          <div className="field">
+                            <label htmlFor="addr-contact-mobile">Mobile number *</label>
+                            <input
+                              id="addr-contact-mobile"
+                              className={`input ${fieldErrors.contact_mobile ? 'has-error' : ''}`}
+                              value={address.contact_mobile}
+                              onChange={(e) => setAddressField('contact_mobile', e.target.value)}
+                              inputMode="tel"
+                              maxLength={20}
+                            />
+                            {fieldErrors.contact_mobile && <span className="field-error">{fieldErrors.contact_mobile}</span>}
+                          </div>
+                          <div className="field">
+                            <label htmlFor="addr-alt-mobile">Alternate contact number (optional)</label>
+                            <input
+                              id="addr-alt-mobile"
+                              className={`input ${fieldErrors.alternate_mobile ? 'has-error' : ''}`}
+                              value={address.alternate_mobile}
+                              onChange={(e) => setAddressField('alternate_mobile', e.target.value)}
+                              inputMode="tel"
+                              maxLength={20}
+                            />
+                            {fieldErrors.alternate_mobile && <span className="field-error">{fieldErrors.alternate_mobile}</span>}
+                          </div>
+                          <div className="field">
+                            <label htmlFor="addr-flat">Flat / house number *</label>
+                            <input
+                              id="addr-flat"
+                              className={`input ${fieldErrors.address_flat ? 'has-error' : ''}`}
+                              value={address.address_flat}
+                              onChange={(e) => setAddressField('address_flat', e.target.value)}
+                              maxLength={100}
+                            />
+                            {fieldErrors.address_flat && <span className="field-error">{fieldErrors.address_flat}</span>}
+                          </div>
+                          <div className="field">
+                            <label htmlFor="addr-building">Building / society (optional)</label>
+                            <input
+                              id="addr-building"
+                              className={`input ${fieldErrors.address_building ? 'has-error' : ''}`}
+                              value={address.address_building}
+                              onChange={(e) => setAddressField('address_building', e.target.value)}
+                              maxLength={150}
+                            />
+                            {fieldErrors.address_building && <span className="field-error">{fieldErrors.address_building}</span>}
+                          </div>
+                          <div className="field">
+                            <label htmlFor="addr-street">Street (optional)</label>
+                            <input
+                              id="addr-street"
+                              className={`input ${fieldErrors.address_street ? 'has-error' : ''}`}
+                              value={address.address_street}
+                              onChange={(e) => setAddressField('address_street', e.target.value)}
+                              maxLength={190}
+                            />
+                            {fieldErrors.address_street && <span className="field-error">{fieldErrors.address_street}</span>}
+                          </div>
+                          <div className="field">
+                            <label htmlFor="addr-area">Area / locality *</label>
+                            <input
+                              id="addr-area"
+                              className={`input ${fieldErrors.address_area ? 'has-error' : ''}`}
+                              value={address.address_area}
+                              onChange={(e) => setAddressField('address_area', e.target.value)}
+                              maxLength={150}
+                            />
+                            {fieldErrors.address_area && <span className="field-error">{fieldErrors.address_area}</span>}
+                          </div>
+                          <div className="field">
+                            <label htmlFor="addr-city">City *</label>
+                            <input
+                              id="addr-city"
+                              className={`input ${fieldErrors.address_city ? 'has-error' : ''}`}
+                              value={address.address_city}
+                              onChange={(e) => setAddressField('address_city', e.target.value)}
+                              maxLength={100}
+                            />
+                            {fieldErrors.address_city && <span className="field-error">{fieldErrors.address_city}</span>}
+                          </div>
+                          <div className="field">
+                            <label htmlFor="addr-state">State *</label>
+                            <input
+                              id="addr-state"
+                              className={`input ${fieldErrors.address_state ? 'has-error' : ''}`}
+                              value={address.address_state}
+                              onChange={(e) => setAddressField('address_state', e.target.value)}
+                              maxLength={100}
+                            />
+                            {fieldErrors.address_state && <span className="field-error">{fieldErrors.address_state}</span>}
+                          </div>
+                          <div className="field">
+                            <label htmlFor="addr-pincode">PIN code *</label>
+                            <input
+                              id="addr-pincode"
+                              className={`input ${fieldErrors.address_pincode ? 'has-error' : ''}`}
+                              value={address.address_pincode}
+                              onChange={(e) => setAddressField('address_pincode', e.target.value.replace(/\D/g, '').slice(0, 6))}
+                              inputMode="numeric"
+                              maxLength={6}
+                              placeholder="6-digit PIN code"
+                            />
+                            {fieldErrors.address_pincode && <span className="field-error">{fieldErrors.address_pincode}</span>}
+                          </div>
+                        </div>
+                        <div className="location-row">
+                          <button type="button" className="btn btn-ghost btn-sm" onClick={useMyLocation} disabled={locating}>
+                            <LocateFixed size={14} /> {locating ? 'Getting location…' : 'Use my location (optional)'}
+                          </button>
+                          {coordinates.latitude !== null && (
+                            <span className="small-muted">
+                              Location added: {coordinates.latitude}, {coordinates.longitude}
+                            </span>
+                          )}
+                        </div>
                       </div>
                     )}
 
@@ -475,7 +590,14 @@ export default function BookAppointmentPage() {
                         {availability.is_past_date && (
                           <div className="alert alert-warn">Please choose today or a future date.</div>
                         )}
-                        {availability.daily_remaining === 0 && (
+                        {availability.blocked && (
+                          <div className="alert alert-warn">
+                            No appointments are available on {formatDate(date)}
+                            {availability.blocked_reason ? ` — ${availability.blocked_reason}` : ' (laboratory holiday)'}.
+                            Please choose another date.
+                          </div>
+                        )}
+                        {!availability.blocked && availability.daily_remaining === 0 && (
                           <div className="alert alert-warn">No appointments are available on this date. Please choose another date.</div>
                         )}
                         <div className="slot-grid">
@@ -508,7 +630,7 @@ export default function BookAppointmentPage() {
                         className={`textarea ${fieldErrors.special_instructions ? 'has-error' : ''}`}
                         value={instructions}
                         onChange={(e) => setInstructions(e.target.value)}
-                        placeholder="Anything the laboratory or collection agent should know (e.g. accessibility notes, preferred callback)"
+                        placeholder="Anything the laboratory or collection staff should know (e.g. accessibility notes, preferred callback)"
                         maxLength={1000}
                       />
                       {fieldErrors.special_instructions && <span className="field-error">{fieldErrors.special_instructions}</span>}
@@ -531,19 +653,27 @@ export default function BookAppointmentPage() {
                   <div className="panel-head">
                     <div>
                       <h2>3. Payment &amp; confirm</h2>
-                      <div className="small-muted">Review your appointment details before confirming.</div>
+                      <div className="small-muted">Review your booking details before confirming.</div>
                     </div>
                   </div>
                   <div className="panel-body">
                     <div className="form-section-title">Review</div>
                     <div className="info-list mb-2">
                       <div className="row"><dt>Patient</dt><dd>{profile?.full_name || '—'} {profile?.mobile ? `· ${profile.mobile}` : ''}</dd></div>
-                      <div className="row"><dt>Appointment date</dt><dd>{formatDate(date)}</dd></div>
+                      <div className="row"><dt>Collection date</dt><dd>{formatDate(date)}</dd></div>
                       <div className="row"><dt>Time slot</dt><dd>{selectedSlot?.label || '—'}</dd></div>
-                      <div className="row"><dt>Test center</dt><dd>{selectedCenter ? `${selectedCenter.name}${selectedCenter.city ? ` · ${selectedCenter.city}` : ''}` : '—'}</dd></div>
                       <div className="row"><dt>Collection method</dt><dd>{method === 'home_collection' ? 'Home sample collection' : 'Lab visit'}</dd></div>
                       {method === 'home_collection' && (
-                        <div className="row"><dt>Collection address</dt><dd>{address.trim()}</dd></div>
+                        <>
+                          <div className="row"><dt>Contact</dt><dd>{address.contact_name || profile?.full_name || '—'} · {address.contact_mobile}</dd></div>
+                          {address.alternate_mobile.trim() && (
+                            <div className="row"><dt>Alternate contact</dt><dd>{address.alternate_mobile}</dd></div>
+                          )}
+                          <div className="row"><dt>Collection address</dt><dd>{formattedAddress || '—'}</dd></div>
+                          {coordinates.latitude !== null && (
+                            <div className="row"><dt>Location</dt><dd>{coordinates.latitude}, {coordinates.longitude}</dd></div>
+                          )}
+                        </>
                       )}
                       {instructions.trim() && (
                         <div className="row"><dt>Special instructions</dt><dd>{instructions.trim()}</dd></div>
@@ -608,33 +738,25 @@ export default function BookAppointmentPage() {
 
             <aside className="summary-panel">
               <div className="section-label">Booking summary</div>
-              {selectedCount === 0 ? (
+              {cartItems.length === 0 ? (
                 <p className="small-muted mb-2">No tests or packages selected yet.</p>
               ) : (
                 <div className="summary-items">
-                  {selectedTests.map((test) => (
-                    <div className="summary-item" key={`t-${test.id}`}>
+                  {cartItems.map((item) => (
+                    <div className="summary-item" key={`${item.type}-${item.id}`}>
                       <div>
-                        <div style={{ fontWeight: 700 }}>{test.name}</div>
-                        <div className="small-muted">Test · ~{test.report_turnaround_hours}h</div>
+                        <div style={{ fontWeight: 700 }}>{item.name}</div>
+                        <div className="small-muted">{item.type === 'package' ? 'Package' : 'Test'} · ~{item.report_turnaround_hours}h</div>
                       </div>
                       <div className="flex-row" style={{ gap: '0.3rem' }}>
-                        <span style={{ fontWeight: 700 }}>{formatCurrency(test.price)}</span>
-                        <button type="button" className="btn btn-ghost btn-icon btn-sm" onClick={() => removeItem('test', Number(test.id))} aria-label={`Remove ${test.name}`}>
-                          <X size={13} />
-                        </button>
-                      </div>
-                    </div>
-                  ))}
-                  {selectedPackages.map((pkg) => (
-                    <div className="summary-item" key={`p-${pkg.id}`}>
-                      <div>
-                        <div style={{ fontWeight: 700 }}>{pkg.name}</div>
-                        <div className="small-muted">Package · {pkg.test_count} tests</div>
-                      </div>
-                      <div className="flex-row" style={{ gap: '0.3rem' }}>
-                        <span style={{ fontWeight: 700 }}>{formatCurrency(pkg.price)}</span>
-                        <button type="button" className="btn btn-ghost btn-icon btn-sm" onClick={() => removeItem('package', Number(pkg.id))} aria-label={`Remove ${pkg.name}`}>
+                        <PriceBlock
+                          price={item.price}
+                          standard_amount={item.standard_amount}
+                          discount_percent={item.discount_percent}
+                          discount_available={item.discount_available}
+                          size="sm"
+                        />
+                        <button type="button" className="btn btn-ghost btn-icon btn-sm" onClick={() => removeItem(item.type, item.id)} aria-label={`Remove ${item.name}`}>
                           <X size={13} />
                         </button>
                       </div>
@@ -642,7 +764,7 @@ export default function BookAppointmentPage() {
                   ))}
                 </div>
               )}
-              <div className="summary-row"><span>Items total</span><span>{formatCurrency(itemsTotal)}</span></div>
+              <div className="summary-row"><span>Items total</span><span>{formatCurrency(subtotal)}</span></div>
               {homeCharge > 0 && (
                 <div className="summary-row"><span>Home collection charge</span><span>{formatCurrency(homeCharge)}</span></div>
               )}
@@ -659,7 +781,10 @@ export default function BookAppointmentPage() {
                 Using the details saved in your patient profile. Update them from your{' '}
                 <Link to="/account/profile">profile page</Link>.
               </p>
-              <Link to="/track" className="btn btn-ghost btn-sm btn-block" style={{ marginTop: '0.7rem' }}>
+              <Link to="/cart" className="btn btn-ghost btn-sm btn-block" style={{ marginTop: '0.5rem' }}>
+                Back to cart
+              </Link>
+              <Link to="/track" className="btn btn-ghost btn-sm btn-block" style={{ marginTop: '0.35rem' }}>
                 Already booked? Track an appointment
               </Link>
             </aside>

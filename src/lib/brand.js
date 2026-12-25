@@ -13,5 +13,4 @@ export const STAFF_ROLES = [
   'crm',
   'lab_technician',
   'collection_staff',
-  'test_center',
 ];
