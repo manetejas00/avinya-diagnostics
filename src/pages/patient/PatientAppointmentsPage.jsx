@@ -4,6 +4,7 @@ import { formatCurrency, formatDate } from '../../lib/api';
 import { EmptyState, ErrorState, LoadingState } from '../../components/common/States';
 import StatusBadge from '../../components/common/StatusBadge';
 import Pagination from '../../components/common/Pagination';
+import { TRACKING_COMING_SOON } from '../../lib/features';
 
 export default function PatientAppointmentsPage() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -24,7 +25,9 @@ export default function PatientAppointmentsPage() {
       <div className="page-head">
         <div>
           <h1 className="page-title">My appointments</h1>
-          <p className="page-sub">View appointment history, track progress and manage upcoming bookings.</p>
+          <p className="page-sub">
+            {TRACKING_COMING_SOON ? 'View appointment history and manage upcoming bookings.' : 'View appointment history, track progress and manage upcoming bookings.'}
+          </p>
         </div>
         <div className="head-actions">
           <Link to="/book" className="btn btn-primary">Book new appointment</Link>

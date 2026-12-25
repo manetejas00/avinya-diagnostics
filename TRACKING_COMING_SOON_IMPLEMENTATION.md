@@ -132,3 +132,27 @@ No backend, database, route-table (`App.jsx`), permission or admin file was chan
 
 - Frontend-only change; no PHP/API or migration to deploy (the existing Hostinger release script copies the freshly built `dist` — verified: `hostinger-release/public_html/assets/index-*.js` contains the Coming Soon page).
 - If the live site is served from an older build, redeploy the frontend build to publish the Coming Soon page.
+
+---
+
+## 7. Extension — patient appointment progress tracking (26 Dec 2026)
+
+The patient portal's **Appointment progress** tracking display now also shows a polished Coming Soon experience, using the same `TRACKING_COMING_SOON` flag (no new flag, no backend/DB changes).
+
+**New component:** `src/components/common/ProgressComingSoon.jsx` — brand-consistent inline card (icon, **Coming Soon** pill, heading “Appointment progress tracking is coming soon”, the same tracking description, and a note that booking details / report / invoice remain available). It renders no steps, statuses or progress indicators.
+
+**Patient appointment detail (`src/pages/patient/PatientAppointmentDetailPage.jsx`):** when `TRACKING_COMING_SOON` is on:
+- The **Appointment progress** panel shows the `ProgressComingSoon` card instead of `ProgressTracker`; the panel header shows a **Coming Soon** badge instead of “Last updated”. (For cancelled bookings the cancellation reason alert is still shown.)
+- The **Expected report availability** info alert remains visible (useful booking info, not a progress indicator).
+- The **Status history** timeline panel and the **Sample tracking** timeline inside the Sample collection panel are hidden.
+- The “Appointment booked successfully” banner text changes from “You can follow its progress below.” to “Your booking details are below.”
+- Everything else stays: booking status badge in the page header, selected tests & prices, appointment details, sample collection reference/details & status badge, report panel/download, payment & invoice, cancel appointment.
+- The original `ProgressTracker` code and all data (status history, sample tracking, progress steps) remain intact and are rendered again when the flag is off.
+
+**Patient appointments list (`src/pages/patient/PatientAppointmentsPage.jsx`):** subtitle reads “View appointment history and manage upcoming bookings.” while the flag is on (original wording returns with the flag off). Booking status badges and the “Public tracker” link (→ `/track` Coming Soon) are unchanged.
+
+**Unchanged:** Admin appointment detail (`AdminAppointmentDetailPage`) still shows the full 12-step tracker, Status history, Sample tracking and all controls; APIs, database, routes and permissions untouched.
+
+**Reactivation:** same as §5 — set `VITE_TRACKING_COMING_SOON=false`, rebuild/redeploy the frontend; the original appointment progress tracker, status history and sample tracking return without any other change.
+
+**Files touched for this extension:** `src/components/common/ProgressComingSoon.jsx` (new), `src/pages/patient/PatientAppointmentDetailPage.jsx`, `src/pages/patient/PatientAppointmentsPage.jsx`, `src/styles/extra.css` (`.progress-cs-*`), docs + screenshots (`docs/qa/progress-coming-soon/`).

@@ -19,9 +19,11 @@ import api, { downloadFile, formatCurrency, formatDate, formatDateTime, getError
 import { ErrorState, LoadingState } from '../../components/common/States';
 import StatusBadge from '../../components/common/StatusBadge';
 import ProgressTracker from '../../components/common/ProgressTracker';
+import ProgressComingSoon from '../../components/common/ProgressComingSoon';
 import Modal from '../../components/common/Modal';
 import InvoiceModal from '../../components/common/InvoiceModal';
 import PriceBlock from '../../components/common/PriceBlock';
+import { TRACKING_COMING_SOON } from '../../lib/features';
 
 export default function PatientAppointmentDetailPage() {
   const { id } = useParams();
@@ -85,7 +87,8 @@ export default function PatientAppointmentDetailPage() {
       {justBooked && (
         <div className="alert alert-success" role="status">
           <span>
-            Appointment booked successfully! Your reference number is <strong>{appt.appointment_ref}</strong>. You can follow its progress below.
+            Appointment booked successfully! Your reference number is <strong>{appt.appointment_ref}</strong>.{' '}
+            {TRACKING_COMING_SOON ? 'Your booking details are below.' : 'You can follow its progress below.'}
           </span>
         </div>
       )}
@@ -111,10 +114,26 @@ export default function PatientAppointmentDetailPage() {
       <div className="panel">
         <div className="panel-head">
           <h2>Appointment progress</h2>
-          {appt.status_updated_at && <span className="small-muted">Last updated {formatDateTime(appt.status_updated_at)}</span>}
+          {TRACKING_COMING_SOON
+            ? <span className="badge badge-teal">Coming Soon</span>
+            : appt.status_updated_at && <span className="small-muted">Last updated {formatDateTime(appt.status_updated_at)}</span>}
         </div>
         <div className="panel-body">
-          <ProgressTracker progress={appt.progress} status={appt.status} cancelledReason={appt.cancellation_reason} />
+          {TRACKING_COMING_SOON ? (
+            <>
+              {appt.status === 'cancelled' && (
+                <div className="alert alert-error" style={{ marginBottom: '0.7rem' }}>
+                  <span>
+                    This appointment was cancelled.
+                    {appt.cancellation_reason ? ` Reason: ${appt.cancellation_reason}` : ''}
+                  </span>
+                </div>
+              )}
+              <ProgressComingSoon />
+            </>
+          ) : (
+            <ProgressTracker progress={appt.progress} status={appt.status} cancelledReason={appt.cancellation_reason} />
+          )}
           {appt.expected_report_at && appt.status !== 'cancelled' && (
             <div className="alert alert-info" style={{ marginTop: '0.6rem', marginBottom: 0 }}>
               <Clock size={16} style={{ flex: 'none', marginTop: 2 }} />
@@ -197,7 +216,7 @@ export default function PatientAppointmentDetailPage() {
                     <div className="row"><dt>Remarks</dt><dd>{appt.sample_collection.remarks}</dd></div>
                   )}
                 </div>
-                {appt.sample_collection.tracking?.length > 0 && (
+                {!TRACKING_COMING_SOON && appt.sample_collection.tracking?.length > 0 && (
                   <>
                     <div className="section-label">Sample tracking</div>
                     <div className="timeline">
@@ -255,21 +274,23 @@ export default function PatientAppointmentDetailPage() {
             </div>
           </div>
 
-          <div className="panel">
-            <div className="panel-head"><h2>Status history</h2></div>
-            <div className="panel-body">
-              <div className="timeline">
-                {[...appt.status_history].reverse().map((h, idx) => (
-                  <div className="timeline-item" key={idx}>
-                    <span className="timeline-dot" />
-                    <div className="timeline-title">{h.status_label}</div>
-                    <div className="timeline-meta">{formatDateTime(h.created_at)}{h.changed_by_name ? ` · ${h.changed_by_name}` : ''}</div>
-                    {h.note && <div className="timeline-note">{h.note}</div>}
-                  </div>
-                ))}
+          {!TRACKING_COMING_SOON && (
+            <div className="panel">
+              <div className="panel-head"><h2>Status history</h2></div>
+              <div className="panel-body">
+                <div className="timeline">
+                  {[...appt.status_history].reverse().map((h, idx) => (
+                    <div className="timeline-item" key={idx}>
+                      <span className="timeline-dot" />
+                      <div className="timeline-title">{h.status_label}</div>
+                      <div className="timeline-meta">{formatDateTime(h.created_at)}{h.changed_by_name ? ` · ${h.changed_by_name}` : ''}</div>
+                      {h.note && <div className="timeline-note">{h.note}</div>}
+                    </div>
+                  ))}
+                </div>
               </div>
             </div>
-          </div>
+          )}
         </div>
 
         <aside className="stack">

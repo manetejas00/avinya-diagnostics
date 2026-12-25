@@ -37,7 +37,7 @@
 ## 3. Known limitations / notes
 
 - The flag is a **build-time** Vite setting (`VITE_TRACKING_COMING_SOON`); flipping it requires a frontend rebuild + redeploy (documented in `TRACKING_COMING_SOON_IMPLEMENTATION.md` §5). No backend change is required.
-- Authenticated patient booking details (`/account/appointments/:id`) and admin tracking remain operational and are intentionally unchanged — they are booking management / confirmation views, not the public customer tracking lookup page.
+- Authenticated patient booking details and admin tracking remain operational; the patient appointment **Appointment progress** tracker is now Coming Soon too (see §5), while booking details, reports and invoices stay unchanged.
 - Marketing copy and FAQ content that mention tracking were left untouched (no unrelated UI changes); the public tracking page itself explains that live tracking is not yet available.
 - Hostinger production deploy was not performed (no credentials in this session); the release bundle is ready and the change is frontend-only.
 
@@ -49,3 +49,21 @@
   - `03-track-reactivated-flag-off.png`
   - `04-admin-appointment-tracking.png`
   - `05-booking-confirmation.png`
+
+---
+
+## 5. Extension QA — patient appointment progress tracking (26 Dec 2026)
+
+**Scope:** frontend only (`ProgressComingSoon.jsx`, patient appointment detail/list pages, `.progress-cs-*` CSS). Verified read-only on the local dev site (`:5173` → live API) as patient `patient1@demo.avinya.test` on appointment `TPL-2026-000042`; **no backend/DB changes, no data mutations**.
+
+| # | Check | Result | Evidence |
+|---|---|---|---|
+| 1 | **Appointment detail shows Coming Soon instead of the progress tracker** | ✅ | `/account/appointments/43`: panel header “Appointment progress” + **Coming Soon** badge; `.progress-cs` card with “Appointment progress tracking is coming soon”, **COMING SOON** pill, description and note; **0** `.tracker-step` elements and no `.tracker`; `Status history` panel and `Sample tracking` timeline absent; “Last updated” hidden. Screenshot `docs/qa/progress-coming-soon/01-appointment-progress-coming-soon-desktop.png`. |
+| 2 | **Booking details remain available** | ✅ | Same page still shows: booking status badge (“Booking Confirmed”), “Cancel appointment”, Selected tests & packages (prices), Appointment details (date/time/address/contact), Sample collection (reference SMP-2026-000043 + status badge), Report panel, Payment & invoice, expected report availability alert, Contact/Book another appointment. |
+| 3 | **Appointments list copy adjusted, links intact** | ✅ | `/account/appointments`: subtitle “View appointment history and manage upcoming bookings.”; 8 rows with status badges; “Public tracker” → `/track` (Coming Soon page). |
+| 4 | **Mobile layout (390×844)** | ✅ | No horizontal overflow (`scrollWidth == innerWidth == 390`), Coming Soon card stacks vertically (width 329). Screenshot `02-appointment-progress-coming-soon-mobile.png`. |
+| 5 | **Admin tracking untouched** | ✅ | Admin login → `/admin/appointments/43`: 12 `.tracker-step` elements, `.progress-cs` absent, Status history & Sample tracking present. Screenshot `04-admin-tracking-untouched.png`. |
+| 6 | **Reactivation by flag only** | ✅ | Second Vite (`:5175`) with `VITE_TRACKING_COMING_SOON=false`: `/account/appointments/43` shows the original 12-step tracker, Status history, Sample tracking and “Last updated”; no Coming Soon text; list subtitle back to original. Screenshot `03-appointment-progress-reactivated-flag-off.png`. |
+| 7 | **Console errors** | ✅ | 0 console error entries across the patient detail, list, admin detail and flag-off flows. |
+
+**Screenshots (`docs/qa/progress-coming-soon/`):** `01-appointment-progress-coming-soon-desktop.png`, `02-appointment-progress-coming-soon-mobile.png`, `03-appointment-progress-reactivated-flag-off.png`, `04-admin-tracking-untouched.png`.
