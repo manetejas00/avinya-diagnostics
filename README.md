@@ -4,6 +4,11 @@ A production-oriented pathology laboratory platform for booking lab tests and he
 
 > **Note:** The original repository was a doctor-appointment application (upstream [Doctor-Appointment](https://github.com/Ujjalzaman/Doctor-Appointment) by Ujjalzaman, MIT License — see `LICENSE`). It has been completely rebuilt around pathology laboratory workflows: Core PHP REST API, React + Vite frontend, and MySQL. Doctor consultation, profiles, schedules, prescriptions and related data/code were removed.
 
+## Public links
+
+- **GitHub repository:** https://github.com/manetejas00/avinya-diagnostics
+- **Live preview (temporary):** https://pride-medicine-patents-dare.trycloudflare.com — currently served through a Cloudflare quick tunnel from the local dev environment. It works only while that machine, its local PHP/Vite servers and the tunnel process are running; it uses the fictional demo accounts listed below. A permanent Hostinger staging URL will replace this link once the staging database and subdomain are provisioned.
+
 ## Tech stack
 
 | Layer | Technology |
