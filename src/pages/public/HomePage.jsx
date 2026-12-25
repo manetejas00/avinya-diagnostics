@@ -86,14 +86,28 @@ function PackageCard({ pkg }) {
 
 export default function HomePage() {
   const { data, loading, error, reload } = useApi('/public/home');
+  const { data: meta } = useApi('/public/meta');
   const [search, setSearch] = useState('');
   const navigate = useNavigate();
+  const centersCount = meta?.test_centers?.length || 0;
 
   const onSearch = (e) => {
     e.preventDefault();
     const q = search.trim();
     navigate(q ? `/tests?search=${encodeURIComponent(q)}` : '/tests');
   };
+
+  const onQuickSearch = (term) => {
+    setSearch(term);
+    navigate(`/tests?search=${encodeURIComponent(term)}`);
+  };
+
+  const trustPoints = [
+    { icon: CalendarCheck, title: 'Online booking', text: 'Tests & packages' },
+    { icon: Home, title: 'Home collection', text: 'Slots at your door' },
+    { icon: ClipboardList, title: 'Live tracking', text: 'Every stage, one place' },
+    { icon: ShieldCheck, title: 'Secure reports', text: 'Private PDF access' },
+  ];
 
   const settings = data?.settings || {};
   const phone = settings.contact_phone || BRAND.phone;
@@ -102,19 +116,20 @@ export default function HomePage() {
     <div>
       <section className="hero">
         <div className="container hero-grid">
-          <div>
+          <div className="hero-copy">
             <span className="hero-eyebrow">
+              <span className="hero-pulse" aria-hidden="true" />
               <Sparkles size={13} /> Pathology &amp; Diagnostic Laboratory
             </span>
             <h1>
               Precision in every diagnosis, <em>from booking to report.</em>
             </h1>
             <p className="hero-lead">
-              Avinya Diagnostics is a pathology laboratory appointment and sample tracking
-              platform. Choose your tests or a health checkup package, book a collection slot,
-              and follow every stage online.
+              Avinya Diagnostics is a modern pathology laboratory appointment and sample tracking
+              platform. Choose your tests or a health checkup package, pick a test center and
+              collection slot, and follow every stage online.
             </p>
-            <form className="hero-search" onSubmit={onSearch} role="search">
+            <form className="hero-search hero-search-enhanced" onSubmit={onSearch} role="search">
               <input
                 type="search"
                 value={search}
@@ -126,42 +141,92 @@ export default function HomePage() {
                 <Search size={16} /> Search Tests
               </button>
             </form>
-            <ul className="hero-points">
-              <li><CheckCircle2 size={15} /> Online test booking</li>
-              <li><CheckCircle2 size={15} /> Home sample collection</li>
-              <li><CheckCircle2 size={15} /> Live appointment tracking</li>
-              <li><CheckCircle2 size={15} /> Secure report downloads</li>
-            </ul>
-          </div>
-          <aside className="hero-card hero-card-media" aria-label="How appointment tracking works">
-            <div className="hero-card-photo">
-              <img
-                src="/images/diagnostics/sample-collection-tube.jpg"
-                alt="Illustrative scene: a laboratory professional holding a blood sample tube after collection."
-                loading="eager"
-                decoding="async"
-                fetchPriority="high"
-              />
-              <span className="media-illustrative-tag">Illustrative visual</span>
+            <div className="hero-quick-searches" aria-label="Popular test searches">
+              <span>Popular</span>
+              {['CBC', 'HbA1c', 'Thyroid', 'Lipid Profile'].map((term) => (
+                <button key={term} type="button" onClick={() => onQuickSearch(term)}>
+                  {term}
+                </button>
+              ))}
             </div>
-            <p className="hero-photo-note">Illustrative scene — not a photograph of an actual facility.</p>
-            <h3>How your appointment moves forward</h3>
-            <ol className="hero-flow">
-              {[
-                'Book tests and choose a slot',
-                'Sample collected at home or lab',
-                'Sample received and tested in the lab',
-                'Quality check and report ready',
-              ].map((step, index) => (
-                <li key={step}>
-                  <span className="num">{index + 1}</span>
-                  <span>{step}</span>
+            <div className="hero-cta-row">
+              <Link to="/book" className="btn btn-light">
+                Book Appointment <ArrowRight size={15} />
+              </Link>
+              <Link to="/track" className="btn btn-hero-ghost">
+                Track Appointment
+              </Link>
+            </div>
+            <ul className="hero-points hero-points-rich">
+              {trustPoints.map(({ icon: Icon, title, text }) => (
+                <li key={title}>
+                  <span className="hero-point-icon"><Icon size={16} /></span>
+                  <span className="hero-point-copy">
+                    <strong>{title}</strong>
+                    <small>{text}</small>
+                  </span>
                 </li>
               ))}
-            </ol>
-            <Link to="/track" className="btn btn-light btn-sm" style={{ marginTop: '0.9rem' }}>
-              Track an appointment <ArrowRight size={14} />
-            </Link>
+            </ul>
+          </div>
+
+          <aside className="hero-visual" aria-label="Illustrative sample collection and appointment tracking preview">
+            <div className="hero-visual-stage">
+              <div className="hero-media-frame">
+                <img
+                  src="/images/diagnostics/sample-collection-tube.jpg"
+                  alt="Illustrative scene: a laboratory professional holding a blood sample tube after collection."
+                  loading="eager"
+                  decoding="async"
+                  fetchpriority="high"
+                />
+                <span className="hero-media-tag"><Sparkles size={12} /> Illustrative visual</span>
+                <span className="hero-media-pill"><ShieldCheck size={13} /> Secure report downloads</span>
+              </div>
+
+              <figure className="hero-thumb-frame">
+                <img
+                  src="/images/diagnostics/sample-collection-prep.jpg"
+                  alt="Illustrative scene: a laboratory professional preparing a seated patient for blood sample collection."
+                  loading="lazy"
+                  decoding="async"
+                />
+                <span className="media-illustrative-tag">Illustrative</span>
+              </figure>
+
+              <div className="hero-track-card">
+                <div className="hero-track-head">
+                  <span className="hero-track-icon"><ClipboardList size={18} /></span>
+                  <div>
+                    <span className="hero-track-eyebrow">Appointment tracking</span>
+                    <h3>Every step, clearly tracked</h3>
+                  </div>
+                </div>
+                <ol className="hero-track-steps">
+                  {[
+                    ['01', 'Book tests & pick a slot'],
+                    ['02', 'Sample collected at home or lab'],
+                    ['03', 'Tested, checked & verified'],
+                    ['04', 'Report ready in your account'],
+                  ].map(([num, text]) => (
+                    <li key={num}>
+                      <span>{num}</span>
+                      <p>{text}</p>
+                    </li>
+                  ))}
+                </ol>
+                <div className="hero-track-foot">
+                  <span className="hero-track-meta">
+                    <span className="hero-live-dot" aria-hidden="true" />
+                    10-stage workflow{centersCount > 0 ? ` · ${centersCount} test centers` : ''}
+                  </span>
+                  <Link to="/track" className="btn btn-secondary btn-sm">
+                    Track <ArrowRight size={13} />
+                  </Link>
+                </div>
+              </div>
+            </div>
+            <p className="hero-visual-note">Illustrative scenes — not photographs of an actual Avinya Diagnostics facility.</p>
           </aside>
         </div>
       </section>

@@ -7,7 +7,7 @@ export default function IllustrativeImage({ src, alt, caption, className = '', p
           alt={alt}
           loading={priority ? 'eager' : 'lazy'}
           decoding="async"
-          fetchPriority={priority ? 'high' : 'auto'}
+          fetchpriority={priority ? 'high' : 'auto'}
         />
         <span className="media-illustrative-tag">Illustrative visual</span>
       </div>

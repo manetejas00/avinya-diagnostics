@@ -159,9 +159,9 @@ For appointment 32 (`TPL-2026-000031`, 3 items, home collection):
 
 ### Production build
 `npm run build` succeeded (Vite 5.4.21) with route-level code splitting chunks after manualChunks:
-- `assets/index-*.css` ≈ 39.22 kB (gzip 8.35 kB)
+- `assets/index-*.css` ≈ 49.66 kB (gzip 10.33 kB)
 - `assets/react-vendor-*.js` ≈ 202.15 kB (gzip 68.15 kB)
-- `assets/index-*.js` ≈ 465.77 kB (gzip 94.16 kB)
+- `assets/index-*.js` ≈ 467.77 kB (gzip 94.62 kB)
 - `assets/charts-*.js` ≈ 413.04 kB (gzip 111.30 kB)
 No TypeScript/ESM import errors; all `lucide-react`/Recharts imports resolved.
 
@@ -173,6 +173,7 @@ No TypeScript/ESM import errors; all `lucide-react`/Recharts imports resolved.
 - **Collection staff role:** login landed admin; sidebar only shows Dashboard/Appointments/Sample Collections; `/admin/payments` shows “Access denied”; `/admin/appointments/{notOwn}` shows “You can only view appointments assigned to you.”; appointment list 4 own rows; sample update modal only offered `not_collected` / `rescheduled`; update persisted with note.
 - **CRM pages:** CRM Overview (8 stat cards, 3 charts, pipeline summary, upcoming follow-ups, recent leads), CRM Leads (filters, create modal, pagination), Lead Detail (timeline, schedule follow-up, log interaction, complete/delete activities, quick status, edit modal, convert to patient, book appointment link with preselected patient & lead banner), Follow-ups & Tasks (tabs Open/Overdue/Due today/Completed/All, complete/delete modals, search/filter/pagination); verified desktop and mobile (390px, no overflow).
 - **Illustration images:** cropped the supplied three-frame Diagnostics storyboard into `public/images/diagnostics/sample-collection-{prep,draw,tube}.jpg` (966×543 JPEG, 64–67 KB each) and used them in the home hero card, home-collection section, home-collection page and About page via a shared `IllustrativeImage` component. Browser-checked: images loaded at natural 966×543; home hero image eager-loaded, home-collection section lazy-loaded, About and Home Collection images visible; desktop screenshots reviewed; mobile 390×844 no horizontal overflow (`390/390`). Each image has an “Illustrative visual” tag and caption noting it is not an actual facility photograph; original storyboard preserved at `docs/brand/avinya-diagnostics-storyboard.jpg`.
+- **Hero redesign:** layered navy/orange/blue/green background with grid and ring decoration; pulsing eyebrow, gradient headline, enhanced search with popular test chips (CBC, HbA1c, Thyroid, Lipid Profile), Book/Track CTAs, 4 trust tiles, and a right-side collage (sample-collection imagery + overlapping thumbnail + floating white tracking card with 4 steps, 10-stage workflow, dynamic test-center count). Verified at 1366×900, 1024×800 (copy then visual, no overflow `1024/1024`) and 390×844 (`390/390`); no horizontal overflow; illustrative labels remain visible and not obscured.
 - **Roles & test centers:** Test Center account (center1) landed on `/admin/appointments` with only 11 center-North rows and restricted sidebar; Admin/CRM appointment list showed 3 centers with Test Center filter/column; Test Centers CRUD page rendered 3 rows + New/Edit modal; Staff & Users modal showed Test center select for Test Center role and Test center column in table; Admin Audit Logs opened while CRM/Test Center were denied; patient booking selected `Demo Test Center Central` and confirmation `TPL-2026-000037` saved with `test_center_id=2`; mobile Test Centers page `390/390`.
 - **Responsive:** 390×844 viewport — no horizontal overflow on Tests page (`scrollWidth == 390`); mobile hamburger opens 11-link drawer plus account/book actions; mobile home hero, test cards and admin stats stack cleanly (screenshots reviewed).
 
