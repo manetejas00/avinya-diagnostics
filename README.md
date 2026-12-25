@@ -55,7 +55,7 @@ avinya-diagnostics/
 │   ├── layouts/
 │   ├── context/ hooks/ lib/
 │   └── styles/
-├── public/                     # Static assets: favicon.png, robots.txt, brand/avinya-logo-*.png
+├── public/                     # Static assets: favicon.png, robots.txt, brand/avinya-logo-*.png, images/diagnostics/*.jpg
 ├── database/
 │   ├── schema.sql              # MySQL schema (includes CRM tables)
 │   ├── seeders.sql             # Fictional development/QA data (incl. 12 demo CRM leads, 25 activities)
@@ -165,6 +165,7 @@ Hostinger staging deploy: `deploy/deploy-hostinger-staging.sh` uploads the relea
   - `docs/brand/avinya-logo-original.png` — original 2048×2048 file preserved for reference
   - `public/favicon.png` — favicon generated from the logo
   - The repository originally contained only the upstream *DoctorOnCall* logo, which was removed with the doctor content; no replacement was fabricated. The Avinya Care Foundation logo is not used.
+- **Illustrative sample-collection imagery:** three frames cropped from the supplied Diagnostics storyboard (`docs/brand/avinya-diagnostics-storyboard.jpg`) into `public/images/diagnostics/sample-collection-prep.jpg`, `sample-collection-draw.jpg` and `sample-collection-tube.jpg` (966×543 each). Used on the home hero, home-collection section, home-collection page and About page. Every image carries an **“Illustrative visual”** tag and caption clarifying that it is not a photograph of an actual Avinya Diagnostics facility.
 - **Brand palette (from the logo):** orange `#f26b0f`, blue `#0b4ea2`, green `#3a9d32`, navy `#0b1c3f`, with warm off-white surfaces. These drive the CSS design tokens, page gradients, buttons, badges, charts and print templates.
 - Laboratory address/email are intentionally blank until confirmed by the business; admins can configure them in **Settings & Slots**, and blank values are hidden publicly.
 

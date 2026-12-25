@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { ArrowRight, CheckCircle2, ClipboardList, FileText, HeartPulse, ShieldCheck, Sparkles } from 'lucide-react';
 import { BRAND } from '../../lib/brand';
+import IllustrativeImage from '../../components/common/IllustrativeImage';
 
 export default function AboutPage() {
   return (
@@ -33,22 +34,29 @@ export default function AboutPage() {
               <Link to="/contact" className="btn btn-secondary">Contact us</Link>
             </div>
           </div>
-          <div className="panel">
-            <div className="panel-head"><h3>What guides our work</h3></div>
-            <div className="panel-body">
-              <ul className="info-list">
-                {[
-                  ['Patient dignity', 'Clear language, respectful communication and privacy-first records.'],
-                  ['Clinical precision', 'Structured workflows with defined sample and report stages.'],
-                  ['Accessibility', 'Responsive design so booking and tracking work on any device.'],
-                  ['Responsible information', 'We only publish verified facts about our services and contact details.'],
-                ].map(([title, text]) => (
-                  <li key={title} style={{ padding: '0.65rem 0', borderBottom: '1px dashed var(--line-soft)' }}>
-                    <div style={{ fontWeight: 700, fontSize: '0.92rem' }}>{title}</div>
-                    <div className="small-muted" style={{ marginTop: 2 }}>{text}</div>
-                  </li>
-                ))}
-              </ul>
+          <div className="stack">
+            <IllustrativeImage
+              src="/images/diagnostics/sample-collection-prep.jpg"
+              alt="Illustrative scene: a laboratory professional preparing a seated patient for blood sample collection."
+              caption="Illustrative scene — preparing for a blood sample collection. Not a photograph of an actual Avinya Diagnostics facility."
+            />
+            <div className="panel">
+              <div className="panel-head"><h3>What guides our work</h3></div>
+              <div className="panel-body">
+                <ul className="info-list">
+                  {[
+                    ['Patient dignity', 'Clear language, respectful communication and privacy-first records.'],
+                    ['Clinical precision', 'Structured workflows with defined sample and report stages.'],
+                    ['Accessibility', 'Responsive design so booking and tracking work on any device.'],
+                    ['Responsible information', 'We only publish verified facts about our services and contact details.'],
+                  ].map(([title, text]) => (
+                    <li key={title} style={{ padding: '0.65rem 0', borderBottom: '1px dashed var(--line-soft)' }}>
+                      <div style={{ fontWeight: 700, fontSize: '0.92rem' }}>{title}</div>
+                      <div className="small-muted" style={{ marginTop: 2 }}>{text}</div>
+                    </li>
+                  ))}
+                </ul>
+              </div>
             </div>
           </div>
         </div>

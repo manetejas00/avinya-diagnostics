@@ -3,6 +3,7 @@ import { ArrowRight, CalendarCheck, CheckCircle2, Clock, Home, MapPin, UserCheck
 import useApi from '../../hooks/useApi';
 import { ErrorState, LoadingState } from '../../components/common/States';
 import { formatCurrency } from '../../lib/api';
+import IllustrativeImage from '../../components/common/IllustrativeImage';
 
 export default function HomeCollectionPage() {
   const { data: meta } = useApi('/public/meta');
@@ -45,6 +46,13 @@ export default function HomeCollectionPage() {
                     <p className="card-desc">{text}</p>
                   </div>
                 ))}
+              </div>
+              <div style={{ marginTop: '1.2rem' }}>
+                <IllustrativeImage
+                  src="/images/diagnostics/sample-collection-draw.jpg"
+                  alt="Illustrative scene: a laboratory professional collecting a blood sample from a seated patient."
+                  caption="Illustrative scene — blood sample collection. Not a photograph of an actual Avinya Diagnostics facility."
+                />
               </div>
               <div className="panel" style={{ marginTop: '1.2rem' }}>
                 <div className="panel-head"><h3>Things to know</h3></div>

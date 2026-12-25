@@ -332,4 +332,75 @@ a.tab {
   }
 }
 
+/* Illustrative diagnostics imagery */
+.media-figure {
+  margin: 0;
+}
+
+.media-figure-img {
+  position: relative;
+  overflow: hidden;
+  border-radius: 16px;
+  border: 1px solid var(--line-soft);
+  background: var(--brand-navy);
+  box-shadow: var(--shadow-sm);
+}
+
+.media-figure-img img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.media-illustrative-tag {
+  position: absolute;
+  left: 10px;
+  bottom: 10px;
+  background: rgba(11, 28, 63, 0.8);
+  color: #fff;
+  font-size: 0.64rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  padding: 0.22rem 0.55rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  backdrop-filter: blur(4px);
+}
+
+.media-figure figcaption {
+  margin-top: 0.45rem;
+  font-size: 0.76rem;
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+.hero-card-media {
+  padding-top: 0;
+  overflow: hidden;
+}
+
+.hero-card-photo {
+  position: relative;
+  margin: 0 -1.4rem;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: var(--brand-navy);
+}
+
+.hero-card-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.hero-photo-note {
+  margin: 0.45rem 0 0;
+  font-size: 0.68rem;
+  color: #f0c9a8;
+  opacity: 0.92;
+}
+
 

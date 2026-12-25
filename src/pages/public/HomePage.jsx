@@ -19,6 +19,7 @@ import {
 } from 'lucide-react';
 import useApi from '../../hooks/useApi';
 import { ErrorState, LoadingState, SkeletonCards } from '../../components/common/States';
+import IllustrativeImage from '../../components/common/IllustrativeImage';
 import { BRAND } from '../../lib/brand';
 import { formatCurrency, formatDate } from '../../lib/api';
 
@@ -132,7 +133,18 @@ export default function HomePage() {
               <li><CheckCircle2 size={15} /> Secure report downloads</li>
             </ul>
           </div>
-          <aside className="hero-card" aria-label="How appointment tracking works">
+          <aside className="hero-card hero-card-media" aria-label="How appointment tracking works">
+            <div className="hero-card-photo">
+              <img
+                src="/images/diagnostics/sample-collection-tube.jpg"
+                alt="Illustrative scene: a laboratory professional holding a blood sample tube after collection."
+                loading="eager"
+                decoding="async"
+                fetchPriority="high"
+              />
+              <span className="media-illustrative-tag">Illustrative visual</span>
+            </div>
+            <p className="hero-photo-note">Illustrative scene — not a photograph of an actual facility.</p>
             <h3>How your appointment moves forward</h3>
             <ol className="hero-flow">
               {[
@@ -252,22 +264,29 @@ export default function HomePage() {
                   <Link to="/book" className="btn btn-primary">Book with home collection</Link>
                 </div>
               </div>
-              <div className="panel">
-                <div className="panel-head"><h3>What to expect</h3></div>
-                <div className="panel-body">
-                  <div className="timeline">
-                    {[
-                      ['Choose tests', 'Pick tests or a package that supports home collection.'],
-                      ['Pick date & time slot', 'Available slots are shown for your selected date.'],
-                      ['Share your address', 'Enter the address and any instructions for the collector.'],
-                      ['Track sample status', 'Follow collection, lab receipt and report progress online.'],
-                    ].map(([title, meta]) => (
-                      <div className="timeline-item" key={title}>
-                        <span className="timeline-dot" />
-                        <div className="timeline-title">{title}</div>
-                        <div className="timeline-meta">{meta}</div>
-                      </div>
-                    ))}
+              <div className="stack">
+                <IllustrativeImage
+                  src="/images/diagnostics/sample-collection-prep.jpg"
+                  alt="Illustrative scene: a laboratory professional preparing a seated patient for blood sample collection."
+                  caption="Illustrative scene — sample collection preparation. Not a photograph of an actual Avinya Diagnostics facility."
+                />
+                <div className="panel">
+                  <div className="panel-head"><h3>What to expect</h3></div>
+                  <div className="panel-body">
+                    <div className="timeline">
+                      {[
+                        ['Choose tests', 'Pick tests or a package that supports home collection.'],
+                        ['Pick date & time slot', 'Available slots are shown for your selected date.'],
+                        ['Share your address', 'Enter the address and any instructions for the collector.'],
+                        ['Track sample status', 'Follow collection, lab receipt and report progress online.'],
+                      ].map(([title, meta]) => (
+                        <div className="timeline-item" key={title}>
+                          <span className="timeline-dot" />
+                          <div className="timeline-title">{title}</div>
+                          <div className="timeline-meta">{meta}</div>
+                        </div>
+                      ))}
+                    </div>
                   </div>
                 </div>
               </div>

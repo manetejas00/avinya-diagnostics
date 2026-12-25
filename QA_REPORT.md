@@ -24,6 +24,7 @@
 | Seeder import (`database/seeders.sql`) | ✅ Pass — 32 users, 20 patients, 10 tests, 5 packages, 30 appointments, 24 sample collections, 15 reports, 30 payments/invoices, 12 CRM leads, 25 CRM activities |
 | Demo PDF generation | ✅ Pass — 12 dummy report files |
 | CRM module (schema/migrations, API, browser flows) | ✅ Pass — see §3.9 |
+| Illustration images (cropped storyboard, home/about/home-collection, desktop + mobile) | ✅ Pass — 3 images at 966×543 loaded, labelled “Illustrative visual”, mobile `390/390` no overflow |
 | PHP syntax lint (all backend files) | ✅ Pass (0 errors) |
 | REST API smoke + workflow tests | ✅ Pass |
 | Authentication & role/permission matrix | ✅ Pass |
@@ -148,9 +149,9 @@ For appointment 32 (`TPL-2026-000031`, 3 items, home collection):
 
 ### Production build
 `npm run build` succeeded (Vite 5.4.21) with route-level code splitting chunks after manualChunks:
-- `assets/index-*.css` ≈ 38.23 kB (gzip 8.13 kB)
+- `assets/index-*.css` ≈ 39.22 kB (gzip 8.35 kB)
 - `assets/react-vendor-*.js` ≈ 202.15 kB (gzip 68.15 kB)
-- `assets/index-*.js` ≈ 447.54 kB (gzip 90.30 kB)
+- `assets/index-*.js` ≈ 449.49 kB (gzip 90.82 kB)
 - `assets/charts-*.js` ≈ 413.04 kB (gzip 111.30 kB)
 No TypeScript/ESM import errors; all `lucide-react`/Recharts imports resolved.
 
@@ -161,6 +162,7 @@ No TypeScript/ESM import errors; all `lucide-react`/Recharts imports resolved.
 - **Admin:** login as `labadmin@demo...` landed `/admin`; dashboard rendered 11 stat cards + 6 chart panels from MySQL; appointments search found `TPL-2026-000031`; detail page: assigned agent via select, updated sample to collected, updated status to testing_in_progress, uploaded PDF via file input, verified, published, delivered; DB states confirmed at each step; invoice modal opened; payment modal opened and saved notes; receipt print button present; new appointment page created `TPL-2026-000032` via UI after duplicate error on same slot; staff users list (12); patients search + detail modal; tests new-test modal; samples view modal; settings → Time slots tab (6 rows) → New time slot modal; contact message modal; audit logs page; FAQs page; packages/categories pages; no console `[error]` entries observed in final checks (only earlier React Router future-flag warnings before enabling future flags).
 - **Collection staff role:** login landed admin; sidebar only shows Dashboard/Appointments/Sample Collections; `/admin/payments` shows “Access denied”; `/admin/appointments/{notOwn}` shows “You can only view appointments assigned to you.”; appointment list 4 own rows; sample update modal only offered `not_collected` / `rescheduled`; update persisted with note.
 - **CRM pages:** CRM Overview (8 stat cards, 3 charts, pipeline summary, upcoming follow-ups, recent leads), CRM Leads (filters, create modal, pagination), Lead Detail (timeline, schedule follow-up, log interaction, complete/delete activities, quick status, edit modal, convert to patient, book appointment link with preselected patient & lead banner), Follow-ups & Tasks (tabs Open/Overdue/Due today/Completed/All, complete/delete modals, search/filter/pagination); verified desktop and mobile (390px, no overflow).
+- **Illustration images:** cropped the supplied three-frame Diagnostics storyboard into `public/images/diagnostics/sample-collection-{prep,draw,tube}.jpg` (966×543 JPEG, 64–67 KB each) and used them in the home hero card, home-collection section, home-collection page and About page via a shared `IllustrativeImage` component. Browser-checked: images loaded at natural 966×543; home hero image eager-loaded, home-collection section lazy-loaded, About and Home Collection images visible; desktop screenshots reviewed; mobile 390×844 no horizontal overflow (`390/390`). Each image has an “Illustrative visual” tag and caption noting it is not an actual facility photograph; original storyboard preserved at `docs/brand/avinya-diagnostics-storyboard.jpg`.
 - **Responsive:** 390×844 viewport — no horizontal overflow on Tests page (`scrollWidth == 390`); mobile hamburger opens 11-link drawer plus account/book actions; mobile home hero, test cards and admin stats stack cleanly (screenshots reviewed).
 
 ## 5. Hostinger release simulation
