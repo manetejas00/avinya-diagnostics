@@ -88,4 +88,4 @@ Final documentation commit follows on `main`; merge/push commands and results ar
 
 - **Hostinger:** release package builds cleanly (`bash deploy/build-hostinger.sh`). No Hostinger credentials are available in this environment, so the live Hostinger deploy was not executed; migrations are ready for the staging deploy script.
 - **Staging URL:** `https://ethernet-guests-geographic-montreal.trycloudflare.com/` is a Cloudflare quick tunnel to the local dev servers; it served the updated build during browser QA (while the local machine/tunnel stay up).
-- **Merged & pushed:** `feat/pricing-homecollection-hero` fast-forward merged to `main` and pushed to `origin` (see roll-up at the end of QA_REPORT.md; if push failed due to credentials the result is documented there).
+- **Merged & pushed:** `feat/pricing-homecollection-hero` fast-forward merged to `main`; final commit `d49a1b1` was pushed to `origin main` (`34bae37..d49a1b1`, exit 0). The baseline is preserved on `checkpoint/pre-pricing-homecollection-hero`.

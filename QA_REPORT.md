@@ -122,5 +122,6 @@ Non-defect notes discovered while testing: `agent-browser` `find role button cli
 
 ## 10. Final Git status
 
-- Branch `main` fast-forwarded to include commits `a9247d6` → `8880203`, followed by the documentation commit (`docs: add implementation, QA and hero QA reports, screenshots and updated API docs`).
-- Push result to `origin main` is recorded in the implementation summary; credentials were never committed.
+- Branch `main` fast-forwarded to include commits `a9247d6` → `8880203`, followed by documentation commit `d49a1b1`.
+- **Pushed to `origin main`:** `34bae37..d49a1b1  main -> main` (exit 0). No force-push; checkpoint branch `checkpoint/pre-pricing-homecollection-hero` remains at the baseline `34bae37`.
+- Working tree clean; `.env` and other local secrets were never committed.
