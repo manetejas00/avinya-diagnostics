@@ -24,6 +24,7 @@ DROP TABLE IF EXISTS sample_tracking;
 DROP TABLE IF EXISTS laboratory_samples;
 DROP TABLE IF EXISTS sample_collections;
 DROP TABLE IF EXISTS collection_blocked_dates;
+DROP TABLE IF EXISTS test_imports;
 DROP TABLE IF EXISTS schema_migrations;
 DROP TABLE IF EXISTS appointment_status_history;
 DROP TABLE IF EXISTS appointment_tests;
@@ -198,6 +199,7 @@ CREATE TABLE tests (
   name VARCHAR(150) NOT NULL,
   description TEXT NULL,
   sample_type VARCHAR(100) NOT NULL,
+  sample_requirements TEXT NULL,
   preparation_instructions TEXT NULL,
   report_turnaround_hours INT UNSIGNED NOT NULL DEFAULT 24,
   price DECIMAL(10,2) NOT NULL DEFAULT 0.00,
@@ -452,6 +454,29 @@ CREATE TABLE schema_migrations (
   filename VARCHAR(190) NOT NULL,
   applied_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (filename)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Bulk diagnostic test import history (admin "Import Tests").
+CREATE TABLE test_imports (
+  id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  filename VARCHAR(255) NOT NULL,
+  file_type ENUM('csv','xlsx') NOT NULL,
+  uploaded_by_user_id INT UNSIGNED NULL,
+  duplicate_strategy ENUM('skip','update','new') NOT NULL DEFAULT 'skip',
+  total_rows INT UNSIGNED NOT NULL DEFAULT 0,
+  imported_count INT UNSIGNED NOT NULL DEFAULT 0,
+  updated_count INT UNSIGNED NOT NULL DEFAULT 0,
+  skipped_count INT UNSIGNED NOT NULL DEFAULT 0,
+  failed_count INT UNSIGNED NOT NULL DEFAULT 0,
+  status ENUM('processing','completed','partial','failed') NOT NULL DEFAULT 'processing',
+  summary JSON NULL,
+  errors JSON NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  completed_at DATETIME NULL,
+  PRIMARY KEY (id),
+  KEY idx_test_imports_user (uploaded_by_user_id),
+  KEY idx_test_imports_created (created_at),
+  CONSTRAINT fk_test_imports_user FOREIGN KEY (uploaded_by_user_id) REFERENCES users (id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE sample_tracking (

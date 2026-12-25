@@ -84,6 +84,7 @@ const routeTitles = [
   ['/admin/appointments/new', 'Create Appointment'],
   ['/admin/appointments/', 'Appointment Details'],
   ['/admin/appointments', 'Appointments'],
+  ['/admin/tests/import', 'Import Tests'],
   ['/admin/home-collections', 'Home Collections'],
   ['/admin/samples', 'Sample Collections'],
   ['/admin/reports', 'Reports'],

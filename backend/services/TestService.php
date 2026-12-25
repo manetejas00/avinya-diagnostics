@@ -74,7 +74,7 @@ class TestService
 
         $rows = Database::fetchAll(
             "SELECT t.id, t.category_id, c.name AS category_name, c.slug AS category_slug,
-                    t.code, t.name, t.description, t.sample_type, t.preparation_instructions,
+                    t.code, t.name, t.description, t.sample_type, t.sample_requirements, t.preparation_instructions,
                     t.report_turnaround_hours, t.price, t.standard_amount, t.discount_amount, t.discount_percent,
                     t.home_collection_available, t.is_popular
              FROM tests t
@@ -93,7 +93,7 @@ class TestService
     {
         $test = Database::fetchOne(
             "SELECT t.id, t.category_id, c.name AS category_name, c.slug AS category_slug,
-                    t.code, t.name, t.description, t.sample_type, t.preparation_instructions,
+                    t.code, t.name, t.description, t.sample_type, t.sample_requirements, t.preparation_instructions,
                     t.report_turnaround_hours, t.price, t.standard_amount, t.discount_amount, t.discount_percent,
                     t.home_collection_available, t.is_popular, t.status
              FROM tests t
@@ -393,17 +393,18 @@ class TestService
         $pricing = PricingService::storageColumns($computed);
 
         $id = Database::insert(
-            'INSERT INTO tests (category_id, code, name, description, sample_type, preparation_instructions,
+            'INSERT INTO tests (category_id, code, name, description, sample_type, sample_requirements, preparation_instructions,
                 report_turnaround_hours, price, net_amount, standard_amount, markup_percent, profit_amount,
                 profit_margin_percent, discount_amount, discount_percent, pricing_status,
                 home_collection_available, is_popular, status, created_at, updated_at)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW(), NOW())',
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW(), NOW())',
             [
                 (int) $input['category_id'],
                 $code,
                 $input['name'],
                 $input['description'] ?? null,
                 $input['sample_type'],
+                $input['sample_requirements'] ?? null,
                 $input['preparation_instructions'] ?? null,
                 (int) ($input['report_turnaround_hours'] ?? 24),
                 $pricing['price'],
@@ -441,7 +442,7 @@ class TestService
         $pricing = PricingService::storageColumns($computed);
 
         Database::execute(
-            'UPDATE tests SET category_id = ?, code = ?, name = ?, description = ?, sample_type = ?,
+            'UPDATE tests SET category_id = ?, code = ?, name = ?, description = ?, sample_type = ?, sample_requirements = ?,
                 preparation_instructions = ?, report_turnaround_hours = ?, price = ?, net_amount = ?, standard_amount = ?,
                 markup_percent = ?, profit_amount = ?, profit_margin_percent = ?, discount_amount = ?, discount_percent = ?,
                 pricing_status = ?, home_collection_available = ?, is_popular = ?, status = ?, updated_at = NOW()
@@ -452,6 +453,7 @@ class TestService
                 $input['name'] ?? $test['name'],
                 array_key_exists('description', $input) ? $input['description'] : $test['description'],
                 $input['sample_type'] ?? $test['sample_type'],
+                array_key_exists('sample_requirements', $input) ? $input['sample_requirements'] : ($test['sample_requirements'] ?? null),
                 array_key_exists('preparation_instructions', $input) ? $input['preparation_instructions'] : $test['preparation_instructions'],
                 (int) ($input['report_turnaround_hours'] ?? $test['report_turnaround_hours']),
                 $pricing['price'],

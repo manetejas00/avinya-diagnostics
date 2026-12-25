@@ -43,6 +43,7 @@ import AdminSamplesPage from './pages/admin/AdminSamplesPage';
 import AdminReportsPage from './pages/admin/AdminReportsPage';
 import AdminPaymentsPage from './pages/admin/AdminPaymentsPage';
 import AdminTestsPage from './pages/admin/AdminTestsPage';
+import AdminTestImportPage from './pages/admin/AdminTestImportPage';
 import AdminCategoriesPage from './pages/admin/AdminCategoriesPage';
 import AdminPackagesPage from './pages/admin/AdminPackagesPage';
 import AdminPatientsPage from './pages/admin/AdminPatientsPage';
@@ -141,6 +142,7 @@ export default function App() {
         <Route path="reports" element={<RequireAuth permission="reports.view"><AdminReportsPage /></RequireAuth>} />
         <Route path="payments" element={<RequireAuth permission="payments.view"><AdminPaymentsPage /></RequireAuth>} />
         <Route path="tests" element={<RequireAuth permission="tests.view"><AdminTestsPage /></RequireAuth>} />
+        <Route path="tests/import" element={<RequireAuth permission="tests.manage"><AdminTestImportPage /></RequireAuth>} />
         <Route path="pricing" element={<RequireAuth permission="pricing.view"><AdminPricingPage /></RequireAuth>} />
         <Route path="categories" element={<RequireAuth permission="tests.view"><AdminCategoriesPage /></RequireAuth>} />
         <Route path="packages" element={<RequireAuth permission="tests.view"><AdminPackagesPage /></RequireAuth>} />

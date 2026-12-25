@@ -49,5 +49,7 @@ return [
     'uploads' => [
         'max_report_bytes' => Env::int('MAX_REPORT_UPLOAD_BYTES', 5 * 1024 * 1024),
         'allowed_mimes' => ['application/pdf'],
+        'max_import_bytes' => Env::int('MAX_IMPORT_UPLOAD_BYTES', 5 * 1024 * 1024),
+        'max_import_rows' => Env::int('MAX_IMPORT_ROWS', 5000),
     ],
 ];

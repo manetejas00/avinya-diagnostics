@@ -424,3 +424,19 @@ Requires staff authentication. `crm.view` grants read access; `crm.manage` grant
 
 ### Notifications
 In-app notifications only (no email/SMS/WhatsApp provider is configured): booking confirmation, collector assignment (patient + collector), reschedule, status changes (includes on-the-way, arrived, sample collected, report ready) and cancellation.
+
+---
+
+## Update — 26 December 2026: bulk diagnostic test import
+
+Permissions: `GET template`, `GET history`, `GET {id}/errors` require `tests.manage`; `POST preview` and `POST import` require `tests.manage` **and** `pricing.manage` (admins only). Import is rate-limited to 30 / 10 min per admin.
+
+| Endpoint | Description |
+|---|---|
+| `GET /api/admin/tests/import/template?format=csv\|xlsx` | Download the import template (headers + `[EXAMPLE]` row; XLSX also has an Instructions sheet). |
+| `POST /api/admin/tests/import/preview` | Multipart `file` (.csv/.xlsx, max 5 MB / 5000 rows) + optional `mapping` (JSON field → column index or header name), `strategy` (`skip\|update\|new`), `update_fields` (JSON array), `confirm_pricing_update`, `confirm_new_duplicates`, `row_actions` (JSON `{row: skip\|update\|new}`). Read-only: returns headers, mapping, field list, summary counts, and every evaluated row (classification `valid\|review\|invalid\|duplicate`, errors, warnings, computed pricing, duplicate match, `resolved_action`, `final_code`). |
+| `POST /api/admin/tests/import` | Same multipart fields — confirms the import. Returns `import_id`, counts (imported/updated/skipped/failed/categories_created), status and error rows (first 200; full report downloadable). |
+| `GET /api/admin/tests/import/history?page=&per_page=` | Import history (id, filename, file_type, duplicate_strategy, uploaded_by_name, counts, status, dates, has_errors). |
+| `GET /api/admin/tests/import/{id}/errors` | Download the stored error/outcome report (CSV). |
+
+Rules: selling/discount are always recalculated by `PricingService` (uploaded values compared and ignored); missing Net Amount → incomplete inactive draft; missing Standard Amount → inactive draft; margin < 20% → invalid row; duplicates matched by Test Code then normalised Test Name (and in-file); `Update Existing Tests` only changes selected fields (empty cells never clear values; pricing fields require explicit confirmation); `Import as New` requires confirmation and suffixes colliding codes. New column `tests.sample_requirements` (nullable) is exposed on the public test detail. See `TEST_IMPORT_IMPLEMENTATION.md`.

@@ -97,6 +97,7 @@ class AdminTestController
             'name' => 'required|string|max:150',
             'description' => 'max:5000',
             'sample_type' => 'required|string|max:100',
+            'sample_requirements' => 'max:2000',
             'preparation_instructions' => 'max:5000',
             'report_turnaround_hours' => 'required|integer|min:1|max:720',
             'price' => 'numeric',

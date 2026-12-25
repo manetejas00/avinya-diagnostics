@@ -46,6 +46,9 @@ export default function TestDetailPage() {
                       <div className="card" style={{ padding: '0.9rem 1rem' }}>
                         <div className="small-muted"><FlaskConical size={14} style={{ verticalAlign: '-2px', marginRight: 4 }} />Sample type</div>
                         <div style={{ fontWeight: 700, marginTop: 3 }}>{test.sample_type}</div>
+                        {test.sample_requirements && (
+                          <div className="small-muted" style={{ marginTop: 4 }}>{test.sample_requirements}</div>
+                        )}
                       </div>
                       <div className="card" style={{ padding: '0.9rem 1rem' }}>
                         <div className="small-muted"><Clock size={14} style={{ verticalAlign: '-2px', marginRight: 4 }} />Expected turnaround</div>

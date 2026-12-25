@@ -102,6 +102,11 @@ $router->delete('/admin/categories/{id}', [AdminTestController::class, 'category
 $router->get('/admin/tests', [AdminTestController::class, 'tests']);
 $router->post('/admin/tests', [AdminTestController::class, 'testStore']);
 $router->post('/admin/tests/bulk-pricing', [AdminTestController::class, 'bulkPricing']);
+$router->get('/admin/tests/import/template', [AdminTestImportController::class, 'template']);
+$router->get('/admin/tests/import/history', [AdminTestImportController::class, 'history']);
+$router->post('/admin/tests/import/preview', [AdminTestImportController::class, 'preview']);
+$router->post('/admin/tests/import', [AdminTestImportController::class, 'import']);
+$router->get('/admin/tests/import/{id}/errors', [AdminTestImportController::class, 'errorReport']);
 $router->get('/admin/tests/{id}', [AdminTestController::class, 'testShow']);
 $router->put('/admin/tests/{id}', [AdminTestController::class, 'testUpdate']);
 $router->delete('/admin/tests/{id}', [AdminTestController::class, 'testDelete']);

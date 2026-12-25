@@ -80,7 +80,7 @@ class PricingService
             $status = $profitMargin >= self::MIN_PROFIT_MARGIN_PERCENT ? 'valid' : 'below_minimum_margin';
         }
 
-        if ($standard !== null && $standard > 0) {
+        if ($standard !== null && $standard > 0 && $selling > 0) {
             $discountAmount = round(max(0.0, $standard - $selling), 2);
             $discountPercent = round(($discountAmount / $standard) * 100, 2);
         }

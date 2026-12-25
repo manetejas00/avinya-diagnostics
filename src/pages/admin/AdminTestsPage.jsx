@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import toast from 'react-hot-toast';
-import { FlaskConical, Pencil, Plus, Search, Trash2 } from 'lucide-react';
+import { FlaskConical, Pencil, Plus, Search, Trash2, Upload } from 'lucide-react';
 import useApi from '../../hooks/useApi';
 import { useAuth } from '../../context/AuthContext';
 import api, { formatCurrency, getErrorMessage, getFieldErrors } from '../../lib/api';
@@ -18,6 +18,7 @@ const emptyTest = {
   name: '',
   description: '',
   sample_type: '',
+  sample_requirements: '',
   preparation_instructions: '',
   report_turnaround_hours: 24,
   net_amount: '',
@@ -35,6 +36,7 @@ export function CatalogueTabs({ active }) {
       <Link to="/admin/tests" className={`tab ${active === 'tests' ? 'active' : ''}`} style={{ textDecoration: 'none' }}>Lab Tests</Link>
       <Link to="/admin/packages" className={`tab ${active === 'packages' ? 'active' : ''}`} style={{ textDecoration: 'none' }}>Test Packages</Link>
       <Link to="/admin/categories" className={`tab ${active === 'categories' ? 'active' : ''}`} style={{ textDecoration: 'none' }}>Test Categories</Link>
+      <Link to="/admin/tests/import" className={`tab ${active === 'import' ? 'active' : ''}`} style={{ textDecoration: 'none' }}>Import Tests</Link>
     </div>
   );
 }
@@ -83,6 +85,7 @@ export default function AdminTestsPage() {
       name: test.name,
       description: test.description || '',
       sample_type: test.sample_type || '',
+      sample_requirements: test.sample_requirements || '',
       preparation_instructions: test.preparation_instructions || '',
       report_turnaround_hours: test.report_turnaround_hours,
       net_amount: test.net_amount ?? '',
@@ -151,6 +154,7 @@ export default function AdminTestsPage() {
         name: form.name.trim(),
         description: form.description.trim() || undefined,
         sample_type: form.sample_type.trim(),
+        sample_requirements: form.sample_requirements.trim() || undefined,
         preparation_instructions: form.preparation_instructions.trim() || undefined,
         report_turnaround_hours: Number(form.report_turnaround_hours),
         home_collection_available: form.home_collection_available ? 1 : 0,
@@ -200,6 +204,7 @@ export default function AdminTestsPage() {
           <p className="page-sub">Manage individual tests: prices, sample types, preparation instructions, turnaround time and availability.</p>
         </div>
         <div className="head-actions">
+          {canManage && <Link to="/admin/tests/import" className="btn btn-secondary"><Upload size={15} /> Import Tests</Link>}
           {canManage && <button type="button" className="btn btn-primary" onClick={openNew}><Plus size={15} /> New test</button>}
         </div>
       </div>
@@ -346,6 +351,11 @@ export default function AdminTestsPage() {
               <label htmlFor="t-sample">Sample type *</label>
               <input id="t-sample" name="sample_type" className={`input ${errors.sample_type ? 'has-error' : ''}`} value={form.sample_type} onChange={onChange} maxLength={100} placeholder="e.g. Blood (serum)" />
               {errors.sample_type && <span className="field-error">{errors.sample_type}</span>}
+            </div>
+            <div className="field">
+              <label htmlFor="t-sample-req">Sample requirements (optional)</label>
+              <input id="t-sample-req" name="sample_requirements" className={`input ${errors.sample_requirements ? 'has-error' : ''}`} value={form.sample_requirements} onChange={onChange} maxLength={2000} placeholder="e.g. 2 mL serum separator tube" />
+              {errors.sample_requirements && <span className="field-error">{errors.sample_requirements}</span>}
             </div>
             <div className="field">
               <label htmlFor="t-tat">Report turnaround (hours) *</label>

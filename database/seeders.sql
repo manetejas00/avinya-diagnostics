@@ -603,7 +603,7 @@ DROP TEMPORARY TABLE IF EXISTS seed_crm_activities;
 DROP TEMPORARY TABLE IF EXISTS seed_appts;
 
 -- ---------------------------------------------------------------------------
--- This schema.sql already includes migrations 001-006; record them as applied.
+-- This schema.sql already includes migrations 001-006 and 008; record them as applied.
 -- Migration 007 (price-list import) is applied separately on fresh installs.
 -- ---------------------------------------------------------------------------
 INSERT IGNORE INTO schema_migrations (filename) VALUES
@@ -612,4 +612,5 @@ INSERT IGNORE INTO schema_migrations (filename) VALUES
 ('2026_12_25_003_roles_test_centers.sql'),
 ('2026_12_25_004_pricing_fields.sql'),
 ('2026_12_25_005_home_collection.sql'),
-('2026_12_25_006_single_lab_removal.sql');
+('2026_12_25_006_single_lab_removal.sql'),
+('2026_12_25_008_test_import.sql');
