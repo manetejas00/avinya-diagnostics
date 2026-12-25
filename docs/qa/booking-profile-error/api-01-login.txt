@@ -1,0 +1,2 @@
+{"success":true,"message":"Signed in successfully.","data":{"user":{"id":13,"name":"Demo Patient 01","email":"patient1@demo.avinya.test","phone":"9000000101","role_id":6,"role_name":"patient","role_label":"Patient","is_demo":1,"status":"active","last_login_at":"2026-12-26 01:44:52","created_at":"2026-12-25 10:52:25","permissions":[],"patient_id":null},"token":"[REDACTED-64-hex]","token_expires_at":"2027-01-02 01:44:52"}}
+HTTP_STATUS:200

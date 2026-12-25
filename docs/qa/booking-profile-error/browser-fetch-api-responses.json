@@ -1,0 +1,22 @@
+{
+  "/api/patient/appointments": {
+    "body": "{\"success\":false,\"message\":\"Patient profile not found for this account.\"}",
+    "status": 404,
+    "statusText": "Not Found"
+  },
+  "/api/patient/notifications": {
+    "body": "{\"success\":true,\"message\":\"OK\",\"data\":{\"items\":[],\"unread_count\":0}}",
+    "status": 200,
+    "statusText": "OK"
+  },
+  "/api/patient/profile": {
+    "body": "{\"success\":false,\"message\":\"Patient profile not found for this account.\"}",
+    "status": 404,
+    "statusText": "Not Found"
+  },
+  "/api/patient/reports": {
+    "body": "{\"success\":false,\"message\":\"Patient profile not found for this account.\"}",
+    "status": 404,
+    "statusText": "Not Found"
+  }
+}

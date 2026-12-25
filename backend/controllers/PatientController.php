@@ -8,7 +8,7 @@ class PatientController
     private function context(): array
     {
         $user = Auth::requireRole(['patient']);
-        $patient = PatientService::getByUserId((int) $user['id']);
+        $patient = PatientService::ensureByUserId((int) $user['id']);
         return [$user, $patient];
     }
 

@@ -15,6 +15,7 @@ import {
   X,
 } from 'lucide-react';
 import api, { formatCurrency, formatDate, getErrorMessage, getFieldErrors, todayISO } from '../../lib/api';
+import { BRAND } from '../../lib/brand';
 import useApi from '../../hooks/useApi';
 import { ErrorState, LoadingState } from '../../components/common/States';
 import PriceBlock from '../../components/common/PriceBlock';
@@ -60,7 +61,7 @@ export default function BookAppointmentPage() {
   const [prefilling, setPrefilling] = useState(false);
 
   const { data: meta } = useApi('/public/meta');
-  const { data: profile } = useApi('/patient/profile');
+  const { data: profile, error: profileError } = useApi('/patient/profile');
 
   const slotsUrl = step >= 2 && date ? '/public/time-slots' : null;
   const {
@@ -238,7 +239,14 @@ export default function BookAppointmentPage() {
     } catch (error) {
       const errs = getFieldErrors(error);
       setFieldErrors(errs);
-      setFormError(getErrorMessage(error, 'Could not complete the booking.'));
+      const message = getErrorMessage(error, 'Could not complete the booking.');
+      const missingProfile =
+        error?.response?.status === 404 && message.includes('Patient profile not found');
+      setFormError(
+        missingProfile
+          ? `Your sign-in does not have a patient profile yet. Please sign out and use another account, or call ${BRAND.phone} for help.`
+          : message
+      );
       if (errs.time_slot_id || errs.appointment_date) {
         reloadSlots();
         setStep(2);
@@ -247,7 +255,7 @@ export default function BookAppointmentPage() {
       } else if (Object.keys(errs).some((key) => key.startsWith('address_') || key === 'contact_mobile' || key === 'alternate_mobile')) {
         setStep(2);
       }
-      toast.error(getErrorMessage(error, 'Could not complete the booking.'));
+      if (!missingProfile) toast.error(message);
     } finally {
       setSubmitting(false);
     }
@@ -709,7 +717,6 @@ export default function BookAppointmentPage() {
                     </div>
                     {fieldErrors.payment_method && <span className="field-error">{fieldErrors.payment_method}</span>}
 
-                    {formError && <div className="alert alert-error mt-2" role="alert">{formError}</div>}
                     {Object.keys(fieldErrors).filter((k) => fieldErrors[k]).length > 0 && (
                       <div className="alert alert-error mt-2">
                         <ul>
@@ -779,10 +786,16 @@ export default function BookAppointmentPage() {
                 <div className="row"><dt>Mobile</dt><dd>{profile?.mobile || '—'}</dd></div>
                 <div className="row"><dt>Email</dt><dd>{profile?.email || '—'}</dd></div>
               </div>
-              <p className="small-muted" style={{ marginTop: '0.8rem' }}>
-                Using the details saved in your patient profile. Update them from your{' '}
-                <Link to="/account/profile">profile page</Link>.
-              </p>
+              {profileError && !profile ? (
+                <p className="small-muted" style={{ marginTop: '0.8rem' }}>
+                  Patient details will appear here once your patient profile is available. For help, call {BRAND.phone}.
+                </p>
+              ) : (
+                <p className="small-muted" style={{ marginTop: '0.8rem' }}>
+                  Using the details saved in your patient profile. Update them from your{' '}
+                  <Link to="/account/profile">profile page</Link>.
+                </p>
+              )}
               <Link to="/cart" className="btn btn-ghost btn-sm btn-block" style={{ marginTop: '0.5rem' }}>
                 Back to cart
               </Link>

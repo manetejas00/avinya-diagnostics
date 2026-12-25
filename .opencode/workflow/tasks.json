@@ -219,6 +219,71 @@
       "assigned_agent": "tester sub-agent",
       "reviewing_agent": "website-cto",
       "status": "BACKLOG"
+    },
+    {
+      "id": "QA-AVINYA-BOOKING-01",
+      "title": "QA reproduce 'Patient profile not found for this account.' in booking flow",
+      "department": "22 Quality Assurance",
+      "assigned_agent": "functional-testing-engineer",
+      "reviewing_agent": "website-cto",
+      "status": "VERIFIED",
+      "evidence": "docs/qa/booking-profile-error/QA_REPORT.md; 01..05 screenshots, HAR, snapshots (HIGH severity reproduced; token hygiene redacted)"
+    },
+    {
+      "id": "QA-AVINYA-BOOKING-02",
+      "title": "QA API verification of profile-less patient accounts",
+      "department": "22 Quality Assurance",
+      "assigned_agent": "api-functional-tester + website-cto",
+      "reviewing_agent": "website-cto",
+      "status": "VERIFIED",
+      "evidence": "docs/qa/booking-profile-error/api-qa-report.md (20 profile-less patient users; login 200 patient_id:null; /patient/profile & /patient/appointments 404; /patient/notifications 200)"
+    },
+    {
+      "id": "QA-AVINYA-BOOKING-03",
+      "title": "Independent frontend root-cause and remediation review",
+      "department": "07 Frontend Engineering",
+      "assigned_agent": "frontend-code-reviewer",
+      "reviewing_agent": "website-cto",
+      "status": "VERIFIED",
+      "evidence": "docs/qa/booking-profile-error/code-review.md (HIGH; ignored /patient/profile error + late 404 at step 3 + no recovery path)"
+    },
+    {
+      "id": "IMP-AVINYA-BOOKING-04",
+      "title": "Backend account-derived patient profile provisioning",
+      "department": "09 Backend Engineering",
+      "assigned_agent": "api-engineer",
+      "reviewing_agent": "senior-engineering-reviewer",
+      "status": "VERIFIED",
+      "files": ["backend/services/PatientService.php", "backend/controllers/PatientController.php"],
+      "evidence": "php -l PASS; GET/POST /api/patient/* 200/422; 5 concurrent requests all 200 with 1 profile; staff 403; audit patient.profile_provisioned"
+    },
+    {
+      "id": "IMP-AVINYA-BOOKING-05",
+      "title": "Frontend booking error deduplication and copy hardening",
+      "department": "07 Frontend Engineering",
+      "assigned_agent": "frontend-integration-engineer",
+      "reviewing_agent": "senior-engineering-reviewer",
+      "status": "VERIFIED",
+      "files": ["src/pages/public/BookAppointmentPage.jsx"],
+      "evidence": "esbuild JSX parse PASS; npm run build PASS; single alert, no duplicate toast, BRAND.phone only"
+    },
+    {
+      "id": "REV-AVINYA-BOOKING-06",
+      "title": "Independent pre-push code review",
+      "department": "28 Independent Final Review",
+      "assigned_agent": "senior-engineering-reviewer",
+      "reviewing_agent": "website-cto",
+      "status": "VERIFIED",
+      "evidence": "APPROVE (no CRITICAL/HIGH); MEDIUM duplicate-key race fixed pre-push and verified with 5 concurrent requests"
+    },
+    {
+      "id": "QA-AVINYA-BOOKING-07",
+      "title": "Staging browser end-to-end booking verification and push",
+      "department": "22 Quality Assurance + website-cto",
+      "assigned_agent": "website-cto",
+      "reviewing_agent": "website-cto",
+      "status": "VERIFIED",
+      "evidence": "docs/qa/booking-profile-error/FIX_VERIFICATION.md; 06-staging-booking-confirmed.png; TPL-2026-000043 created then cleaned up (appointments=0)"
     }
   ]
 }

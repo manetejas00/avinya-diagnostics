@@ -4,16 +4,76 @@ declare(strict_types=1);
 
 class PatientService
 {
-    public static function getByUserId(int $userId): array
+    public static function findByUserId(int $userId): ?array
     {
-        $patient = Database::fetchOne(
+        return Database::fetchOne(
             'SELECT * FROM patients WHERE user_id = ? AND deleted_at IS NULL LIMIT 1',
             [$userId]
         );
+    }
+
+    public static function getByUserId(int $userId): array
+    {
+        $patient = self::findByUserId($userId);
         if ($patient === null) {
             throw new HttpException('Patient profile not found for this account.', 404);
         }
         return $patient;
+    }
+
+    public static function ensureByUserId(int $userId): array
+    {
+        $existing = self::findByUserId($userId);
+        if ($existing !== null) {
+            return $existing;
+        }
+
+        $user = Database::fetchOne(
+            "SELECT u.id, u.name, u.email, u.phone
+             FROM users u
+             JOIN roles r ON r.id = u.role_id
+             WHERE u.id = ? AND u.deleted_at IS NULL AND u.status = 'active' AND r.name = 'patient'
+             LIMIT 1",
+            [$userId]
+        );
+        $name = $user !== null ? trim((string) $user['name']) : '';
+        $phone = $user !== null ? trim((string) $user['phone']) : '';
+        if ($user === null || $name === '' || $phone === '') {
+            throw new HttpException('Patient profile not found for this account.', 404);
+        }
+
+        $email = isset($user['email']) && $user['email'] !== '' ? $user['email'] : null;
+
+        return Database::transaction(function () use ($userId, $name, $phone, $email): array {
+            $existing = self::findByUserId($userId);
+            if ($existing !== null) {
+                return $existing;
+            }
+
+            try {
+                $patientId = self::create([
+                    'full_name' => $name,
+                    'mobile' => $phone,
+                    'email' => $email,
+                ], $userId);
+            } catch (\PDOException $e) {
+                // Concurrent first requests may race on uq_patients_user; return the winner's row.
+                if (($e->errorInfo[1] ?? null) === 1062 || $e->getCode() === '23000') {
+                    $created = self::findByUserId($userId);
+                    if ($created !== null) {
+                        return $created;
+                    }
+                }
+                throw $e;
+            }
+            Audit::log($userId, 'patient.profile_provisioned', 'patients', $patientId);
+
+            $patient = self::getById($patientId);
+            if ($patient === null) {
+                throw new HttpException('Patient profile not found for this account.', 404);
+            }
+            return $patient;
+        });
     }
 
     public static function getById(int $id): ?array
