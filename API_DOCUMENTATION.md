@@ -1,0 +1,340 @@
+# API Documentation — Avinya Diagnostics Laboratory System
+
+**Base URL (development):** `/api` (Vite proxies to `http://127.0.0.1:8000/api`)  
+**Base URL (production):** `https://<your-domain>/api` (same origin as the React app)  
+**Content type:** `application/json` for requests and responses, except report upload (`multipart/form-data`), CSV export (`text/csv`) and report download (`application/pdf`).
+
+---
+
+## 1. Conventions
+
+### Response envelope
+
+Success:
+
+```json
+{ "success": true, "message": "OK", "data": { } }
+```
+
+Paginated lists:
+
+```json
+{
+  "success": true,
+  "message": "OK",
+  "data": {
+    "items": [],
+    "pagination": { "page": 1, "per_page": 15, "total": 30, "total_pages": 2 }
+  }
+}
+```
+
+Error:
+
+```json
+{ "success": false, "message": "Validation failed.", "errors": { "field": "Message" } }
+```
+
+Status codes: `200` OK, `201` Created, `204` CORS preflight, `400` bad request, `401` unauthenticated, `403` forbidden/inactive, `404` not found, `405` wrong method, `409` conflict (duplicate/capacity/state), `422` validation/business rule, `429` rate limited, `500` server error.
+
+### Authentication
+
+- `POST /auth/login` (or `/auth/register`) returns a 64-hex opaque bearer token.
+- Send `Authorization: Bearer <token>` on protected requests.
+- Only the SHA-256 hash of the token is stored (`auth_tokens.token_hash`). Tokens expire after `TOKEN_TTL_DAYS` (default 7 days), are revoked on logout and on password change/reset/deactivation.
+- Header-token authentication means no cookie-based CSRF vector; no session cookies are used.
+- `401` triggers the frontend to clear the local token and redirect to login.
+
+### Roles & permissions (seeded)
+
+| Role | Permissions |
+|---|---|
+| `super_admin` | All permissions |
+| `lab_admin` | dashboard.view, appointments.view/create/manage/assign/status/export, tests.view/manage, samples.view/assign/update, reports.view/manage/verify/publish, payments.view/manage, users.view/manage, patients.view/manage, settings.view/manage, contact.view/manage, audit.view |
+| `receptionist` | dashboard.view, appointments.view/create/manage/assign/status/export, tests.view, patients.view/manage, payments.view/manage, reports.view, contact.view |
+| `lab_technician` | dashboard.view, appointments.view/status, tests.view, samples.view/update, reports.view/manage/verify |
+| `collection_staff` | dashboard.view, appointments.view (own only), samples.view/update (own only; collected/not_collected/rescheduled only) |
+| `patient` | Ownership-scoped patient routes only (no admin permissions) |
+
+Permission codes: `dashboard.view`, `appointments.view`, `appointments.create`, `appointments.manage`, `appointments.assign`, `appointments.status`, `appointments.export`, `tests.view`, `tests.manage`, `samples.view`, `samples.assign`, `samples.update`, `reports.view`, `reports.manage`, `reports.verify`, `reports.publish`, `payments.view`, `payments.manage`, `users.view`, `users.manage`, `patients.view`, `patients.manage`, `settings.view`, `settings.manage`, `contact.view`, `contact.manage`, `audit.view`.
+
+### Rate limits (per IP / user, stored in `rate_limits`)
+
+| Action | Limit |
+|---|---|
+| Login | 5 attempts / 15 min per IP+email, 15 min block |
+| Register | 10 / 10 min per IP |
+| Public tracking | 30 / 5 min per IP |
+| Contact form | 5 / 10 min per IP |
+| Patient booking | 15 / 10 min per user |
+
+Blocked requests return `429` with `Retry-After` header.
+
+---
+
+## 2. Public endpoints
+
+### `GET /health`
+Checks API + DB connectivity. `200` with `{ status: "ok", time, php_version }`.
+
+### `GET /public/home`
+Homepage payload: `settings` (public whitelist), `categories`, `popular_tests` (up to 6), `packages` (up to 6 incl. items), `popular_packages`, `faqs` (up to 6).
+
+### `GET /public/categories`
+Active test categories with `test_count`.
+
+### `GET /public/tests`
+Query: `search`, `category` (id or slug), `popular=1`, `home_collection=1`, `sort=popular|name|price_asc|price_desc`, `page`, `per_page` (max 100, default 12). Returns active tests with category, sample type, preparation, turnaround hours, price, flags.
+
+### `GET /public/tests/{id}`
+Single active test with `packages` that include it. `404` if not found/inactive.
+
+### `GET /public/packages`
+Active packages with included `items` and `test_count`.
+
+### `GET /public/packages/{idOrSlug}`
+Active package detail by numeric ID or slug, with included item details.
+
+### `GET /public/faqs`
+Active FAQs ordered by `sort_order`.
+
+### `GET /public/time-slots?date=YYYY-MM-DD`
+Returns `date`, `is_past_date`, `daily_capacity`, `daily_booked`, `daily_remaining`, and active `slots` each with `max_appointments`, `booked`, `remaining`, `available` (false for past dates, full slots or when daily capacity reached).
+
+### `GET /public/meta`
+Status/label dictionaries for the UI: appointment statuses, tracking flow, sample statuses, lab sample statuses, report statuses, payment methods/statuses, collection methods, role labels, public settings.
+
+### `POST /public/contact`
+Body: `name`, `email`, optional `phone`, `subject`, `message` (10–3000 chars). Rate-limited. Stores in `contact_messages`; `201` on success.
+
+### `GET /public/track/{ref}?mobile={registeredMobile}`
+Public appointment tracking. Requires appointment reference and matching patient mobile (last 10 digits or full digits match). Rate-limited. Returns a privacy-limited payload: reference, patient name, tests, booking/appointment date, slot, collection method, status + label, last status timestamp, expected report availability (null if cancelled), cancellation reason (if cancelled), sample status, `report_available` boolean, 10-step `progress`, public `history` (status, label, timestamp — no internal notes). `404` on mismatch/not found.
+
+---
+
+## 3. Authentication endpoints
+
+### `POST /auth/register`
+Body: `name`, `email`, `mobile`, `password`, `password_confirmation`, optional `gender` (`male|female|other`), `date_of_birth` (YYYY-MM-DD). Creates a `patient` user + linked `patients` record, issues token. `201` returns `{ user, token, token_expires_at }`. Duplicate email → `422`.
+
+### `POST /auth/login`
+Body: `email`, `password`. Rate-limited per IP+email. On success updates `last_login_at`, issues token, returns user (with `permissions`, `patient_id` for patients), token, expiry. Invalid/unknown → `401`; inactive → `403`.
+
+### `POST /auth/logout` 🔒
+Revokes the current bearer token.
+
+### `GET /auth/me` 🔒
+Returns the current authenticated user with role, permissions, `patient_id`.
+
+### `POST /auth/change-password` 🔒
+Body: `current_password`, `password`, `password_confirmation`. Verifies current password, revokes all tokens, returns a fresh token and user payload.
+
+---
+
+## 4. Patient endpoints (`role: patient`; ownership enforced)
+
+All return `401` unauthenticated, `403` for non-patient roles, `404` when the record does not belong to the logged-in patient.
+
+| Method | Path | Description |
+|---|---|---|
+| GET | `/patient/profile` | Patient profile |
+| PUT | `/patient/profile` | Update name, mobile, email, gender, DOB, address, city, state, pincode. Email change also updates login email with uniqueness check. |
+| GET | `/patient/family-members` | List family members |
+| POST | `/patient/family-members` | Add (`full_name`, `relation`, optional gender/DOB/mobile) |
+| PUT | `/patient/family-members/{id}` | Update family member |
+| DELETE | `/patient/family-members/{id}` | Soft-delete family member |
+| GET | `/patient/appointments` | Own booking history; query `status`, `page`, `per_page` |
+| POST | `/patient/appointments` | Book appointment (see booking rules) |
+| GET | `/patient/appointments/{id}` | Full own appointment detail (tests, tracker, sample tracking, report, invoice, payments, history) |
+| POST | `/patient/appointments/{id}/cancel` | Cancel own appointment (only before sample collection starts; not when report ready/delivered). Optional `reason`. |
+| GET | `/patient/appointments/{id}/track` | Same full detail payload for tracking |
+| GET | `/patient/reports` | Own published/delivered reports with latest file metadata |
+| GET | `/patient/reports/{id}/download?file_id=` | Stream PDF (only own report with status `published`/`delivered`; defaults to latest version) |
+| GET | `/patient/invoices` | Own invoices, paginated (`page`, `per_page`) |
+| GET | `/patient/invoices/{id}` | Own invoice detail with items and payments |
+| GET | `/patient/payments` | Own payment records |
+| GET | `/patient/notifications` | Latest 50 notifications + `unread_count` |
+| POST | `/patient/notifications/{id}/read` | Mark one read |
+| POST | `/patient/notifications/read-all` | Mark all read |
+
+### Booking payload (`POST /patient/appointments` and admin equivalent)
+
+```json
+{
+  "appointment_date": "2026-12-26",
+  "time_slot_id": 1,
+  "collection_method": "home_collection",
+  "collection_address": "House/flat, street, city, state, pincode",
+  "special_instructions": "Optional",
+  "payment_method": "online",
+  "test_ids": [1, 2],
+  "package_ids": [1]
+}
+```
+
+Rules enforced server-side inside a transaction:
+
+1. Date must be today or future; slot must be active.
+2. Slot capacity: active (non-cancelled) appointments for date+slot < `time_slots.max_appointments`.
+3. Daily capacity: active appointments for date < `laboratory_settings.daily_capacity`.
+4. Duplicate prevention: same patient + date + slot + non-cancelled booking → `409`.
+5. At least one test/package; all selected items must exist, be active and not soft-deleted; max 30 tests + 10 packages.
+6. Home collection requires address, global `home_collection_enabled=1`, and every selected test/package to allow home collection.
+7. Total = sum of item prices + (`home_collection_charge` when home collection). Online payment is **simulated**: booking is created with payment status `paid` and a `SIM-<ref>` reference. Cash / Pay at Lab start as `pending`.
+8. Generates `TPL-YYYY-000001` from `appointment_sequences` (row-locked), creates snapshot rows in `appointment_tests`, status history, `sample_collections` + tracking (`pending`), invoice, payment, pending report record, and a patient notification.
+
+Admin manual booking additionally accepts `patient_id` **or** `patient: { full_name, mobile, email?, gender?, date_of_birth? }` (new patient created atomically with the booking).
+
+---
+
+## 5. Admin / laboratory staff endpoints
+
+All endpoints below require a staff role + the specific permission noted; for `collection_staff`, appointment/sample access is restricted to records assigned to that staff member.
+
+### Dashboard
+
+| Method | Path | Permission | Description |
+|---|---|---|---|
+| GET | `/admin/dashboard` | dashboard.view | Cards, charts and recent appointments from MySQL. Collection staff receive a role-scoped dashboard (assigned/pending/collected counts, collection status distribution, upcoming collections). General staff receive 11 cards + secondary stats + 6 chart series. |
+
+### Appointments
+
+| Method | Path | Permission | Description |
+|---|---|---|---|
+| GET | `/admin/appointments` | appointments.view | Paginated list. Query: `search` (ref/patient/mobile/email), `status`, `date`, `payment_status`, `collection_method`, `agent_id`, `test_id`, `test_search`, `page`, `per_page` |
+| POST | `/admin/appointments` | appointments.create | Create manual booking (existing or new patient) |
+| GET | `/admin/appointments/export` | appointments.export | CSV download of filtered appointments (UTF-8 BOM; same filters as list) |
+| GET | `/admin/appointments/{id}` | appointments.view | Full detail (items, progress, history, sample/tracking, lab sample, report + files, invoice, payments) |
+| PUT | `/admin/appointments/{id}` | appointments.manage | Edit/reschedule date, slot, collection method/address, instructions. Revalidates capacity/duplicates excluding self; syncs sample schedule if not yet collected. Disallowed for cancelled/delivered appointments. |
+| POST | `/admin/appointments/{id}/status` | appointments.status | Body: `status`, optional `note`. Validates gates and syncs operational records (see status rules). |
+| POST | `/admin/appointments/{id}/assign-agent` | appointments.assign | Body: `staff_id`, optional `note`. Updates appointment + sample staff, advances to `collection_agent_assigned` if earlier. |
+| POST | `/admin/appointments/{id}/cancel` | appointments.manage or appointments.status | Body: optional `reason`. Not allowed for report-ready/delivered; sets cancelled timestamp/reason; notifies patient. |
+| GET | `/admin/appointments/{id}/receipt` | appointments.view | Receipt data (detail payload) for print |
+| GET | `/admin/collection-staff` | appointments.view/assign or samples.view/assign | Active collection staff with upcoming count |
+
+#### Appointment status flow
+
+Ordered flow (`appointment_status_history` records every transition):
+
+`booking_confirmed` → `appointment_scheduled` → `collection_agent_assigned` → `sample_collection_pending` → `sample_collected` → `sample_received` → `testing_in_progress` → `quality_check` → `report_ready` → `report_delivered`; plus `cancelled`.
+
+Server-side gates and sync:
+
+- `collection_agent_assigned` requires a collection agent on the appointment.
+- `report_ready` requires a report file and report status `verified`/`published`/`delivered`; if `verified`, it is published automatically at that moment.
+- `report_delivered` requires a report file and status `published`/`delivered`; a `published` report is marked delivered automatically.
+- Cancelled appointments cannot be edited/assigned/updated; appointments with report ready/delivered cannot be cancelled.
+- Status updates sync: sample status assigned/pending/collected/received_at_lab (forward-only), lab sample status received/processing/quality_check/completed, report publication/delivery where relevant; each transition appends status history + patient notification + audit log.
+
+### Patients
+
+| Method | Path | Permission |
+|---|---|---|
+| GET | `/admin/patients` | patients.view (query `search`, `page`, `per_page`; includes appointment_count) |
+| POST | `/admin/patients` | patients.manage |
+| GET | `/admin/patients/{id}` | patients.view (with appointments + family members) |
+| PUT | `/admin/patients/{id}` | patients.manage |
+
+### Test catalogue
+
+| Method | Path | Permission |
+|---|---|---|
+| GET | `/admin/categories` | tests.view |
+| POST | `/admin/categories` | tests.manage |
+| PUT / DELETE | `/admin/categories/{id}` | tests.manage (delete blocked if tests exist) |
+| GET | `/admin/tests` | tests.view (query `search`, `category_id`, `status`, `page`, `per_page`) |
+| POST | `/admin/tests` | tests.manage |
+| GET / PUT / DELETE | `/admin/tests/{id}` | tests.view / tests.manage / tests.manage (delete blocked if in active package) |
+| GET | `/admin/packages` | tests.view |
+| POST | `/admin/packages` | tests.manage (`test_ids` array) |
+| GET / PUT / DELETE | `/admin/packages/{id}` | tests.view / tests.manage / tests.manage |
+| GET | `/admin/time-slots` | settings.view |
+| POST | `/admin/time-slots` | settings.manage (`label`, `start_time`, `end_time`, `max_appointments`, `status`, `sort_order`) |
+| PUT / DELETE | `/admin/time-slots/{id}` | settings.manage (delete blocked if appointments reference slot) |
+
+Test fields: `category_id`, `code` (unique, alphanumeric/dash/underscore), `name`, `description`, `sample_type`, `preparation_instructions`, `report_turnaround_hours` (1–720), `price` (0–1,000,000), `home_collection_available`, `is_popular`, `status`. Package fields: `name`, `slug`, `description`, `price`, `report_turnaround_hours`, `home_collection_available`, `is_popular`, `status`, `test_ids`.
+
+### Sample collections
+
+| Method | Path | Permission | Description |
+|---|---|---|---|
+| GET | `/admin/samples` | samples.view | Paginated list. Query: `search`, `status`, `date`, `date_from`, `date_to`, `staff_id`, `collection_method`, `page`, `per_page`. Collection staff see only their own. |
+| GET | `/admin/samples/{id}` | samples.view | Detail with tracking history, appointment status, lab sample status, tests. Collectors: own only. |
+| POST | `/admin/samples/{id}/assign` | samples.assign | Body: `staff_id`, optional `note`; delegates to assignment flow |
+| POST | `/admin/samples/{id}/status` | samples.update | Body: `status`, optional `note`. Collection statuses: `assigned`, `pending`, `collected`, `not_collected`, `rescheduled`, `received_at_lab`. Collection staff: own samples only and only `collected`, `not_collected`, `rescheduled`. Mapped statuses advance appointment forward (`collected`→sample_collected, `received_at_lab`→sample_received, etc.) and record sample tracking. |
+
+### Reports
+
+| Method | Path | Permission | Description |
+|---|---|---|---|
+| GET | `/admin/reports` | reports.view | Paginated list; query `search`, `status`, `date_from`, `date_to`, `page`, `per_page` |
+| GET | `/admin/reports/{id}` | reports.view | Detail + file version history + items |
+| POST | `/admin/reports/{id}/upload` | reports.manage | `multipart/form-data` field `file` — PDF only, max 5 MB, validated by extension, size and `finfo` MIME. New version inserted; status becomes `uploaded`; verification/publication reset; if appointment was report_ready/delivered it returns to `quality_check` (delivered reports are locked). |
+| POST | `/admin/reports/{id}/verify` | reports.verify | Only `uploaded` → `verified` (requires file, non-cancelled appointment) |
+| POST | `/admin/reports/{id}/publish` | reports.publish | Only `verified` → `published`; advances appointment to `report_ready` + notifies patient |
+| POST | `/admin/reports/{id}/deliver` | reports.publish | Only `published` → `delivered`; advances appointment to `report_delivered` + notifies patient |
+| GET | `/admin/reports/{id}/download` | reports.view | Download latest PDF file |
+| GET | `/admin/reports/{id}/files/{fileId}/download` | reports.view | Download specific file version |
+
+All report actions are audited (`report.uploaded`, `report.verified`, `report.published`, `report.delivered`, `report.downloaded`).
+
+### Payments & invoices
+
+| Method | Path | Permission | Description |
+|---|---|---|---|
+| GET | `/admin/payments` | payments.view | Paginated; query `search`, `status`, `method`, `date_from`, `date_to`, `page`, `per_page` |
+| PUT | `/admin/payments/{id}` | payments.manage | Body: `amount`, `method` (`cash|online|pay_at_lab`), `status` (`pending|paid|refunded`), optional `reference`, `notes`. Refunded payments cannot be re-paid. Syncs appointment payment method/status + invoice status; sets `paid_at`; notifies patient on status change; audited. |
+| GET | `/admin/invoices` | payments.view | Paginated; query `search`, `status`, `page`, `per_page` |
+| GET | `/admin/invoices/{id}` | payments.view | Invoice sheet with items + payments |
+
+### Users & roles
+
+| Method | Path | Permission | Description |
+|---|---|---|---|
+| GET | `/admin/users` | users.view | Paginated staff users (excludes patient role); query `search`, `role_id`, `role`, `status`, `page`, `per_page` |
+| POST | `/admin/users` | users.manage | Create staff user: `name`, `email`, `phone`, `password`, `password_confirmation`, `role_id`, `status`. Creating a `collection_staff` also creates a collection staff profile. Only Super Admin can create/modify super_admin/lab_admin accounts. |
+| PUT | `/admin/users/{id}` | users.manage | Update name/email/phone/role/status. Cannot change own role/deactivate self; last active Super Admin protected; role change to/from collection_staff syncs profile; deactivation revokes tokens. |
+| DELETE | `/admin/users/{id}` | users.manage | Soft delete + revoke tokens (cannot delete self; last Super Admin protected) |
+| POST | `/admin/users/{id}/reset-password` | users.manage | Body: `password`, `password_confirmation`; revokes user tokens |
+| GET | `/admin/roles` | users.view | Roles with permissions (code + label) |
+
+### Settings, FAQs, contact, audit
+
+| Method | Path | Permission | Description |
+|---|---|---|---|
+| GET | `/admin/settings` | settings.view | Editable settings with types |
+| PUT | `/admin/settings` | settings.manage | Body fields: `lab_name`, `slogan`, `contact_phone`, `instagram_url`, `facebook_url`, `lab_address`, `lab_email`, `daily_capacity` (1–1000), `home_collection_enabled`, `home_collection_charge` (≥0), `cancellation_policy`, `report_note`. Validated (URLs, email, capacity, charge). |
+| GET | `/admin/contact-messages` | contact.view | Paginated; query `search`, `status` (`new|read|resolved`) |
+| PUT | `/admin/contact-messages/{id}` | contact.manage | Body: `status` |
+| GET | `/admin/faqs` | settings.view | All FAQs |
+| POST | `/admin/faqs` | settings.manage | Create (`question`, `answer`, `category`, `sort_order`, `status`) |
+| PUT / DELETE | `/admin/faqs/{id}` | settings.manage | Update / delete |
+| GET | `/admin/audit-logs` | audit.view | Paginated audit entries; query `action` (substring), `entity_type`, `page`, `per_page` |
+
+Dashboard chart payload keys: `daily_bookings` (last 14 days), `weekly_bookings` (last 8 ISO weeks), `monthly_bookings` (last 12 months), `status_distribution`, `popular_tests` (top 8), `revenue_monthly` (last 12 months paid totals). All values are aggregated from MySQL via PHP (never hardcoded).
+
+---
+
+## 6. Status reference
+
+- **Appointment:** `booking_confirmed`, `appointment_scheduled`, `collection_agent_assigned`, `sample_collection_pending`, `sample_collected`, `sample_received`, `testing_in_progress`, `quality_check`, `report_ready`, `report_delivered`, `cancelled`
+- **Sample collection:** `assigned`, `pending`, `collected`, `not_collected`, `rescheduled`, `received_at_lab`
+- **Laboratory sample:** `pending`, `received`, `processing`, `quality_check`, `completed`
+- **Report:** `pending`, `uploaded`, `verified`, `published`, `delivered`
+- **Payment:** methods `cash`, `online`, `pay_at_lab`; statuses `pending`, `paid`, `refunded`
+- **Collection method:** `lab_visit`, `home_collection`
+
+---
+
+## 7. Security summary
+
+- Passwords hashed with bcrypt (`password_hash`), never stored or logged in plaintext.
+- Bearer tokens are random 256-bit values; only SHA-256 hashes stored; expiry + revocation.
+- Rate limiting on login/register/tracking/contact/booking.
+- All SQL uses PDO prepared statements; no user input interpolated into SQL (only validated ints used for LIMIT/OFFSET).
+- Validation via central `Validator` + business rules in services; field-level error responses.
+- Upload validation: PDF extension + MIME (`finfo`) + size limit; randomized file names; stored privately; served only through authorised download endpoints.
+- Authorization enforced in PHP on every protected route (role + permission + resource ownership); collection staff scoping enforced in queries and services.
+- Audit logging for sensitive actions; generic production errors (`APP_DEBUG=false`); logs stored server-side.
+- CORS only enabled for configured dev origins; production is same-origin (no cross-origin requirement).
+- No live payment integration or credentials; online payment is explicitly simulated and labelled as such in the UI and seed data.

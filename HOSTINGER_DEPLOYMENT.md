@@ -1,0 +1,168 @@
+# Hostinger Deployment Guide — Avinya Diagnostics
+
+This application is built for **Hostinger shared hosting (Apache + PHP 8.2+ + MySQL)**. React is compiled into static assets and the API is plain PHP — **no Node.js process, Docker, Redis, Composer, or VPS is required in production**.
+
+---
+
+## 1. What gets deployed
+
+Running the release script produces:
+
+```
+hostinger-release/
+├── .env.example              # -> copy to .env (outside public_html) and fill in credentials
+├── README_RELEASE.txt
+├── schema.sql                # MySQL schema (import first)
+├── seeders.sql               # Fictional demo data (development/QA only; optional)
+├── storage/                  # PRIVATE uploads (outside public_html)
+│   ├── reports/
+│   └── tmp/
+└── public_html/              # <- upload the CONTENTS of this folder into public_html/
+    ├── index.html            # React production entry
+    ├── assets/               # compiled CSS/JS chunks (Vite)
+    ├── favicon.svg, robots.txt
+    ├── .htaccess             # SPA fallback + /api passthrough
+    └── api/                  # Core PHP REST API
+        ├── index.php         # front controller
+        ├── .htaccess         # API rewrite + protection of sensitive folders/files
+        ├── config/ controllers/ services/ helpers/ routes/ database/
+        ├── resources/demo/    # dummy PDF template
+        └── logs/             # PHP error/app logs (writable)
+```
+
+## 2. Build the release
+
+```bash
+npm install
+bash deploy/build-hostinger.sh
+```
+
+This runs `npm run build` and assembles `hostinger-release/`. You can also upload `dist/` contents manually if you prefer.
+
+## 3. Create the MySQL database
+
+1. Hostinger hPanel → **Databases → MySQL Databases** → create a database and MySQL user (note: DB name, DB user, password, host — usually `localhost` or the value shown in hPanel).
+2. Open **phpMyAdmin** for the database.
+3. Import `schema.sql` (from the release folder).
+4. **Demo/QA only:** import `seeders.sql` to populate fictional demo data and accounts. Before any real production use, remove/replace demo accounts and records; never publish demo credentials.
+5. Generate the dummy report files for seeded reports (optional for unseeded production):
+   - If you have SSH/terminal access: upload `backend/scripts/generate_demo_pdfs.php` temporarily or run it locally against the same DB and copy the resulting PDFs into `storage/reports/`.
+   - For seeded QA without SSH: the seeded report files are dummy PDFs; you can omit them (downloads will return "file not available") or upload PDFs through the Admin → Reports screen after deployment.
+
+## 4. Upload files
+
+Using Hostinger **File Manager** or SFTP:
+
+1. Upload the **contents of `public_html/`** into your Hostinger `public_html/` directory (`public_html/index.html`, `public_html/assets/`, `public_html/.htaccess`, `public_html/api/`).
+2. Create a `storage` folder **one level above `public_html`** (e.g., `/home/uXXXXXXX/storage`) with subfolders `storage/reports/` and `storage/tmp/`. Upload the release's `storage/` contents there, OR simply rely on the config default (see step 5).
+3. Copy `.env.example` to `.env` **one level above `public_html`** (e.g., `/home/uXXXXXXX/.env`) and edit it. Do **not** place `.env` inside `public_html/`.
+
+If your account layout does not allow files above `public_html`, use the explicit `APP_ENV_FILE` or `STORAGE_PATH` variables, or place `.env` in `public_html/api/.env` (the API `.htaccess` denies direct web access to dot-files). The loader order is:
+
+1. `APP_ENV_FILE` (explicit path)
+2. `<account>/.env` (two levels above `public_html/api` — recommended)
+3. `public_html/.env` (one level above `api`)
+4. `public_html/api/.env`
+
+## 5. Configure `.env` (production example)
+
+```env
+APP_ENV=production
+APP_DEBUG=false
+APP_TIMEZONE=Asia/Kolkata
+
+DB_HOST=localhost
+DB_PORT=3306
+DB_NAME=uXXXXXXX_avinya
+DB_USER=uXXXXXXX_avinya
+DB_PASS=your-strong-password
+
+# Optional. Leave blank to auto-use <account>/storage when API lives in public_html/api.
+# Set explicitly if your layout differs:
+# STORAGE_PATH=/home/uXXXXXXX/storage
+
+TOKEN_TTL_DAYS=7
+
+# Production is same-origin; CORS list can be left empty or set to your HTTPS domain.
+CORS_ALLOWED_ORIGINS=
+
+MAX_REPORT_UPLOAD_BYTES=5242880
+```
+
+When `STORAGE_PATH` is blank and the API is located at `<account>/public_html/api`, config automatically selects `<account>/storage`. This keeps uploaded reports outside the public web root.
+
+## 6. Permissions
+
+- Directories: `755`; files: `644`.
+- Ensure these are writable by PHP:
+  - `<account>/storage/reports` and `<account>/storage/tmp` (private report storage)
+  - `public_html/api/logs` (application/PHP error logs)
+- If using Hostinger File Manager, set folder permissions to `755` (or `775` on some accounts).
+
+## 7. Apache rewrite configuration
+
+### `public_html/.htaccess`
+- Serves `/api/*` through the PHP API directory.
+- Serves existing static files/directories directly.
+- Falls back all other requests to `index.html` so React Router deep links (`/tests`, `/admin/appointments/12`, `/account/reports`) work on refresh.
+- Denies dot-files.
+
+### `public_html/api/.htaccess`
+- Routes non-file requests to `index.php` (front controller).
+- Blocks direct access to `storage/`, `scripts/`, `logs/`, `config/`, `database/`, dotfiles, `.sql`, `.log`, `.md`, `composer.*`, `package.json`.
+
+> `mod_rewrite` is enabled by default on Hostinger. If `AllowOverride` is restricted, use Hostinger's panel or contact support; Hostinger shared plans normally support `.htaccess`.
+
+## 8. HTTPS & environment
+
+- Enable free **SSL** in Hostinger hPanel (Let's Encrypt) and enforce HTTPS redirect.
+- Set `APP_ENV=production` and `APP_DEBUG=false` so errors are never exposed to visitors.
+- Confirm `config('app.env')`/storage paths via a quick `/api/health` call (returns JSON, no secrets).
+
+## 9. Post-deployment verification checklist
+
+1. Open `https://yourdomain.com/` — homepage loads with tests/packages from MySQL.
+2. Refresh a deep link such as `/tests`, `/track`, `/admin` — SPA fallback works (no Apache 404).
+3. `https://yourdomain.com/api/health` → `{ "success": true, ... }`.
+4. Public pages: Tests, Packages, FAQs, Contact (submit a message), Track Appointment.
+5. Register a patient → login → book an appointment → see it in patient dashboard.
+6. Admin login → Dashboard stats and charts update from MySQL; appointments, samples, reports, payments, tests, staff, settings screens work.
+7. Upload a small PDF report, verify, publish; log in as the patient and download it.
+8. Confirm the uploaded file is **not** publicly reachable (e.g. `https://yourdomain.com/api/storage/reports/...` must be 403/404).
+9. Settings → change daily capacity or slot label and save.
+10. Check `public_html/api/logs/` for errors; confirm no stack traces are shown to visitors.
+11. Do **not** use demo credentials on production.
+
+## 10. Updating the application later
+
+1. Run `bash deploy/build-hostinger.sh` locally.
+2. Upload the new `public_html/` contents (preserve `.env` and `storage/`).
+3. If schema changed, apply the migration SQL via phpMyAdmin.
+4. Clear any Hostinger/CDN caching if enabled (Hostinger has "Cache Manager" for static caching; exclude `/api/*`).
+
+## 11. Backups
+
+- Use Hostinger hPanel backups for files + database; additionally export MySQL periodically via phpMyAdmin.
+- Keep `<account>/storage/reports` and `<account>/.env` backed up separately (never in a public web folder).
+
+## 12. Troubleshooting
+
+| Symptom | Check |
+|---|---|
+| `/api/health` returns 404 | Confirm `public_html/api/index.php` and both `.htaccess` files uploaded; `mod_rewrite` enabled; `AllowOverride` allows rewrite |
+| 500 + "Database connection failed" | DB credentials/host in `.env`; MySQL user has privileges on the DB; `pdo_mysql` extension enabled |
+| API calls return HTML/404 under `/api` | Root `.htaccess` missing or its `RewriteRule ^api(/.*)?$ - [L]` line removed; API `.htaccess` missing |
+| Refreshing `/tests` or `/admin` shows Apache 404 | Root `.htaccess` SPA fallback missing |
+| Report upload fails | PHP upload limits (`upload_max_filesize`, `post_max_size` ≥ 5 MB), `storage/reports` writable, `fileinfo` extension enabled |
+| Report uploads succeed but download 404 | Files missing in `STORAGE_PATH/reports`; check `STORAGE_PATH` value and permissions |
+| Login loops / 401 after deploy | Token storage is browser localStorage; confirm site is HTTPS and API same origin; check `APP_ENV=production` cookies not relevant |
+| CSS/JS stale after update | Hostinger static cache; purge cache; assets are content-hashed by Vite |
+| Emails not sent | This build uses in-app notifications only; no email/SMS service is configured |
+
+## 13. Hosting requirements summary
+
+- PHP **8.2 or newer** with `pdo_mysql`, `fileinfo`, `mbstring`, `json` (enabled by default on Hostinger).
+- MySQL 8.x (or MariaDB 10.4+ with InnoDB, utf8mb4).
+- Apache with `mod_rewrite` and `.htaccess` support.
+- Writable `storage/` + `api/logs/` folders.
+- No Node.js daemon, Docker, Redis, Composer, or VPS required in production.
