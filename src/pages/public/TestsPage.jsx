@@ -1,0 +1,159 @@
+import { useEffect, useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
+import { Clock, FlaskConical, Home, Search } from 'lucide-react';
+import useApi from '../../hooks/useApi';
+import { EmptyState, ErrorState, LoadingState } from '../../components/common/States';
+import Pagination from '../../components/common/Pagination';
+import { formatCurrency } from '../../lib/api';
+
+export default function TestsPage() {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const searchParam = searchParams.get('search') || '';
+  const categoryParam = searchParams.get('category') || '';
+  const sortParam = searchParams.get('sort') || 'popular';
+  const pageParam = Math.max(1, Number(searchParams.get('page') || 1));
+
+  const [searchInput, setSearchInput] = useState(searchParam);
+
+  useEffect(() => {
+    setSearchInput(searchParam);
+  }, [searchParam]);
+
+  const { data: categories } = useApi('/public/categories');
+  const { data, loading, error, reload } = useApi('/public/tests', {
+    search: searchParam,
+    category: categoryParam,
+    sort: sortParam,
+    page: pageParam,
+    per_page: 9,
+  });
+
+  const setParam = (key, value) => {
+    const next = new URLSearchParams(searchParams);
+    if (value) next.set(key, value);
+    else next.delete(key);
+    if (key !== 'page') next.delete('page');
+    setSearchParams(next, { replace: true });
+  };
+
+  const onSearchSubmit = (e) => {
+    e.preventDefault();
+    setParam('search', searchInput.trim());
+  };
+
+  return (
+    <div>
+      <section className="page-hero">
+        <div className="container">
+          <div className="breadcrumb"><Link to="/">Home</Link> / <span>Individual Lab Tests</span></div>
+          <h1>Individual lab tests</h1>
+          <p>Search pathology tests by name or category, review sample and preparation details, and book an appointment online.</p>
+        </div>
+      </section>
+
+      <section className="section">
+        <div className="container">
+          <div className="panel mb-2">
+            <div className="panel-body">
+              <form className="filters-row" onSubmit={onSearchSubmit}>
+                <div className="search-box" style={{ flex: '1 1 280px' }}>
+                  <Search size={16} />
+                  <input
+                    className="input"
+                    type="search"
+                    value={searchInput}
+                    onChange={(e) => setSearchInput(e.target.value)}
+                    placeholder="Search by test name, code or description…"
+                    aria-label="Search tests"
+                  />
+                </div>
+                <div className="field">
+                  <label htmlFor="tests-category" className="field-label">Category</label>
+                  <select
+                    id="tests-category"
+                    className="select"
+                    value={categoryParam}
+                    onChange={(e) => setParam('category', e.target.value)}
+                  >
+                    <option value="">All categories</option>
+                    {(categories || []).map((cat) => (
+                      <option key={cat.id} value={cat.slug}>{cat.name}</option>
+                    ))}
+                  </select>
+                </div>
+                <div className="field">
+                  <label htmlFor="tests-sort" className="field-label">Sort by</label>
+                  <select id="tests-sort" className="select" value={sortParam} onChange={(e) => setParam('sort', e.target.value === 'popular' ? '' : e.target.value)}>
+                    <option value="popular">Popular first</option>
+                    <option value="name">Name (A–Z)</option>
+                    <option value="price_asc">Price: low to high</option>
+                    <option value="price_desc">Price: high to low</option>
+                  </select>
+                </div>
+                <button type="submit" className="btn btn-primary">Search</button>
+                {(searchParam || categoryParam) && (
+                  <button type="button" className="btn btn-ghost" onClick={() => setSearchParams({}, { replace: true })}>
+                    Clear filters
+                  </button>
+                )}
+              </form>
+            </div>
+          </div>
+
+          {loading && <LoadingState label="Loading tests…" />}
+          {error && <ErrorState error={error} onRetry={reload} />}
+          {!loading && !error && data && (
+            <>
+              <div className="toolbar">
+                <span className="result-count">
+                  {data.pagination.total} {data.pagination.total === 1 ? 'test' : 'tests'} found
+                  {searchParam ? ` for “${searchParam}”` : ''}.
+                </span>
+              </div>
+              {data.items.length === 0 ? (
+                <EmptyState
+                  title="No tests match your filters"
+                  message="Try a different search term, clear the category filter, or browse all available tests."
+                  action={<button type="button" className="btn btn-secondary btn-sm" onClick={() => setSearchParams({}, { replace: true })}>Clear filters</button>}
+                />
+              ) : (
+                <div className="grid-3">
+                  {data.items.map((test) => (
+                    <article className="test-card" key={test.id}>
+                      <div className="card-meta">
+                        <span className="badge badge-teal">{test.category_name}</span>
+                        {Number(test.home_collection_available) === 1 && (
+                          <span className="badge badge-success">Home collection</span>
+                        )}
+                      </div>
+                      <h3 className="card-title">{test.name}</h3>
+                      <div className="small-muted">Code: {test.code}</div>
+                      <p className="card-desc">{test.description}</p>
+                      <div className="card-meta">
+                        <span><FlaskConical size={13} style={{ verticalAlign: '-2px', marginRight: 3 }} />{test.sample_type}</span>
+                        <span><Clock size={13} style={{ verticalAlign: '-2px', marginRight: 3 }} />~{test.report_turnaround_hours}h</span>
+                      </div>
+                      <div className="card-price-row">
+                        <div>
+                          <div className="price">{formatCurrency(test.price)}</div>
+                          <div className="price-note">
+                            {Number(test.home_collection_available) === 1 ? 'Home collection available' : 'Lab collection only'}
+                          </div>
+                        </div>
+                        <div className="card-actions">
+                          <Link to={`/tests/${test.id}`} className="btn btn-ghost btn-sm">View details</Link>
+                          <Link to={`/book?test=${test.id}`} className="btn btn-primary btn-sm">Book now</Link>
+                        </div>
+                      </div>
+                    </article>
+                  ))}
+                </div>
+              )}
+              <Pagination pagination={data.pagination} onPageChange={(page) => setParam('page', String(page))} />
+            </>
+          )}
+        </div>
+      </section>
+    </div>
+  );
+}

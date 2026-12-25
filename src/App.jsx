@@ -1,101 +1,129 @@
-import './App.css';
-import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
-import Home from './components/Home/Home/Home';
-import SignInForm from './components/Login/SignInForm';
-import DoctorBooking from './components/Booking/DoctorBooking/DoctorBooking';
-import BookingSuccess from './components/Booking/BookingSuccess';
-import BookingInvoice from './components/Booking/BookingInvoice/BookingInvoice';
-import DoctorProfile from './components/Doctor/DoctorProfile/DoctorProfile';
-import Appointments from './components/Doctor/Appointments/Appointments';
-import MyPatients from './components/Doctor/MyPatients/MyPatients';
-import Reviews from './components/Doctor/Reviews/Reviews';
-import Schedule from './components/Doctor/Schedule/Schedule';
-import ProfileSetting from './components/Doctor/ProfileSetting/ProfileSetting';
-import ChangePassword from './components/Doctor/ChangePassword/ChangePassword';
-import AdminDashboard from './components/Admin/Dashboard/Dashboard';
-import AdminAppointments from './components/Admin/Appointments/Appointments';
-import Doctors from './components/Admin/Doctors/Doctors';
-import Patients from './components/Admin/Patients/Patients';
-import Profile from './components/Admin/Profile/Profile';
-import Transactions from './components/Admin/Transactions/Transactions';
-import Specialites from './components/Admin/Specialites/Specialites';
-import AdminReviews from './components/Admin/Reviews/Reviews'
-import PatientFavouriteDoctor from './components/Doctor/PatientFavourite/PatientFavourite';
-import DoctorInvoice from './components/Doctor/Invoice/DoctorInvoice';
-import SearchDoctor from './components/Doctor/SearchDoctor/SearchDoctor';
-import Blogs from './components/Doctor/Blogs/Blogs';
-import BlogsEdit from './components/Doctor/Blogs/BlogsEdit';
-import AddBlog from './components/Doctor/Blogs/AddBlog';
-import Blog from './components/Blog/Blog';
-import BlogDetails from './components/Blog/BlogDetails';
-import Contact from './components/Contact/Contact';
-import About from './components/About/About';
-import Service from './components/Service/Service';
-import AppointmentPage from './components/Appointment/AppointmentPage';
-import TrackAppointment from './components/TrackAppointment/TrackAppointment';
-import Treatment from './components/Doctor/Treatment/Treatment';
-import Prescription from './components/Doctor/Prescription/Prescription';
-import PrescriptionView from './components/Doctor/Prescription/PrescriptionView';
-import TreatmentEdit from './components/Doctor/Treatment/TreatmentEdit';
-import ViewAppointment from './components/Doctor/Appointments/ViewAppointment';
-import ForgotPassword from './components/Login/ForgotPassword';
-import Dashboard from './components/Doctor/Dashboard/Dashboard';
-import PrivateOutlet from './components/Shared/PrivateOutlet';
-import AdminPrivateOutlet from './components/Shared/AdminPrivateOutlet';
-import NotFound from './components/UI/NotFound';
+import { Route, Routes } from 'react-router-dom';
+import PublicLayout from './layouts/PublicLayout';
+import PatientLayout from './layouts/PatientLayout';
+import AdminLayout from './layouts/AdminLayout';
+import RequireAuth from './components/common/RequireAuth';
+import { STAFF_ROLES } from './lib/brand';
 
-function App() {
+// Public pages
+import HomePage from './pages/public/HomePage';
+import AboutPage from './pages/public/AboutPage';
+import ServicesPage from './pages/public/ServicesPage';
+import TestsPage from './pages/public/TestsPage';
+import TestDetailPage from './pages/public/TestDetailPage';
+import PackagesPage from './pages/public/PackagesPage';
+import PackageDetailPage from './pages/public/PackageDetailPage';
+import BookAppointmentPage from './pages/public/BookAppointmentPage';
+import HomeCollectionPage from './pages/public/HomeCollectionPage';
+import ContactPage from './pages/public/ContactPage';
+import FaqsPage from './pages/public/FaqsPage';
+import TrackPage from './pages/public/TrackPage';
+import LoginPage from './pages/public/LoginPage';
+import RegisterPage from './pages/public/RegisterPage';
+import NotFoundPage from './pages/public/NotFoundPage';
+
+// Patient pages
+import PatientOverviewPage from './pages/patient/PatientOverviewPage';
+import PatientAppointmentsPage from './pages/patient/PatientAppointmentsPage';
+import PatientAppointmentDetailPage from './pages/patient/PatientAppointmentDetailPage';
+import PatientFamilyPage from './pages/patient/PatientFamilyPage';
+import PatientReportsPage from './pages/patient/PatientReportsPage';
+import PatientInvoicesPage from './pages/patient/PatientInvoicesPage';
+import PatientNotificationsPage from './pages/patient/PatientNotificationsPage';
+import PatientProfilePage from './pages/patient/PatientProfilePage';
+
+// Admin pages
+import AdminDashboardPage from './pages/admin/AdminDashboardPage';
+import AdminAppointmentsPage from './pages/admin/AdminAppointmentsPage';
+import AdminAppointmentNewPage from './pages/admin/AdminAppointmentNewPage';
+import AdminAppointmentDetailPage from './pages/admin/AdminAppointmentDetailPage';
+import AdminSamplesPage from './pages/admin/AdminSamplesPage';
+import AdminReportsPage from './pages/admin/AdminReportsPage';
+import AdminPaymentsPage from './pages/admin/AdminPaymentsPage';
+import AdminTestsPage from './pages/admin/AdminTestsPage';
+import AdminCategoriesPage from './pages/admin/AdminCategoriesPage';
+import AdminPackagesPage from './pages/admin/AdminPackagesPage';
+import AdminPatientsPage from './pages/admin/AdminPatientsPage';
+import AdminUsersPage from './pages/admin/AdminUsersPage';
+import AdminSettingsPage from './pages/admin/AdminSettingsPage';
+import AdminFaqsPage from './pages/admin/AdminFaqsPage';
+import AdminContactMessagesPage from './pages/admin/AdminContactMessagesPage';
+import AdminAuditLogsPage from './pages/admin/AdminAuditLogsPage';
+
+export default function App() {
   return (
-    <Router>
-      <Routes>
-        <Route element={<PrivateOutlet />}>
-          <Route path='/dashboard/blogs' element={<Blogs />} />
-          <Route path='/dashboard' element={<Dashboard />} />
-          <Route path='/dashboard/my-patients' element={<MyPatients />} />
-          <Route path='/dashboard/reviews' element={<Reviews />} />
-          <Route path='/dashboard/schedule' element={<Schedule />} />
-          <Route path='/dashboard/appointments' element={<Appointments />} />
-          <Route path='/dashboard/appointments/:id' element={<ViewAppointment />} />
-          <Route path='/dashboard/prescription' element={<Prescription />} />
-          <Route path='/dashboard/prescription/:id' element={<PrescriptionView />} />
-          <Route path='/dashboard/appointment/treatment/:id' element={<Treatment />} />
-          <Route path='/dashboard/appointment/treatment/edit/:id' element={<TreatmentEdit />} />
-          <Route path='/dashboard/change-password' element={<ChangePassword />} />
-          <Route path='/dashboard/profile-setting' element={<ProfileSetting />} />
-          <Route path='/dashboard/favourite' element={<PatientFavouriteDoctor />} />
-          <Route path='/dashboard/invoices' element={<DoctorInvoice />} />
-        </Route>
-        <Route path='/login' element={<SignInForm />} />
-        <Route path='/' element={<Home />} />
-        <Route path='/blog' element={<Blog />} />
-        <Route path='/blog/:id' element={<BlogDetails />} />
-        <Route path='/contact' element={<Contact />} />
-        <Route path='/about' element={<About />} />
-        <Route path='/service' element={<Service />} />
-        <Route path='/reset-password/:userId/:uniqueString' element={<ForgotPassword />} />
-        <Route path='/appointment' element={<AppointmentPage />} />
-        <Route path='/track-appointment' element={<TrackAppointment />} />
-        <Route path='/doctors' element={<SearchDoctor />} />
-        <Route path='/doctors/profile/:id' element={<DoctorProfile />} />
-        <Route path='/dashboard/blogs/:id' element={<BlogsEdit />} />
-        <Route path='/dashboard/blogs/create' element={<AddBlog />} />
-        <Route path='/booking/:doctorId' element={<DoctorBooking />} />
-        <Route path='/booking/success/:id' element={<BookingSuccess />} />
-        <Route path='/booking/invoice/:id' element={<BookingInvoice />} />
-        <Route element={<AdminPrivateOutlet />}>
-          <Route path='/admin/dashboard' element={<AdminDashboard />} />
-          <Route path='/admin/appointments' element={<AdminAppointments />} />
-          <Route path='/admin/doctors' element={<Doctors />} />
-          <Route path='/admin/patients' element={<Patients />} />
-          <Route path='/admin/profile' element={<Profile />} />
-          <Route path='/admin/reviews' element={<AdminReviews />} />
-          <Route path='/admin/transaction' element={<Transactions />} />
-          <Route path='/admin/specialites' element={<Specialites />} />
+    <Routes>
+      <Route element={<PublicLayout />}>
+        <Route path="/" element={<HomePage />} />
+        <Route path="/about" element={<AboutPage />} />
+        <Route path="/services" element={<ServicesPage />} />
+        <Route path="/tests" element={<TestsPage />} />
+        <Route path="/tests/:id" element={<TestDetailPage />} />
+        <Route path="/packages" element={<PackagesPage />} />
+        <Route path="/packages/:id" element={<PackageDetailPage />} />
+        <Route path="/home-collection" element={<HomeCollectionPage />} />
+        <Route path="/contact" element={<ContactPage />} />
+        <Route path="/faqs" element={<FaqsPage />} />
+        <Route path="/track" element={<TrackPage />} />
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/register" element={<RegisterPage />} />
+
+        <Route
+          path="/book"
+          element={
+            <RequireAuth roles={['patient']}>
+              <BookAppointmentPage />
+            </RequireAuth>
+          }
+        />
+
+        <Route
+          path="/account"
+          element={
+            <RequireAuth roles={['patient']}>
+              <PatientLayout />
+            </RequireAuth>
+          }
+        >
+          <Route index element={<PatientOverviewPage />} />
+          <Route path="appointments" element={<PatientAppointmentsPage />} />
+          <Route path="appointments/:id" element={<PatientAppointmentDetailPage />} />
+          <Route path="family" element={<PatientFamilyPage />} />
+          <Route path="reports" element={<PatientReportsPage />} />
+          <Route path="invoices" element={<PatientInvoicesPage />} />
+          <Route path="notifications" element={<PatientNotificationsPage />} />
+          <Route path="profile" element={<PatientProfilePage />} />
         </Route>
 
-        <Route path='*' element={<NotFound/>}/>
-      </Routes>
-    </Router >
+        <Route path="*" element={<NotFoundPage />} />
+      </Route>
+
+      <Route
+        path="/admin"
+        element={
+          <RequireAuth roles={STAFF_ROLES}>
+            <AdminLayout />
+          </RequireAuth>
+        }
+      >
+        <Route index element={<RequireAuth permission="dashboard.view"><AdminDashboardPage /></RequireAuth>} />
+        <Route path="appointments" element={<RequireAuth permission="appointments.view"><AdminAppointmentsPage /></RequireAuth>} />
+        <Route path="appointments/new" element={<RequireAuth permission="appointments.create"><AdminAppointmentNewPage /></RequireAuth>} />
+        <Route path="appointments/:id" element={<RequireAuth permission="appointments.view"><AdminAppointmentDetailPage /></RequireAuth>} />
+        <Route path="samples" element={<RequireAuth permission="samples.view"><AdminSamplesPage /></RequireAuth>} />
+        <Route path="reports" element={<RequireAuth permission="reports.view"><AdminReportsPage /></RequireAuth>} />
+        <Route path="payments" element={<RequireAuth permission="payments.view"><AdminPaymentsPage /></RequireAuth>} />
+        <Route path="tests" element={<RequireAuth permission="tests.view"><AdminTestsPage /></RequireAuth>} />
+        <Route path="categories" element={<RequireAuth permission="tests.view"><AdminCategoriesPage /></RequireAuth>} />
+        <Route path="packages" element={<RequireAuth permission="tests.view"><AdminPackagesPage /></RequireAuth>} />
+        <Route path="patients" element={<RequireAuth permission="patients.view"><AdminPatientsPage /></RequireAuth>} />
+        <Route path="users" element={<RequireAuth permission="users.view"><AdminUsersPage /></RequireAuth>} />
+        <Route path="settings" element={<RequireAuth permission="settings.view"><AdminSettingsPage /></RequireAuth>} />
+        <Route path="faqs" element={<RequireAuth permission="settings.view"><AdminFaqsPage /></RequireAuth>} />
+        <Route path="contact-messages" element={<RequireAuth permission="contact.view"><AdminContactMessagesPage /></RequireAuth>} />
+        <Route path="audit-logs" element={<RequireAuth permission="audit.view"><AdminAuditLogsPage /></RequireAuth>} />
+        <Route path="*" element={<RequireAuth roles={STAFF_ROLES}><div className="state-box"><h3>Admin page not found</h3><p>Use the sidebar to navigate to a laboratory management module.</p></div></RequireAuth>} />
+      </Route>
+    </Routes>
   );
 }
-export default App;

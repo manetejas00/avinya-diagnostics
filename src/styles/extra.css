@@ -1,0 +1,126 @@
+/* Additional layout helpers */
+.portal-content {
+  padding: 1.6rem 0 3.2rem;
+  display: grid;
+  gap: 1.2rem;
+  align-content: start;
+}
+
+.admin-topbar-user {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.form-section-title {
+  font-size: 0.95rem;
+  font-weight: 800;
+  color: var(--ink);
+  margin: 0.4rem 0 0.7rem;
+  padding-bottom: 0.4rem;
+  border-bottom: 1px solid var(--line-soft);
+}
+
+.form-section-title:first-child {
+  margin-top: 0;
+}
+
+.inline-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  align-items: flex-end;
+}
+
+.inline-form .field {
+  margin-bottom: 0;
+  flex: 1 1 160px;
+}
+
+.divider {
+  height: 1px;
+  background: var(--line-soft);
+  margin: 1rem 0;
+}
+
+.text-right {
+  text-align: right;
+}
+
+.flex-row {
+  display: flex;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.mt-1 { margin-top: 0.5rem; }
+.mt-2 { margin-top: 1rem; }
+.mb-1 { margin-bottom: 0.5rem; }
+.mb-2 { margin-bottom: 1rem; }
+
+.two-col-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.2rem 1rem;
+}
+
+.small-muted {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.chip-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.75rem;
+  padding: 0.18rem 0.52rem;
+  border-radius: 999px;
+  background: var(--teal-50);
+  border: 1px solid var(--teal-100);
+  color: var(--teal-800);
+  font-weight: 600;
+}
+
+@media (max-width: 640px) {
+  .two-col-form {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Accessible FAQ disclosures */
+details.faq-item summary {
+  list-style: none;
+}
+
+details.faq-item summary::-webkit-details-marker {
+  display: none;
+}
+
+details.faq-item summary::after {
+  content: '+';
+  font-size: 1.15rem;
+  font-weight: 600;
+  color: var(--teal-700);
+  flex: none;
+}
+
+details.faq-item[open] summary::after {
+  content: '–';
+}
+
+details.faq-item[open] summary {
+  border-bottom: 1px solid var(--line-soft);
+}
+
+a.tab {
+  text-decoration: none;
+}
+

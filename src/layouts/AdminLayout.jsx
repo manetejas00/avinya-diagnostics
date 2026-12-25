@@ -1,0 +1,192 @@
+import { useEffect, useMemo, useState } from 'react';
+import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
+import {
+  CalendarDays,
+  FlaskConical,
+  FolderTree,
+  HelpCircle,
+  LayoutDashboard,
+  LogOut,
+  Menu,
+  MessageSquare,
+  Package,
+  ScrollText,
+  Settings,
+  ShieldCheck,
+  Users,
+  Wallet,
+  X,
+  FileText,
+  ClipboardList,
+} from 'lucide-react';
+import BrandLogo from '../components/common/BrandLogo';
+import { useAuth } from '../context/AuthContext';
+
+function buildGroups(hasPermission) {
+  return [
+    {
+      title: 'Overview',
+      items: [{ to: '/admin', label: 'Dashboard', icon: LayoutDashboard, end: true, permission: 'dashboard.view' }],
+    },
+    {
+      title: 'Operations',
+      items: [
+        { to: '/admin/appointments', label: 'Appointments', icon: CalendarDays, permission: 'appointments.view' },
+        { to: '/admin/samples', label: 'Sample Collections', icon: ClipboardList, permission: 'samples.view' },
+        { to: '/admin/reports', label: 'Reports', icon: FileText, permission: 'reports.view' },
+        { to: '/admin/payments', label: 'Payments & Invoices', icon: Wallet, permission: 'payments.view' },
+      ],
+    },
+    {
+      title: 'Catalogue & Patients',
+      items: [
+        { to: '/admin/tests', label: 'Lab Tests', icon: FlaskConical, permission: 'tests.view' },
+        { to: '/admin/packages', label: 'Test Packages', icon: Package, permission: 'tests.view' },
+        { to: '/admin/categories', label: 'Test Categories', icon: FolderTree, permission: 'tests.view' },
+        { to: '/admin/patients', label: 'Patients', icon: Users, permission: 'patients.view' },
+      ],
+    },
+    {
+      title: 'Administration',
+      items: [
+        { to: '/admin/users', label: 'Staff & Users', icon: ShieldCheck, permission: 'users.view' },
+        { to: '/admin/settings', label: 'Settings & Slots', icon: Settings, permission: 'settings.view' },
+        { to: '/admin/faqs', label: 'FAQs', icon: HelpCircle, permission: 'settings.view' },
+        { to: '/admin/contact-messages', label: 'Contact Messages', icon: MessageSquare, permission: 'contact.view' },
+        { to: '/admin/audit-logs', label: 'Audit Logs', icon: ScrollText, permission: 'audit.view' },
+      ],
+    },
+  ];
+}
+
+const routeTitles = [
+  ['/admin/appointments/new', 'Create Appointment'],
+  ['/admin/appointments/', 'Appointment Details'],
+  ['/admin/appointments', 'Appointments'],
+  ['/admin/samples', 'Sample Collections'],
+  ['/admin/reports', 'Reports'],
+  ['/admin/payments', 'Payments & Invoices'],
+  ['/admin/tests', 'Lab Tests'],
+  ['/admin/packages', 'Test Packages'],
+  ['/admin/categories', 'Test Categories'],
+  ['/admin/patients', 'Patients'],
+  ['/admin/users', 'Staff & Users'],
+  ['/admin/settings', 'Settings & Slots'],
+  ['/admin/faqs', 'FAQs'],
+  ['/admin/contact-messages', 'Contact Messages'],
+  ['/admin/audit-logs', 'Audit Logs'],
+];
+
+export default function AdminLayout() {
+  const { user, hasPermission, logout } = useAuth();
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const location = useLocation();
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    setSidebarOpen(false);
+  }, [location.pathname]);
+
+  useEffect(() => {
+    document.body.style.overflow = sidebarOpen ? 'hidden' : '';
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, [sidebarOpen]);
+
+  const groups = useMemo(
+    () =>
+      buildGroups(hasPermission)
+        .map((group) => ({
+          ...group,
+          items: group.items.filter((item) => hasPermission(item.permission)),
+        }))
+        .filter((group) => group.items.length > 0),
+    [hasPermission]
+  );
+
+  const title =
+    routeTitles.find(([prefix]) => location.pathname === prefix || location.pathname.startsWith(prefix))?.[1] ||
+    'Laboratory Management';
+
+  const handleLogout = async () => {
+    await logout();
+    navigate('/login');
+  };
+
+  return (
+    <div className="dashboard-shell">
+      <aside className={`sidebar ${sidebarOpen ? 'open' : ''}`} aria-label="Admin navigation">
+        <button
+          type="button"
+          className="sidebar-close"
+          onClick={() => setSidebarOpen(false)}
+          aria-label="Close navigation"
+        >
+          <X size={18} />
+        </button>
+        <div className="sidebar-brand">
+          <Link to="/admin" aria-label="Avinya Diagnostics admin home">
+            <BrandLogo variant="light" compact />
+          </Link>
+        </div>
+        <div className="sidebar-user">
+          <span className="sidebar-avatar" aria-hidden="true">
+            {user?.name?.charAt(0)?.toUpperCase() || 'A'}
+          </span>
+          <div>
+            <div className="sidebar-user-name">{user?.name}</div>
+            <div className="sidebar-user-role">{user?.role_label}</div>
+          </div>
+        </div>
+        <nav className="sidebar-nav">
+          {groups.map((group) => (
+            <div key={group.title}>
+              <div className="sidebar-section-title">{group.title}</div>
+              {group.items.map(({ to, label, icon: Icon, end }) => (
+                <NavLink key={to} to={to} end={end} className="sidebar-link">
+                  <Icon size={16} /> {label}
+                </NavLink>
+              ))}
+            </div>
+          ))}
+        </nav>
+        <div className="sidebar-foot">
+          <Link to="/" className="sidebar-link" style={{ marginBottom: '0.2rem' }}>
+            View public website
+          </Link>
+          <button type="button" className="sidebar-link" onClick={handleLogout} style={{ width: '100%', background: 'none', border: 'none', cursor: 'pointer', textAlign: 'left' }}>
+            <LogOut size={16} /> Logout
+          </button>
+        </div>
+      </aside>
+      <div
+        className={`sidebar-backdrop ${sidebarOpen ? 'show' : ''}`}
+        onClick={() => setSidebarOpen(false)}
+        aria-hidden="true"
+      />
+      <div className="dashboard-main">
+        <div className="dash-topbar">
+          <div className="dash-topbar-left">
+            <button
+              type="button"
+              className="menu-toggle-btn"
+              onClick={() => setSidebarOpen(true)}
+              aria-label="Open navigation"
+            >
+              <Menu size={19} />
+            </button>
+            <span className="dash-topbar-title">{title}</span>
+          </div>
+          <div className="dash-topbar-right">
+            <span className="small" style={{ display: 'none' }} />
+            <span className="badge badge-teal">{user?.role_label}</span>
+          </div>
+        </div>
+        <div className="dashboard-content">
+          <Outlet />
+        </div>
+      </div>
+    </div>
+  );
+}

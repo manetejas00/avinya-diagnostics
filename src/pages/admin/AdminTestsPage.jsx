@@ -1,0 +1,351 @@
+import { useState } from 'react';
+import { Link } from 'react-router-dom';
+import toast from 'react-hot-toast';
+import { FlaskConical, Pencil, Plus, Search, Trash2 } from 'lucide-react';
+import useApi from '../../hooks/useApi';
+import { useAuth } from '../../context/AuthContext';
+import api, { formatCurrency, getErrorMessage, getFieldErrors } from '../../lib/api';
+import { EmptyState, ErrorState, LoadingState } from '../../components/common/States';
+import StatusBadge from '../../components/common/StatusBadge';
+import Pagination from '../../components/common/Pagination';
+import Modal from '../../components/common/Modal';
+
+const emptyTest = {
+  category_id: '',
+  code: '',
+  name: '',
+  description: '',
+  sample_type: '',
+  preparation_instructions: '',
+  report_turnaround_hours: 24,
+  price: '',
+  home_collection_available: true,
+  is_popular: false,
+  status: 'active',
+};
+
+export function CatalogueTabs({ active }) {
+  return (
+    <div className="tabs">
+      <Link to="/admin/tests" className={`tab ${active === 'tests' ? 'active' : ''}`} style={{ textDecoration: 'none' }}>Lab Tests</Link>
+      <Link to="/admin/packages" className={`tab ${active === 'packages' ? 'active' : ''}`} style={{ textDecoration: 'none' }}>Test Packages</Link>
+      <Link to="/admin/categories" className={`tab ${active === 'categories' ? 'active' : ''}`} style={{ textDecoration: 'none' }}>Test Categories</Link>
+    </div>
+  );
+}
+
+export default function AdminTestsPage() {
+  const { hasPermission } = useAuth();
+  const canManage = hasPermission('tests.manage');
+  const [searchInput, setSearchInput] = useState('');
+  const [filters, setFilters] = useState({ search: '', status: '', category_id: '' });
+  const [page, setPage] = useState(1);
+
+  const { data: categories } = useApi('/admin/categories');
+  const { data, loading, error, reload } = useApi('/admin/tests', {
+    search: filters.search,
+    status: filters.status,
+    category_id: filters.category_id,
+    page,
+    per_page: 15,
+  });
+
+  const [modalOpen, setModalOpen] = useState(false);
+  const [editing, setEditing] = useState(null);
+  const [form, setForm] = useState(emptyTest);
+  const [errors, setErrors] = useState({});
+  const [formError, setFormError] = useState('');
+  const [saving, setSaving] = useState(false);
+
+  const [deleteTarget, setDeleteTarget] = useState(null);
+  const [deleteError, setDeleteError] = useState('');
+  const [deleting, setDeleting] = useState(false);
+
+  const openNew = () => {
+    setEditing(null);
+    setForm({ ...emptyTest, category_id: categories?.[0]?.id || '' });
+    setErrors({});
+    setFormError('');
+    setModalOpen(true);
+  };
+
+  const openEdit = (test) => {
+    setEditing(test);
+    setForm({
+      category_id: test.category_id,
+      code: test.code,
+      name: test.name,
+      description: test.description || '',
+      sample_type: test.sample_type || '',
+      preparation_instructions: test.preparation_instructions || '',
+      report_turnaround_hours: test.report_turnaround_hours,
+      price: test.price,
+      home_collection_available: Number(test.home_collection_available) === 1,
+      is_popular: Number(test.is_popular) === 1,
+      status: test.status,
+    });
+    setErrors({});
+    setFormError('');
+    setModalOpen(true);
+  };
+
+  const onChange = (e) => {
+    const { name, value, type, checked } = e.target;
+    setForm((prev) => ({ ...prev, [name]: type === 'checkbox' ? checked : value }));
+    setErrors((prev) => ({ ...prev, [name]: undefined }));
+  };
+
+  const save = async (e) => {
+    e.preventDefault();
+    const errs = {};
+    if (!form.category_id) errs.category_id = 'Select a category.';
+    if (!form.code.trim()) errs.code = 'Code is required.';
+    if (!form.name.trim()) errs.name = 'Name is required.';
+    if (!form.sample_type.trim()) errs.sample_type = 'Sample type is required.';
+    if (form.price === '' || Number.isNaN(Number(form.price)) || Number(form.price) < 0) errs.price = 'Enter a valid price.';
+    if (!form.report_turnaround_hours || Number(form.report_turnaround_hours) < 1) errs.report_turnaround_hours = 'Enter turnaround hours.';
+    setErrors(errs);
+    if (Object.keys(errs).length) return;
+
+    setSaving(true);
+    setFormError('');
+    try {
+      const payload = {
+        category_id: Number(form.category_id),
+        code: form.code.trim().toUpperCase(),
+        name: form.name.trim(),
+        description: form.description.trim() || undefined,
+        sample_type: form.sample_type.trim(),
+        preparation_instructions: form.preparation_instructions.trim() || undefined,
+        report_turnaround_hours: Number(form.report_turnaround_hours),
+        price: Number(form.price),
+        home_collection_available: form.home_collection_available ? 1 : 0,
+        is_popular: form.is_popular ? 1 : 0,
+        status: form.status,
+      };
+      if (editing) await api.put(`/admin/tests/${editing.id}`, payload);
+      else await api.post('/admin/tests', payload);
+      toast.success(editing ? 'Test updated.' : 'Test created.');
+      setModalOpen(false);
+      reload();
+    } catch (err) {
+      setErrors(getFieldErrors(err));
+      setFormError(getErrorMessage(err));
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const confirmDelete = async () => {
+    if (!deleteTarget) return;
+    setDeleting(true);
+    setDeleteError('');
+    try {
+      await api.delete(`/admin/tests/${deleteTarget.id}`);
+      toast.success('Test deleted.');
+      setDeleteTarget(null);
+      reload();
+    } catch (err) {
+      setDeleteError(getErrorMessage(err));
+    } finally {
+      setDeleting(false);
+    }
+  };
+
+  return (
+    <>
+      <div className="page-head">
+        <div>
+          <h1 className="page-title">Lab tests</h1>
+          <p className="page-sub">Manage individual tests: prices, sample types, preparation instructions, turnaround time and availability.</p>
+        </div>
+        <div className="head-actions">
+          {canManage && <button type="button" className="btn btn-primary" onClick={openNew}><Plus size={15} /> New test</button>}
+        </div>
+      </div>
+
+      <CatalogueTabs active="tests" />
+
+      <div className="panel">
+        <div className="panel-body">
+          <form
+            className="filters-row"
+            onSubmit={(e) => { e.preventDefault(); setFilters((f) => ({ ...f, search: searchInput.trim() })); setPage(1); }}
+          >
+            <div className="search-box" style={{ flex: '1 1 240px' }}>
+              <Search size={16} />
+              <input className="input" type="search" placeholder="Search tests by name or code…" value={searchInput} onChange={(e) => setSearchInput(e.target.value)} />
+            </div>
+            <div className="field">
+              <label className="field-label" htmlFor="tf-cat">Category</label>
+              <select id="tf-cat" className="select" value={filters.category_id} onChange={(e) => { setFilters((f) => ({ ...f, category_id: e.target.value })); setPage(1); }}>
+                <option value="">All categories</option>
+                {(categories || []).map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+              </select>
+            </div>
+            <div className="field">
+              <label className="field-label" htmlFor="tf-status">Status</label>
+              <select id="tf-status" className="select" value={filters.status} onChange={(e) => { setFilters((f) => ({ ...f, status: e.target.value })); setPage(1); }}>
+                <option value="">All statuses</option>
+                <option value="active">Active</option>
+                <option value="inactive">Inactive</option>
+              </select>
+            </div>
+            <button type="submit" className="btn btn-primary">Search</button>
+          </form>
+        </div>
+      </div>
+
+      {loading && <LoadingState label="Loading tests…" />}
+      {error && <ErrorState error={error} onRetry={reload} />}
+      {!loading && !error && data && (
+        <>
+          {data.items.length === 0 ? (
+            <EmptyState title="No tests found" message="Adjust your search or add a new test to the catalogue." action={canManage ? <button type="button" className="btn btn-primary btn-sm" onClick={openNew}><Plus size={14} /> New test</button> : null} />
+          ) : (
+            <div className="table-wrap">
+              <table className="data-table">
+                <thead>
+                  <tr>
+                    <th>Test</th>
+                    <th>Category</th>
+                    <th>Sample type</th>
+                    <th style={{ textAlign: 'right' }}>Price</th>
+                    <th>Turnaround</th>
+                    <th>Home collection</th>
+                    <th>Status</th>
+                    <th />
+                  </tr>
+                </thead>
+                <tbody>
+                  {data.items.map((t) => (
+                    <tr key={t.id}>
+                      <td>
+                        <span className="cell-strong">{t.name}</span>
+                        <div className="cell-sub">{t.code}{Number(t.is_popular) === 1 ? ' · Popular' : ''}</div>
+                      </td>
+                      <td>{t.category_name}</td>
+                      <td>{t.sample_type}</td>
+                      <td style={{ textAlign: 'right', fontWeight: 700 }}>{formatCurrency(t.price)}</td>
+                      <td>~{t.report_turnaround_hours}h</td>
+                      <td><StatusBadge status={Number(t.home_collection_available) === 1 ? 'active' : 'inactive'} label={Number(t.home_collection_available) === 1 ? 'Available' : 'Lab visit only'} /></td>
+                      <td><StatusBadge status={t.status} /></td>
+                      <td>
+                        {canManage && (
+                          <div className="table-actions">
+                            <button type="button" className="btn btn-secondary btn-sm" onClick={() => openEdit(t)}><Pencil size={13} /> Edit</button>
+                            <button type="button" className="btn btn-danger btn-sm" onClick={() => { setDeleteError(''); setDeleteTarget(t); }}><Trash2 size={13} /> Delete</button>
+                          </div>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+          <Pagination pagination={data.pagination} onPageChange={setPage} />
+        </>
+      )}
+
+      <Modal
+        open={modalOpen}
+        onClose={() => !saving && setModalOpen(false)}
+        title={editing ? 'Edit test' : 'New lab test'}
+        size="lg"
+        footer={
+          <>
+            <button type="button" className="btn btn-ghost" onClick={() => setModalOpen(false)} disabled={saving}>Cancel</button>
+            <button type="submit" form="test-form" className="btn btn-primary" disabled={saving}>
+              <FlaskConical size={15} /> {saving ? 'Saving…' : editing ? 'Save test' : 'Create test'}
+            </button>
+          </>
+        }
+      >
+        <form id="test-form" onSubmit={save} noValidate>
+          {formError && <div className="alert alert-error" role="alert">{formError}</div>}
+          <div className="form-grid">
+            <div className="field">
+              <label htmlFor="t-cat">Category *</label>
+              <select id="t-cat" name="category_id" className={`select ${errors.category_id ? 'has-error' : ''}`} value={form.category_id} onChange={onChange}>
+                <option value="">Select category…</option>
+                {(categories || []).map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+              </select>
+              {errors.category_id && <span className="field-error">{errors.category_id}</span>}
+            </div>
+            <div className="field">
+              <label htmlFor="t-code">Test code *</label>
+              <input id="t-code" name="code" className={`input ${errors.code ? 'has-error' : ''}`} value={form.code} onChange={onChange} maxLength={40} placeholder="e.g. HEM-002" />
+              {errors.code && <span className="field-error">{errors.code}</span>}
+            </div>
+            <div className="field span-2">
+              <label htmlFor="t-name">Test name *</label>
+              <input id="t-name" name="name" className={`input ${errors.name ? 'has-error' : ''}`} value={form.name} onChange={onChange} maxLength={150} />
+              {errors.name && <span className="field-error">{errors.name}</span>}
+            </div>
+            <div className="field span-2">
+              <label htmlFor="t-desc">Description</label>
+              <textarea id="t-desc" name="description" className={`textarea ${errors.description ? 'has-error' : ''}`} value={form.description} onChange={onChange} maxLength={5000} />
+              {errors.description && <span className="field-error">{errors.description}</span>}
+            </div>
+            <div className="field">
+              <label htmlFor="t-sample">Sample type *</label>
+              <input id="t-sample" name="sample_type" className={`input ${errors.sample_type ? 'has-error' : ''}`} value={form.sample_type} onChange={onChange} maxLength={100} placeholder="e.g. Blood (serum)" />
+              {errors.sample_type && <span className="field-error">{errors.sample_type}</span>}
+            </div>
+            <div className="field">
+              <label htmlFor="t-price">Price (₹) *</label>
+              <input id="t-price" name="price" type="number" step="0.01" min="0" className={`input ${errors.price ? 'has-error' : ''}`} value={form.price} onChange={onChange} />
+              {errors.price && <span className="field-error">{errors.price}</span>}
+            </div>
+            <div className="field">
+              <label htmlFor="t-tat">Report turnaround (hours) *</label>
+              <input id="t-tat" name="report_turnaround_hours" type="number" min="1" max="720" className={`input ${errors.report_turnaround_hours ? 'has-error' : ''}`} value={form.report_turnaround_hours} onChange={onChange} />
+              {errors.report_turnaround_hours && <span className="field-error">{errors.report_turnaround_hours}</span>}
+            </div>
+            <div className="field">
+              <label htmlFor="t-status">Status</label>
+              <select id="t-status" name="status" className="select" value={form.status} onChange={onChange}>
+                <option value="active">Active</option>
+                <option value="inactive">Inactive</option>
+              </select>
+            </div>
+            <div className="field span-2">
+              <label htmlFor="t-prep">Preparation instructions</label>
+              <textarea id="t-prep" name="preparation_instructions" className="textarea" value={form.preparation_instructions} onChange={onChange} maxLength={5000} placeholder="Fasting advice, sample collection notes, etc." />
+            </div>
+            <div className="field">
+              <label className="check-row">
+                <input type="checkbox" name="home_collection_available" checked={form.home_collection_available} onChange={onChange} /> Home collection available
+              </label>
+            </div>
+            <div className="field">
+              <label className="check-row">
+                <input type="checkbox" name="is_popular" checked={form.is_popular} onChange={onChange} /> Show as popular test
+              </label>
+            </div>
+          </div>
+        </form>
+      </Modal>
+
+      <Modal
+        open={Boolean(deleteTarget)}
+        onClose={() => !deleting && setDeleteTarget(null)}
+        title="Delete test"
+        footer={
+          <>
+            <button type="button" className="btn btn-ghost" onClick={() => setDeleteTarget(null)} disabled={deleting}>Cancel</button>
+            <button type="button" className="btn btn-danger-solid" onClick={confirmDelete} disabled={deleting}>
+              {deleting ? 'Deleting…' : 'Delete test'}
+            </button>
+          </>
+        }
+      >
+        <p style={{ fontSize: '0.9rem' }}>
+          Delete <strong>{deleteTarget?.name}</strong> ({deleteTarget?.code})? Existing appointment records keep their snapshot. Tests that belong to an active package cannot be deleted until removed from the package.
+        </p>
+        {deleteError && <div className="alert alert-error mt-2" role="alert">{deleteError}</div>}
+      </Modal>
+    </>
+  );
+}

@@ -1,0 +1,126 @@
+import { Link, useParams } from 'react-router-dom';
+import { ArrowRight, Clock, FileText, FlaskConical, Home, Info, Package } from 'lucide-react';
+import useApi from '../../hooks/useApi';
+import { ErrorState, LoadingState } from '../../components/common/States';
+import { formatCurrency } from '../../lib/api';
+
+export default function TestDetailPage() {
+  const { id } = useParams();
+  const { data: test, loading, error, reload } = useApi(`/public/tests/${id}`);
+
+  return (
+    <div>
+      <section className="page-hero">
+        <div className="container">
+          <div className="breadcrumb"><Link to="/">Home</Link> / <Link to="/tests">Lab Tests</Link> / <span>{test?.name || 'Test details'}</span></div>
+          <h1>{test?.name || 'Lab test details'}</h1>
+          {test && (
+            <p>{test.category_name} · Code {test.code} · Report in ~{test.report_turnaround_hours} hours</p>
+          )}
+        </div>
+      </section>
+
+      <section className="section">
+        <div className="container">
+          {loading && <LoadingState label="Loading test details…" />}
+          {error && <ErrorState error={error} onRetry={reload} />}
+          {test && (
+            <div className="detail-grid">
+              <div className="stack">
+                <div className="panel">
+                  <div className="panel-head">
+                    <h2>About this test</h2>
+                    <span className="badge badge-teal">{test.category_name}</span>
+                  </div>
+                  <div className="panel-body">
+                    <p style={{ fontSize: '0.93rem', color: '#34535d' }}>
+                      {test.description || 'Catalogue description is not available for this test yet.'}
+                    </p>
+                    <div className="divider" />
+                    <div className="form-grid">
+                      <div className="card" style={{ padding: '0.9rem 1rem' }}>
+                        <div className="small-muted"><FlaskConical size={14} style={{ verticalAlign: '-2px', marginRight: 4 }} />Sample type</div>
+                        <div style={{ fontWeight: 700, marginTop: 3 }}>{test.sample_type}</div>
+                      </div>
+                      <div className="card" style={{ padding: '0.9rem 1rem' }}>
+                        <div className="small-muted"><Clock size={14} style={{ verticalAlign: '-2px', marginRight: 4 }} />Expected turnaround</div>
+                        <div style={{ fontWeight: 700, marginTop: 3 }}>Approximately {test.report_turnaround_hours} hours</div>
+                      </div>
+                      <div className="card" style={{ padding: '0.9rem 1rem' }}>
+                        <div className="small-muted"><Home size={14} style={{ verticalAlign: '-2px', marginRight: 4 }} />Home collection</div>
+                        <div style={{ fontWeight: 700, marginTop: 3 }}>
+                          {Number(test.home_collection_available) === 1 ? 'Available for home collection' : 'Not available for home collection'}
+                        </div>
+                      </div>
+                      <div className="card" style={{ padding: '0.9rem 1rem' }}>
+                        <div className="small-muted"><FileText size={14} style={{ verticalAlign: '-2px', marginRight: 4 }} />Result delivery</div>
+                        <div style={{ fontWeight: 700, marginTop: 3 }}>PDF report in your patient account</div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="panel">
+                  <div className="panel-head"><h3>Preparation instructions</h3></div>
+                  <div className="panel-body">
+                    <div className="alert alert-info">
+                      <Info size={17} style={{ flex: 'none', marginTop: 2 }} />
+                      <span>{test.preparation_instructions || 'No specific preparation instructions are listed for this test. Please follow advice from your clinician.'}</span>
+                    </div>
+                    <p className="small-muted">
+                      Preparation information shown here is catalogue guidance. Always follow instructions
+                      given by your clinician or the laboratory team.
+                    </p>
+                  </div>
+                </div>
+
+                {test.packages && test.packages.length > 0 && (
+                  <div className="panel">
+                    <div className="panel-head"><h3>Included in these packages</h3></div>
+                    <div className="panel-body">
+                      <div className="stack" style={{ gap: '0.55rem' }}>
+                        {test.packages.map((pkg) => (
+                          <div key={pkg.id} className="flex-row" style={{ justifyContent: 'space-between', borderBottom: '1px dashed var(--line-soft)', paddingBottom: '0.5rem' }}>
+                            <div>
+                              <div style={{ fontWeight: 700, fontSize: '0.9rem' }}>{pkg.name}</div>
+                              <div className="small-muted">{formatCurrency(pkg.price)}</div>
+                            </div>
+                            <div className="card-actions">
+                              <Link to={`/packages/${pkg.id}`} className="btn btn-ghost btn-sm">Details</Link>
+                              <Link to={`/book?package=${pkg.id}`} className="btn btn-primary btn-sm">Book package</Link>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              <aside className="summary-panel">
+                <div className="section-label">Booking summary</div>
+                <div className="price" style={{ fontSize: '1.5rem' }}>{formatCurrency(test.price)}</div>
+                <div className="price-note mb-2">Test price (demo catalogue)</div>
+                <div className="info-list mb-2">
+                  <div className="row"><dt>Code</dt><dd>{test.code}</dd></div>
+                  <div className="row"><dt>Category</dt><dd>{test.category_name}</dd></div>
+                  <div className="row"><dt>Turnaround</dt><dd>~{test.report_turnaround_hours} hours</dd></div>
+                </div>
+                <Link to={`/book?test=${test.id}`} className="btn btn-primary btn-block">
+                  Book this test <ArrowRight size={15} />
+                </Link>
+                <Link to="/tests" className="btn btn-ghost btn-block" style={{ marginTop: '0.5rem' }}>
+                  Browse more tests
+                </Link>
+                <p className="small-muted" style={{ marginTop: '0.9rem' }}>
+                  <Package size={13} style={{ verticalAlign: '-2px', marginRight: 4 }} />
+                  You can add more tests or a package during booking.
+                </p>
+              </aside>
+            </div>
+          )}
+        </div>
+      </section>
+    </div>
+  );
+}

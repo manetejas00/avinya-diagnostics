@@ -1,0 +1,313 @@
+import { useMemo, useState } from 'react';
+import toast from 'react-hot-toast';
+import { Package, Pencil, Plus, Search, Trash2 } from 'lucide-react';
+import useApi from '../../hooks/useApi';
+import { useAuth } from '../../context/AuthContext';
+import api, { formatCurrency, getErrorMessage, getFieldErrors } from '../../lib/api';
+import { EmptyState, ErrorState, LoadingState } from '../../components/common/States';
+import StatusBadge from '../../components/common/StatusBadge';
+import Modal from '../../components/common/Modal';
+import { CatalogueTabs } from './AdminTestsPage';
+
+const emptyPackage = {
+  name: '',
+  slug: '',
+  description: '',
+  price: '',
+  report_turnaround_hours: 48,
+  home_collection_available: true,
+  is_popular: false,
+  status: 'active',
+  test_ids: [],
+};
+
+export default function AdminPackagesPage() {
+  const { hasPermission } = useAuth();
+  const canManage = hasPermission('tests.manage');
+  const { data: packages, loading, error, reload } = useApi('/admin/packages');
+  const { data: testsData } = useApi('/admin/tests', { per_page: 100 });
+  const allTests = testsData?.items || [];
+
+  const [modalOpen, setModalOpen] = useState(false);
+  const [editing, setEditing] = useState(null);
+  const [form, setForm] = useState(emptyPackage);
+  const [testSearch, setTestSearch] = useState('');
+  const [errors, setErrors] = useState({});
+  const [formError, setFormError] = useState('');
+  const [saving, setSaving] = useState(false);
+
+  const [deleteTarget, setDeleteTarget] = useState(null);
+  const [deleteError, setDeleteError] = useState('');
+  const [deleting, setDeleting] = useState(false);
+
+  const filteredTests = useMemo(() => {
+    const q = testSearch.trim().toLowerCase();
+    if (!q) return allTests;
+    return allTests.filter((t) => t.name.toLowerCase().includes(q) || t.code.toLowerCase().includes(q));
+  }, [allTests, testSearch]);
+
+  const openNew = () => {
+    setEditing(null);
+    setForm(emptyPackage);
+    setTestSearch('');
+    setErrors({});
+    setFormError('');
+    setModalOpen(true);
+  };
+
+  const openEdit = (pkg) => {
+    setEditing(pkg);
+    setForm({
+      name: pkg.name,
+      slug: pkg.slug,
+      description: pkg.description || '',
+      price: pkg.price,
+      report_turnaround_hours: pkg.report_turnaround_hours,
+      home_collection_available: Number(pkg.home_collection_available) === 1,
+      is_popular: Number(pkg.is_popular) === 1,
+      status: pkg.status,
+      test_ids: (pkg.items || []).map((i) => Number(i.id)),
+    });
+    setTestSearch('');
+    setErrors({});
+    setFormError('');
+    setModalOpen(true);
+  };
+
+  const onChange = (e) => {
+    const { name, value, type, checked } = e.target;
+    setForm((prev) => ({ ...prev, [name]: type === 'checkbox' ? checked : value }));
+    setErrors((prev) => ({ ...prev, [name]: undefined }));
+  };
+
+  const toggleTest = (id) => {
+    setForm((prev) => ({
+      ...prev,
+      test_ids: prev.test_ids.includes(id) ? prev.test_ids.filter((x) => x !== id) : [...prev.test_ids, id],
+    }));
+    setErrors((prev) => ({ ...prev, test_ids: undefined }));
+  };
+
+  const save = async (e) => {
+    e.preventDefault();
+    const errs = {};
+    if (!form.name.trim()) errs.name = 'Package name is required.';
+    if (form.price === '' || Number.isNaN(Number(form.price)) || Number(form.price) < 0) errs.price = 'Enter a valid price.';
+    if (!form.report_turnaround_hours || Number(form.report_turnaround_hours) < 1) errs.report_turnaround_hours = 'Enter turnaround hours.';
+    setErrors(errs);
+    if (Object.keys(errs).length) return;
+
+    setSaving(true);
+    setFormError('');
+    try {
+      const payload = {
+        name: form.name.trim(),
+        slug: form.slug.trim() || undefined,
+        description: form.description.trim() || undefined,
+        price: Number(form.price),
+        report_turnaround_hours: Number(form.report_turnaround_hours),
+        home_collection_available: form.home_collection_available ? 1 : 0,
+        is_popular: form.is_popular ? 1 : 0,
+        status: form.status,
+        test_ids: form.test_ids.map(Number),
+      };
+      if (editing) await api.put(`/admin/packages/${editing.id}`, payload);
+      else await api.post('/admin/packages', payload);
+      toast.success(editing ? 'Package updated.' : 'Package created.');
+      setModalOpen(false);
+      reload();
+    } catch (err) {
+      setErrors(getFieldErrors(err));
+      setFormError(getErrorMessage(err));
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const confirmDelete = async () => {
+    if (!deleteTarget) return;
+    setDeleting(true);
+    setDeleteError('');
+    try {
+      await api.delete(`/admin/packages/${deleteTarget.id}`);
+      toast.success('Package deleted.');
+      setDeleteTarget(null);
+      reload();
+    } catch (err) {
+      setDeleteError(getErrorMessage(err));
+    } finally {
+      setDeleting(false);
+    }
+  };
+
+  return (
+    <>
+      <div className="page-head">
+        <div>
+          <h1 className="page-title">Test packages</h1>
+          <p className="page-sub">Bundle tests into health checkup packages with combined pricing.</p>
+        </div>
+        <div className="head-actions">
+          {canManage && <button type="button" className="btn btn-primary" onClick={openNew}><Plus size={15} /> New package</button>}
+        </div>
+      </div>
+
+      <CatalogueTabs active="packages" />
+
+      {loading && <LoadingState label="Loading packages…" />}
+      {error && <ErrorState error={error} onRetry={reload} />}
+      {!loading && !error && packages && (
+        <>
+          {packages.length === 0 ? (
+            <EmptyState title="No packages yet" message="Create a package by selecting individual tests." action={canManage ? <button type="button" className="btn btn-primary btn-sm" onClick={openNew}>New package</button> : null} />
+          ) : (
+            <div className="table-wrap">
+              <table className="data-table">
+                <thead>
+                  <tr>
+                    <th>Package</th>
+                    <th>Included tests</th>
+                    <th style={{ textAlign: 'right' }}>Price</th>
+                    <th>Turnaround</th>
+                    <th>Home collection</th>
+                    <th>Status</th>
+                    <th />
+                  </tr>
+                </thead>
+                <tbody>
+                  {packages.map((pkg) => (
+                    <tr key={pkg.id}>
+                      <td>
+                        <span className="cell-strong">{pkg.name}</span>
+                        <div className="cell-sub">{pkg.slug}{Number(pkg.is_popular) === 1 ? ' · Popular' : ''}</div>
+                      </td>
+                      <td style={{ maxWidth: 260 }}>
+                        <div className="chip-list">
+                          {(pkg.items || []).slice(0, 4).map((i) => <span className="chip" key={i.id}>{i.name}</span>)}
+                          {(pkg.items || []).length > 4 && <span className="chip">+{pkg.items.length - 4}</span>}
+                        </div>
+                      </td>
+                      <td style={{ textAlign: 'right', fontWeight: 700 }}>{formatCurrency(pkg.price)}</td>
+                      <td>~{pkg.report_turnaround_hours}h</td>
+                      <td><StatusBadge status={Number(pkg.home_collection_available) === 1 ? 'active' : 'inactive'} label={Number(pkg.home_collection_available) === 1 ? 'Available' : 'Lab visit only'} /></td>
+                      <td><StatusBadge status={pkg.status} /></td>
+                      <td>
+                        {canManage && (
+                          <div className="table-actions">
+                            <button type="button" className="btn btn-secondary btn-sm" onClick={() => openEdit(pkg)}><Pencil size={13} /> Edit</button>
+                            <button type="button" className="btn btn-danger btn-sm" onClick={() => { setDeleteError(''); setDeleteTarget(pkg); }}><Trash2 size={13} /> Delete</button>
+                          </div>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </>
+      )}
+
+      <Modal
+        open={modalOpen}
+        onClose={() => !saving && setModalOpen(false)}
+        title={editing ? 'Edit test package' : 'New test package'}
+        size="lg"
+        footer={
+          <>
+            <button type="button" className="btn btn-ghost" onClick={() => setModalOpen(false)} disabled={saving}>Cancel</button>
+            <button type="submit" form="package-form" className="btn btn-primary" disabled={saving}>
+              <Package size={15} /> {saving ? 'Saving…' : editing ? 'Save package' : 'Create package'}
+            </button>
+          </>
+        }
+      >
+        <form id="package-form" onSubmit={save} noValidate>
+          {formError && <div className="alert alert-error" role="alert">{formError}</div>}
+          <div className="form-grid">
+            <div className="field span-2">
+              <label htmlFor="p-name">Package name *</label>
+              <input id="p-name" name="name" className={`input ${errors.name ? 'has-error' : ''}`} value={form.name} onChange={onChange} maxLength={150} />
+              {errors.name && <span className="field-error">{errors.name}</span>}
+            </div>
+            <div className="field">
+              <label htmlFor="p-slug">Slug (optional)</label>
+              <input id="p-slug" name="slug" className={`input ${errors.slug ? 'has-error' : ''}`} value={form.slug} onChange={onChange} maxLength={160} placeholder="Generated from name if blank" />
+              {errors.slug && <span className="field-error">{errors.slug}</span>}
+            </div>
+            <div className="field">
+              <label htmlFor="p-price">Price (₹) *</label>
+              <input id="p-price" name="price" type="number" step="0.01" min="0" className={`input ${errors.price ? 'has-error' : ''}`} value={form.price} onChange={onChange} />
+              {errors.price && <span className="field-error">{errors.price}</span>}
+            </div>
+            <div className="field">
+              <label htmlFor="p-tat">Report turnaround (hours) *</label>
+              <input id="p-tat" name="report_turnaround_hours" type="number" min="1" max="720" className={`input ${errors.report_turnaround_hours ? 'has-error' : ''}`} value={form.report_turnaround_hours} onChange={onChange} />
+              {errors.report_turnaround_hours && <span className="field-error">{errors.report_turnaround_hours}</span>}
+            </div>
+            <div className="field">
+              <label htmlFor="p-status">Status</label>
+              <select id="p-status" name="status" className="select" value={form.status} onChange={onChange}>
+                <option value="active">Active</option>
+                <option value="inactive">Inactive</option>
+              </select>
+            </div>
+            <div className="field span-2">
+              <label htmlFor="p-desc">Description</label>
+              <textarea id="p-desc" name="description" className="textarea" value={form.description} onChange={onChange} maxLength={5000} />
+            </div>
+            <div className="field">
+              <label className="check-row">
+                <input type="checkbox" name="home_collection_available" checked={form.home_collection_available} onChange={onChange} /> Home collection available
+              </label>
+            </div>
+            <div className="field">
+              <label className="check-row">
+                <input type="checkbox" name="is_popular" checked={form.is_popular} onChange={onChange} /> Show as popular package
+              </label>
+            </div>
+          </div>
+
+          <div className="form-section-title" style={{ marginTop: '0.8rem' }}>
+            Included tests ({form.test_ids.length} selected)
+          </div>
+          {errors.test_ids && <div className="alert alert-error">{errors.test_ids}</div>}
+          <div className="search-box mb-2">
+            <Search size={16} />
+            <input className="input" type="search" placeholder="Filter tests…" value={testSearch} onChange={(e) => setTestSearch(e.target.value)} />
+          </div>
+          <div className="select-list" style={{ maxHeight: 260 }}>
+            {filteredTests.map((t) => (
+              <label key={t.id} className={`select-item ${form.test_ids.includes(Number(t.id)) ? 'selected' : ''}`}>
+                <input type="checkbox" checked={form.test_ids.includes(Number(t.id))} onChange={() => toggleTest(Number(t.id))} />
+                <div>
+                  <div className="si-title">{t.name}</div>
+                  <div className="si-meta">{t.code} · {t.category_name} · {t.status}</div>
+                  <div className="si-price">{formatCurrency(t.price)}</div>
+                </div>
+              </label>
+            ))}
+            {filteredTests.length === 0 && <p className="small-muted">No tests match your search.</p>}
+          </div>
+        </form>
+      </Modal>
+
+      <Modal
+        open={Boolean(deleteTarget)}
+        onClose={() => !deleting && setDeleteTarget(null)}
+        title="Delete test package"
+        footer={
+          <>
+            <button type="button" className="btn btn-ghost" onClick={() => setDeleteTarget(null)} disabled={deleting}>Cancel</button>
+            <button type="button" className="btn btn-danger-solid" onClick={confirmDelete} disabled={deleting}>
+              {deleting ? 'Deleting…' : 'Delete package'}
+            </button>
+          </>
+        }
+      >
+        <p style={{ fontSize: '0.9rem' }}>Delete package <strong>{deleteTarget?.name}</strong>? Existing appointments keep their package snapshot.</p>
+        {deleteError && <div className="alert alert-error mt-2" role="alert">{deleteError}</div>}
+      </Modal>
+    </>
+  );
+}
