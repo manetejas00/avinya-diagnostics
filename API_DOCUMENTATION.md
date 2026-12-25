@@ -380,3 +380,47 @@ Requires staff authentication. `crm.view` grants read access; `crm.manage` grant
 - Audit logging for sensitive actions; generic production errors (`APP_DEBUG=false`); logs stored server-side.
 - CORS only enabled for configured dev origins; production is same-origin (no cross-origin requirement).
 - No live payment integration or credentials; online payment is explicitly simulated and labelled as such in the UI and seed data.
+
+---
+
+## Update — 25 December 2026: pricing, single-lab home collection, cart & hero
+
+> This section supersedes earlier multi-centre (`test_centers`, `test_center` role, `centers.*` permissions, `/public/test-centers`) references above. Avinya Diagnostics operates **one laboratory**.
+
+### Pricing permissions & fields
+- New permissions: `pricing.view`, `pricing.manage` (granted to `super_admin`, `lab_admin` only). `pricing.manage` is required to send pricing fields on test create/update or call bulk pricing.
+- `tests` pricing columns: `net_amount`, `standard_amount`, `markup_percent` (default 50), `price` = **Selling Amount**, `profit_amount`, `profit_margin_percent`, `discount_amount`, `discount_percent`, `pricing_status` (`valid` | `below_minimum_margin` | `incomplete`).
+- `GET /admin/tests` / `GET /admin/tests/{id}` include pricing columns only for roles with `pricing.view`; otherwise internal fields (`net_amount`, `markup_percent`, `profit_amount`, `profit_margin_percent`, `pricing_status`) are stripped.
+- Filters on `GET /admin/tests`: `pricing_status=valid|below_minimum_margin|incomplete`, `margin_below=1`, `no_discount=1`, `above_standard=1`, `pricing_issues=1`; `sort=margin_asc|margin_desc|discount_desc|name|price_asc|price_desc`.
+- `POST /admin/tests/bulk-pricing` (`pricing.manage`) — body `{ ids: [..], markup_percent }`; recalculates selling/margin; skips tests without net amount or below 20% margin and reports them.
+- Validation (`422`): saving any priced test with gross margin < 20% is blocked; publishing (`status=active`) a test without a Net Amount is blocked (legacy active tests without a cost may still be saved if their pricing is not changed).
+- Public responses (`/public/tests`, `/public/tests/{id}`, `/public/home`, `/public/packages`, `/public/cart/validate`) expose `price`/`selling_amount`, `standard_amount`, `discount_amount`, `discount_percent`, `discount_available` only — never net, markup, profit or margin.
+
+### Cart & booking
+- `POST /public/cart/validate` — body `{ test_ids: [], package_ids: [] }` → current selling/standard/discount pricing and availability; `missing` lists unavailable items.
+- `POST /patient/appointments` and `POST /admin/appointments` no longer accept `test_center_id`. Home collection requires structured address (`address_flat`, `address_area`, `address_city`, `address_state`, `address_pincode` — 6-digit PIN `^[1-9][0-9]{5}$`), `contact_mobile`; optional `contact_name`, `alternate_mobile`, `address_building`, `address_street`, `latitude`, `longitude`. Legacy `collection_address` text is still accepted when no structured fields are supplied.
+- New appointment statuses: `collector_on_the_way`, `collector_arrived` (home collection only; require an assigned collection agent).
+- Booking on a blocked date returns `422`; slot/daily capacity is global (no centre).
+- `POST /admin/appointments/{id}/reschedule` (`appointments.manage` or `appointments.status`) — body `{ appointment_date, time_slot_id }` (+ optional address/instructions). Validates capacity + blocked dates, appends a status-history entry `Rescheduled to …` and notifies the patient.
+- `GET /admin/home-collections` — home collection bookings (`appointments.view`; collection staff see their own); filters: `search, status, payment_status, date_from, date_to, agent_id, unassigned`. Admin list filters also support `collection_method` and `unassigned`.
+- `PUT /admin/appointments/{id}` update payload no longer includes `test_center_id`.
+
+### Blocked dates & laboratory settings
+- `GET /admin/blocked-dates` (`settings.view`), `POST /admin/blocked-dates` `{ blocked_date, reason? }`, `DELETE /admin/blocked-dates/{id}` (`settings.manage`).
+- `GET /public/time-slots?date=YYYY-MM-DD` no longer takes `test_center_id`; response adds `blocked` and `blocked_reason`.
+- New settings keys: `lab_operating_hours` (public), `report_contact_info` (admin only).
+
+### Sample collectors & samples
+- `GET /admin/collectors` (`users.view` or `appointments.view`) — collectors with `assigned_count`, `upcoming_count`, `pending_count`, `completed_count`. Collector accounts are created/edited through `/admin/users` with the `collection_staff` role.
+- `POST /admin/samples/{id}/status` accepts optional `handover_notes`; when status is `received_at_lab` the sample records `handover_notes`, `handed_over_at`, `handed_over_by_user_id`.
+- Collection staff may call `POST /admin/appointments/{id}/status` with `collector_on_the_way`, `collector_arrived` or `sample_collected` **for their own assigned appointments** (other statuses return `403`).
+- Public tracking response replaces `test_center` with `laboratory { name, address, phone, operating_hours }`.
+
+### Dashboard
+- `GET /admin/dashboard` cards: Total Tests, Total Bookings, Today's Bookings, Upcoming Home Collections, Pending Collections, Completed Collections, Samples Received, Reports Ready, Total Revenue (Paid), Pricing Issues, Tests Below Minimum Margin (pricing cards only for `pricing.view`).
+
+### Removed endpoints
+- `GET /public/test-centers`, `/admin/test-centers` (all methods), `centers.view`, `centers.manage`, and the `test_center` role.
+
+### Notifications
+In-app notifications only (no email/SMS/WhatsApp provider is configured): booking confirmation, collector assignment (patient + collector), reschedule, status changes (includes on-the-way, arrived, sample collected, report ready) and cancellation.

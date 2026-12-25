@@ -186,3 +186,18 @@ Hostinger staging deploy: `deploy/deploy-hostinger-staging.sh` uploads the relea
 ## License & attribution
 
 MIT License — see [`LICENSE`](./LICENSE). The project retains attribution to the upstream Doctor-Appointment project (Ujjalzaman) as required by the MIT license; the application logic, data model and UI have been rebuilt for pathology laboratory workflows.
+
+---
+
+## Update — 25 December 2026: pricing management, single-lab home collection, cart & hero
+
+> The sections above describe the earlier multi-centre build. The following changes supersede them.
+
+- **Single laboratory:** the `test_centers` table/columns, `test_center` role, `centers.*` permissions, centre picker and `/admin/test-centers` page were removed. Historic centre rows are archived in `database/archive/2026-12-25_test_centers_backup.sql`. Existing appointments were preserved.
+- **Test pricing management:** every test now carries Net Amount, Standard Amount, Markup % (default 50), Selling Amount (stored in `tests.price`), Discount %, Profit and Margin. A single `PricingService` calculates and validates everything server-side (minimum 20% gross margin on save/publish). Admin UI: live pricing calculator in the test form, dedicated **Pricing** report page with filters and bulk markup updates, and a test backend script (`php backend/scripts/qa_pricing_test.php`).
+- **Real price list import:** `database/data/suburban_price_list_2023.csv` (60 priced rows transcribed from the supplied Suburban Diagnostics sheet; row 56 CB234 Vitamin B12 is blank on the sheet and excluded) → migration `2026_12_25_007_price_list_import.sql`. Category/sample type/turnaround are derived and editable. The 10 original demo tests remain, flagged "Pricing incomplete" until a Net Amount is entered.
+- **Home sample collection:** structured address (flat, building, street, area, city, state, PIN with 6-digit validation), alternate contact, optional browser geolocation, collection-fee snapshot, blocked dates/holidays, new statuses `Collector On The Way` and `Collector Arrived`, collector self-service status updates for own bookings, sample handover notes, dedicated admin **Home Collections** and **Sample Collectors** pages, and laboratory hours / report contact settings.
+- **Cart:** persistent cart (localStorage) with header count, `/cart` review page showing selling price, struck standard price and discount %, then the `/book` wizard. Server re-validates prices via `POST /api/public/cart/validate`.
+- **Homepage hero:** redesigned (`src/styles/hero.css`, `HomePage.jsx`) with "Quality Diagnostics. Right at Your Doorstep.", "Book a Test" → `/book`, "Explore Tests" → `/tests`, "Convenient Home Sample Collection" indicator and a dedicated hero image (`public/images/hero/home-sample-collection-hero.jpg`, a new crop of the approved storyboard). CSS-only animations respect `prefers-reduced-motion`.
+- **Migrations:** `database/migrations/2026_12_25_004…007_*.sql`; tracked in a new `schema_migrations` table. `schema.sql`/`seeders.sql` updated to the final state. `deploy/deploy-hostinger-staging.sh` now applies pending migrations through the runner (fresh installs import schema+seeders then apply pending data migrations such as the price list).
+- **Tests & QA:** `backend/scripts/qa_pricing_test.php` (formula checks) + `agent-browser` E2E flows. See `QA_REPORT.md`, `HERO_SECTION_QA_REPORT.md`, `IMPLEMENTATION_REPORT.md`.
