@@ -27,6 +27,7 @@ $router->get('/public/track/{ref}', [PublicController::class, 'track']);
 
 $router->post('/auth/register', [AuthController::class, 'register']);
 $router->post('/auth/login', [AuthController::class, 'login']);
+$router->post('/auth/bootstrap-super-admin', [AuthController::class, 'bootstrapSuperAdmin']);
 $router->post('/auth/logout', [AuthController::class, 'logout']);
 $router->get('/auth/me', [AuthController::class, 'me']);
 $router->post('/auth/change-password', [AuthController::class, 'changePassword']);

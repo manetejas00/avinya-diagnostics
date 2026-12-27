@@ -96,3 +96,29 @@ Initialized 2026-12-24T17:46:55Z.
 - Verification: `npm run build`, all PHP lint, QA JS syntax, workflow JSON validation, and `git diff --check` passed. Database-backed QA not run. Build retains existing >500 kB chunk warning.
 
 - Final source review follow-up: UI duplicate-price-error issue corrected; turnaround and price errors are associated accessibly; UI labels formula as a preview and states server recalculation/validation. Backend review verified server formula enforcement and partial-update recalculation. QA suite additionally checks metadata-only update and a multi-test sum when another active priced test is available. DB-backed test suite remains unrun.
+
+## 2026-12-27 — Hostinger database connection reference
+
+- Created `HOSTINGER_DATABASE_CONNECTION.md` from the Hostinger Databases page for the Diagnostics site. It records the displayed Diagnostics DB/user, assigned state, approximate size and external connections Off; it explicitly excludes the separate NGO staging DB. No password or token is included.
+- Host and port, grants, and live table contents were not visible/verified. phpMyAdmin did not open through the in-app browser. No SQL or DB writes were made. `git diff --check` passed.
+
+## 2026-12-28 — Production phone correction
+
+- Updated the Hostinger Diagnostics DB using migration `2026_12_27_015_contact_phone.sql`; pre-state read-only check showed the legacy phone and migration absent. Post-state query verified `contact_phone=7447441116`, zero stale FAQ rows, and migration marker present.
+- The old served JS bundle hardcoded the prior number, so built a narrowly scoped replacement bundle (`index-contact-1a9d54f76a4e.js`) changing only five visible phone literals and two `tel:` targets. Uploaded it to the Diagnostics-only `/public_html/diagnostics/assets/` folder, then replaced only that folder’s `index.html`; the Foundation parent site was not touched. Hostinger showed the latest hosting backup at `2026-12-27 16:16`.
+- Live browser verification: `/contact` and homepage display `7447441116`; all phone links use `tel:7447441116`; no legacy number appears in rendered pages or fetched hotfix bundle; console errors = 0. No user rows, demo seed data, or unrelated app code were changed.
+
+## 2026-12-28 — Privileged-account seeder request
+
+- Intake: owner asks for an insert/update seeder workflow. Research assignments opened for auth flow, secure design, QA cases, and backend-lead review. Existing demo `database/seeders.sql` must remain separate and never be run for production admins.
+- Live account identities were not supplied, so this project update will provide a reusable safe mechanism only; no new live users will be inserted by this work.
+- Implemented `backend/scripts/seed_admin_users.php`, a separate CLI-only, dry-run-default tool with exact database-name confirmation for apply, owner-only JSON input outside the repo/web root, restricted admin roles, conservative same-role account updates, explicit password rotation with token revocation, transaction-time revalidation/row locks, audit writes, and a non-demo active Super Admin invariant. `database/seeders.sql` was not changed.
+- Documented the protected input/commands and confirmed release packaging excludes `backend/scripts`; Hostinger use requires a verified private SSH/CLI path and has not been tested.
+- Independent source-level security review approved the code with no CRITICAL/HIGH findings; backend lead recommended conditional parent approval. QA added `tests/qa/seed-admin-users.php`; lint passed and all 22 no-DB CLI/input regression cases passed before bootstrap. Actual database dry-run/write, concurrency behavior, and Hostinger execution remain untested; no production DB rows were changed.
+
+## 2026-12-28 — One-time Super Admin bootstrap route and UI
+
+- Added `POST /api/auth/bootstrap-super-admin` and standalone `/setup/super-admin`. The setup endpoint requires a server-only `ADMIN_BOOTSTRAP_SECRET`, rate limits by IP, locks the `super_admin` role inside a transaction, creates only a new Super Admin if no active non-demo/non-deleted one exists, rejects any email collision, bcrypt-hashes the password, and writes a required audit record atomically. It does not create a session or expose a generic table editor.
+- Added a blank non-secret `ADMIN_BOOTSTRAP_SECRET` entry to `.env.example` and documented private environment setup/removal, HTTPS, the one-time guard, and recovery limitations in `HOSTINGER_DEPLOYMENT.md`. Existing user CRUD remains permission-gated.
+- `php -l` passed for backend files and the new QA script; `npm run build` passed with the existing large-chunk warning; 11 static no-DB regression checks passed. Independent source security review found no CRITICAL/HIGH defects.
+- **Not verified:** browser interaction, real HTTP behavior, DB/transaction/concurrency path, production DB engine, Hostinger CLI/runtime, secret provisioning, or deployment. No production user, DB, file, or environment was changed.

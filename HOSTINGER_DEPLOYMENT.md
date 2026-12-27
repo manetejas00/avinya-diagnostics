@@ -45,10 +45,55 @@ This runs `npm run build` and assembles `hostinger-release/`. You can also uploa
 2. Open **phpMyAdmin** for the database.
 3. Import `schema.sql` (from the release folder).
 4. **Demo/QA only:** import `seeders.sql` to populate fictional demo data, accounts and CRM demo leads. Before any real production use, remove/replace demo accounts and records; never publish demo credentials.
-   - **Existing database upgrade:** if the base schema is already installed (e.g. updating an earlier deployment), do not re-import `schema.sql`. Instead import `database/migrations/2026_12_25_001_crm_schema.sql` (idempotent, adds CRM tables and permissions), then `database/migrations/2026_12_25_003_roles_test_centers.sql` **once** (adds the CRM rename, `test_center` role, `test_centers` table, `test_center_id` columns and center permissions). Optionally import `database/migrations/2026_12_25_002_crm_demo_data.sql` for fictional demo leads only when `crm_leads` is empty. The `database/migrations/` folder is included in `hostinger-release/`; the staging deploy script applies `001` on existing DBs and runs `003` automatically when `appointments.test_center_id` is missing.
+
 5. Generate the dummy report files for seeded reports (optional for unseeded production):
    - If you have SSH/terminal access: upload `backend/scripts/generate_demo_pdfs.php` temporarily or run it locally against the same DB and copy the resulting PDFs into `storage/reports/`.
    - For seeded QA without SSH: the seeded report files are dummy PDFs; you can omit them (downloads will return "file not available") or upload PDFs through the Admin → Reports screen after deployment.
+
+### Existing database upgrade
+
+If the base schema is already installed (e.g. updating an earlier deployment), do not re-import `schema.sql`. Instead import `database/migrations/2026_12_25_001_crm_schema.sql` (idempotent, adds CRM tables and permissions), then `database/migrations/2026_12_25_003_roles_test_centers.sql` **once** (adds the CRM rename, `test_center` role, `test_centers` table, `test_center_id` columns and center permissions). Optionally import `database/migrations/2026_12_25_002_crm_demo_data.sql` for fictional demo leads only when `crm_leads` is empty. The `database/migrations/` folder is included in `hostinger-release/`; the staging deploy script applies `001` on existing DBs and runs `003` automatically when `appointments.test_center_id` is missing.
+
+### Explicit administrator account seeder (separate from demo seed data)
+
+`backend/scripts/seed_admin_users.php` is a CLI-only tool for explicit `super_admin` and `lab_admin` identities. It does not invoke or modify `database/seeders.sql`. Never use this as broad demo seeding. Take and verify a database backup first. Prepare a JSON array in a protected file **outside the repository and every web root**, owned only by the operator (`chmod 600 /private/path/admin-users.json`). Include passwords only for new accounts or intentional password rotation; use a secure secret manager/editor, do not put secrets in command arguments, tickets, shell history, or logs, and remove the file securely after use (filesystem secure deletion is not guaranteed).
+
+`deploy/build-hostinger.sh` packages backend runtime files but excludes `backend/scripts`; this seeder is therefore not shipped in the public release. A Hostinger production run is permissible only with verified SSH/CLI access: securely stage the seeder and its required backend runtime files outside every web root, configure a private environment file via `APP_ENV_FILE` (and keep credentials private), and use the intended local database connection from that CLI environment. Never place the script under `public_html` or expose it through HTTP. If Hostinger CLI is unavailable, do not try public HTTP or manually expose/pass database credentials; stop and arrange an approved secure CLI path. No Hostinger remote run has been verified.
+
+Example file (replace placeholders locally; never commit it):
+
+```json
+[
+  {
+    "name": "Explicit operator-supplied name",
+    "email": "operator-supplied@example.invalid",
+    "role": "super_admin",
+    "phone": "operator-supplied phone",
+    "status": "active",
+    "password": "operator-supplied strong password"
+  }
+]
+```
+
+Each entry requires `name`, `email`, and exact role (`super_admin` or `lab_admin`); `phone` and `status` are optional (`active` is the new-account default). A password is required for inserts. Dry-run is the default and performs reads only:
+
+```sh
+php backend/scripts/seed_admin_users.php /absolute/path/admin-users.json
+```
+
+Review its non-secret summary and the configured database identity. For an intentional write, after backup and explicit authorization, confirm the exact configured database name:
+
+```sh
+php backend/scripts/seed_admin_users.php /absolute/path/admin-users.json --apply --db-name=EXACT_CONFIGURED_DATABASE_NAME
+```
+
+An existing email is eligible only if it is an active, non-demo, non-deleted administrator with exactly the same role; only name and phone can be updated, while password and account state remain untouched. If `phone` is omitted on an update, its existing value is preserved. Patient, demo, deleted, inactive, and differently-roled matches are refused; no promotion, restoration, or permission changes occur. To rotate an eligible admin password, include its password and explicitly add `--rotate-password` alongside `--apply`; all its auth tokens are deleted in the same transaction. Every applied operation is audited; audit failure rolls back the transaction. The batch is rejected if it would leave no active, non-deleted Super Admin. Never run this against production without an explicitly authorized, reviewed change and verified backup.
+
+### One-time web bootstrap for the first Super Admin
+
+The application also provides a narrowly scoped setup screen at `/setup/super-admin` and API endpoint `POST /api/auth/bootstrap-super-admin`. This is **not** a general database editor or password-recovery bypass. It only creates a new Super Admin when no active, non-demo, non-deleted Super Admin exists; it refuses all email collisions and never updates existing users. It requires the `ADMIN_BOOTSTRAP_SECRET` environment variable to be set to a high-entropy value of at least 32 characters in the private `.env` outside `public_html`. Never put this secret in `VITE_*`, source control, a URL, or a public page. Use HTTPS only.
+
+After the first Super Admin is created, remove/blank `ADMIN_BOOTSTRAP_SECRET` from the private environment immediately. The endpoint also closes itself once an eligible Super Admin exists. If an active Super Admin already exists but its credentials are forgotten, this setup route will refuse creation; use the reviewed CLI seeder with the exact existing admin email and explicit password rotation, or an authorized hosting recovery process. Do not add an unauthenticated reset or generic SQL route. Bootstrap and Hostinger execution require a verified private server/CLI setup and are not authorized by this documentation alone.
 
 ## 4. Upload files
 
