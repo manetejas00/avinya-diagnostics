@@ -860,7 +860,7 @@
         "live database rows",
         "Hostinger production environment or deployment"
       ],
-      "verification_evidence": "Added POST /api/auth/bootstrap-super-admin in backend, a standalone /setup/super-admin React page, and ADMIN_BOOTSTRAP_SECRET docs/sample. PHP lint passed for backend and route QA; `npm run build` passed (existing >500 kB chunk warning). `php tests/qa/bootstrap-super-admin.php` passed 11 static no-DB checks. Independent security review approved with no CRITICAL/HIGH finding; backend/frontend leads reviewed. No browser/API runtime, DB transaction/concurrency, or Hostinger validation occurred; no production data/environment/deployment changed.",
+      "verification_evidence": "Added POST /api/auth/bootstrap-super-admin in backend, a standalone /setup/super-admin React page, and ADMIN_BOOTSTRAP_SECRET docs/sample. PHP lint passed for backend and route QA; `npm run build` passed (existing >500 kB chunk warning). `php tests/qa/bootstrap-super-admin.php` passed 11 static no-DB checks. Independent security review approved with no CRITICAL/HIGH finding; backend/frontend leads reviewed. Commit f9fa2c3 is pushed to origin branch feature/super-admin-bootstrap. No browser/API runtime, DB transaction/concurrency, or Hostinger validation occurred; no production data/environment/deployment changed.",
       "final_approval_status": "Approved for source/build/static-check scope only. Production activation requires operator-provisioned high-entropy server secret, verified deployment/DB engine, active-Super-Admin state check, and explicit deployment authorization."
     }
   ]
