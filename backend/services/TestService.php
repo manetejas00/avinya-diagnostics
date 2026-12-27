@@ -741,7 +741,7 @@ class TestService
     }
 
     /**
-     * Package price = sum of current included-test prices + 50% markup.
+     * Package price = sum of current included-test prices × 0.90 (10% off).
      * This is deliberately recalculated server-side; a client estimate is not trusted.
      */
     public static function calculatePackagePrice(array $testIds): float
@@ -771,7 +771,7 @@ class TestService
         }
 
         $baseAmount = array_sum(array_map(static fn (array $row): float => (float) $row['price'], $rows));
-        return round($baseAmount * 1.5, 2);
+        return round($baseAmount * 0.90, 2);
     }
 
     public static function adminPackageCreate(array $input): array
@@ -792,9 +792,9 @@ class TestService
             $expectedPrice = self::calculatePackagePrice($testIds);
             if (abs((float) ($input['price'] ?? 0) - $expectedPrice) >= 0.01) {
                 throw new HttpException(
-                    sprintf('Package price must equal included test prices plus 50%% markup (₹%.2f).', $expectedPrice),
+                    sprintf('Package price must equal 10%% off the included test price total (₹%.2f).', $expectedPrice),
                     422,
-                    ['price' => sprintf('Required formula result: ₹%.2f (included test price sum × 1.5).', $expectedPrice)]
+                    ['price' => sprintf('Required formula result: ₹%.2f (included test price sum × 0.90, rounded to 2 decimals).', $expectedPrice)]
                 );
             }
             $input['price'] = $expectedPrice;
@@ -837,9 +837,9 @@ class TestService
             if (array_key_exists('price', $input) && $input['price'] !== null && $input['price'] !== ''
                 && abs((float) $input['price'] - $expectedPrice) >= 0.01) {
                 throw new HttpException(
-                    sprintf('Package price must equal included test prices plus 50%% markup (₹%.2f).', $expectedPrice),
+                    sprintf('Package price must equal 10%% off the included test price total (₹%.2f).', $expectedPrice),
                     422,
-                    ['price' => sprintf('Required formula result: ₹%.2f (included test price sum × 1.5).', $expectedPrice)]
+                    ['price' => sprintf('Required formula result: ₹%.2f (included test price sum × 0.90, rounded to 2 decimals).', $expectedPrice)]
                 );
             }
             // Partial metadata edits may derive the current formula server-side;

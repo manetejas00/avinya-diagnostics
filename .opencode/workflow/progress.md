@@ -123,3 +123,10 @@ Initialized 2026-12-24T17:46:55Z.
 - `php -l` passed for backend files and the new QA script; `npm run build` passed with the existing large-chunk warning; 11 static no-DB regression checks passed. Independent source security review found no CRITICAL/HIGH defects.
 - **Not verified:** browser interaction, real HTTP behavior, DB/transaction/concurrency path, production DB engine, Hostinger CLI/runtime, secret provisioning, or deployment. No production user, DB, file, or environment was changed.
 - Pushed commit `f9fa2c3` to `origin/feature/super-admin-bootstrap`. Did not push `main` (its GitHub workflow may run staging); no production deploy exists in the inspected workflow. The live setup URL is therefore not active yet. Internal operational DB reference and production QA report edits were deliberately not included in this push.
+
+## 2026-12-28 — Live packages request
+
+- Read-only live `GET /api/public/packages` returned HTTP 200 with an empty `data` array.
+- Existing five packages in `database/seeders.sql` are explicitly marked fictional demo content/prices; migration `2026_12_27_017_unpriced_package_drafts.sql` is explicitly an internal clinician-review draft, not public/bookable.
+- No package seed data was inserted. Awaiting owner-approved package names, included active test codes, price, turnaround, and collection availability, plus verified backup/apply path. Do not run generic demo seeders on production.
+- Owner requested a cancer-focused package using supplied data and a 10% reduction from included test selling-price total, then attested qualified-clinician approval (no proof requested). Implemented server/UI ×0.90 validation, a package-only CLI seeder (dry-run default, exact DB-name apply guard, refuses conflicting existing slug), and 12 no-DB regression checks. Live test prices PR161/CB071/CB106 total ₹1,373.25; proposed rounded price ₹1,235.93. PHP lint, no-DB QA, build, and diff check pass. Public packages API still returns zero; no production database changes occurred. Verified production backup/target/apply path remains pending.

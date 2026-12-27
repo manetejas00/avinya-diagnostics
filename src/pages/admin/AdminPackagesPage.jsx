@@ -51,7 +51,7 @@ export default function AdminPackagesPage() {
     : null;
   const calculatedPackagePrice = packageBaseAmount == null
     ? null
-    : Math.round(packageBaseAmount * 1.5 * 100) / 100;
+    : Math.round(packageBaseAmount * 0.9 * 100) / 100;
 
   const filteredTests = useMemo(() => {
     const q = testSearch.trim().toLowerCase();
@@ -279,10 +279,10 @@ export default function AdminPackagesPage() {
                 aria-describedby={errors.price ? 'p-price-error' : 'p-price-formula'}
               />
               <span id="p-price-formula" className="small-muted">
-                Preview formula: sum of included active test prices × 1.5 (50% markup). The server recalculates and validates this before saving.
+                Preview formula: sum of included active test selling prices × 0.90 (10% package discount). The server recalculates and validates this before saving.
                 {packageBaseAmount == null
                   ? ' Select active tests with valid prices to calculate.'
-                  : ` ${formatCurrency(packageBaseAmount)} × 1.5 = ${formatCurrency(calculatedPackagePrice)}.`}
+                  : ` ${formatCurrency(packageBaseAmount)} × 0.90 = ${formatCurrency(calculatedPackagePrice)}.`}
               </span>
               {errors.price && <span id="p-price-error" className="field-error">{errors.price}</span>}
             </div>
