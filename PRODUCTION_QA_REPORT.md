@@ -237,3 +237,5 @@
 
 ---
 *This report will be updated after live website QA testing (Phase 11).*
+
+- **Production contact correction (28 Dec 2026):** Applied migration `2026_12_27_015_contact_phone.sql` to the Hostinger Diagnostics database. Pre/post read-only queries verified the old value was replaced with owner-approved `7447441116`, stale contact FAQ rows = 0 and migration marker = 1. The already-served frontend bundle hardcoded the prior number, so a phone-only JS hotfix (`index-contact-1a9d54f76a4e.js`) and updated `index.html` were uploaded only under `/domains/avinyacarefoundation.org/public_html/diagnostics`; the Foundation parent directory was not modified. hPanel showed a latest hosting backup dated 2026-12-27 16:16. Live `/contact` and homepage browser checks show the approved number; all `tel:` targets are `tel:7447441116`; the rendered pages and fetched hotfix bundle contain no old number; console errors = 0. No user rows, demo seed data, or unrelated app code changed.
