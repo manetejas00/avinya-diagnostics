@@ -443,6 +443,35 @@ export default function HomePage() {
               </div>
             </div>
           </section>
+
+          <section className="partners-strip" aria-label="Laboratory partner">
+            <div className="container">
+              <p className="partners-kicker">Our laboratory partner</p>
+              <div className="partners-marquee">
+                <div className="partners-track">
+                  {[0, 1].map((copy) => (
+                    <div className="partners-group" key={copy} aria-hidden={copy === 1 ? 'true' : undefined}>
+                      <div className="partner-logo-card">
+                        <img
+                          src="/images/partners/suburban-diagnostics.png"
+                          alt="Suburban Diagnostics"
+                          className="partner-logo"
+                          loading="lazy"
+                          onError={(e) => {
+                            e.currentTarget.style.display = 'none';
+                            const fallback = e.currentTarget.nextElementSibling;
+                            if (fallback) fallback.style.display = 'inline-flex';
+                          }}
+                        />
+                        <span className="partner-logo-fallback" style={{ display: 'none' }}>Suburban Diagnostics</span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+              <p className="partners-note">Tests done by Suburban Diagnostics.</p>
+            </div>
+          </section>
         </>
       )}
     </div>
