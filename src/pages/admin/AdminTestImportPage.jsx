@@ -348,6 +348,18 @@ export default function AdminTestImportPage() {
             )}
           </div>
 
+          <div className="alert alert-info" style={{ marginTop: '1rem' }}>
+            <div className="alert-icon"><Info size={18} /></div>
+            <div>
+              <p className="alert-title" style={{ marginBottom: 6 }}>Pricing formulas</p>
+              <div className="small-muted" style={{ display: 'grid', gap: 4 }}>
+                <div><strong>Tests (import / admin):</strong> Selling Amount = Net Amount × (1 + Markup % ÷ 100). Default markup 50%. Profit = Selling Amount − Net Amount. Gross margin = (Profit ÷ Selling Amount) × 100. Minimum gross margin to save/publish: 20%.</div>
+                <div><strong>Discount (display):</strong> Discount = Standard Amount − Selling Amount; Discount % = (Discount ÷ Standard Amount) × 100 (when Standard Amount is greater than 0).</div>
+                <div><strong>Packages (admin):</strong> Package Price = Sum of included active test selling prices × 0.90 (10% discount), rounded to 2 decimals. Draft packages have no public price.</div>
+              </div>
+            </div>
+          </div>
+
           <div className="form-section-title" style={{ marginTop: '1rem' }}>If a row matches an existing test (Test Code or Test Name)</div>
           <div className="radio-group import-strategies">
             {['skip', 'update', 'new'].map((value) => (
