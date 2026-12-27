@@ -46,7 +46,7 @@ export default function HomeCollectionPage() {
         <div className="container">
           {!enabled && (
             <div className="alert alert-warn">
-              Home sample collection is currently available.
+              Home sample collection is currently unavailable.
             </div>
           )}
           <div className="grid-2" style={{ alignItems: 'start', gap: '2rem' }}>

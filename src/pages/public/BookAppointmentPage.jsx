@@ -28,24 +28,34 @@ const PIN_REGEX = /^[1-9][0-9]{5}$/;
 const MOBILE_REGEX = /^[0-9+\-\s]{7,20}$/;
 
 /**
- * Booking pricing: per item, discount = discount_amount when the item has a
- * discount, otherwise max(0, standard_amount - price) for items with a
- * standard amount. Total = subtotal - total discount.
+ * Booking pricing: Subtotal is the pre-discount value (standard amount when a
+ * test has one, otherwise its price). Discount = standard - selling price for
+ * discounted items. Total = subtotal - discount = the payable selling price.
  */
-const round2 = (value) => Math.round((value + Number.EPSITION) * 100) / 100;
+const round2 = (value) => Math.round((Number(value) + Number.EPSILON) * 100) / 100;
+
+function itemStandardAmount(item) {
+  const standard = item.standard_amount != null && item.standard_amount !== '' ? Number(item.standard_amount) : null;
+  return standard !== null && Number.isFinite(standard) && standard > 0 ? standard : null;
+}
 
 function itemDiscount(item) {
-  if (!item.discount_available) return 0;
-  if (item.discount_amount != null) return Math.max(0, Number(item.discount_amount) || 0);
-  if (item.standard_amount != null) return Math.max(0, Number(item.standard_amount) - Number(item.price || 0));
-  return 0;
+  const price = Number(item.price || 0);
+  const standard = itemStandardAmount(item);
+  if (standard === null || standard <= price) return 0;
+  if (item.discount_available && item.discount_amount != null) {
+    return Math.max(0, Math.min(standard - price, Number(item.discount_amount) || 0));
+  }
+  return standard - price;
 }
 
 function computeBookingPricing(items) {
   let subtotal = 0;
   let discount = 0;
   for (const item of items || []) {
-    subtotal += Number(item.price || 0);
+    const price = Number(item.price || 0);
+    const standard = itemStandardAmount(item);
+    subtotal += standard !== null && standard > price ? standard : price;
     discount += itemDiscount(item);
   }
   subtotal = round2(subtotal);
@@ -110,7 +120,7 @@ export default function BookAppointmentPage() {
     cartItems.length > 0 && cartItems.every((item) => Number(item.home_collection_available) === 1);
   const canHomeCollect = homeCollectionEnabled && allItemsAllowHome && cartItems.length > 0;
   const homeCharge = method === 'home_collection' ? Number(settings.home_collection_charge || 0) : 0;
-  const total = subtotal + homeCharge;
+  const total = round2(pricing.total + homeCharge);
 
   // Deep links: /book?test=12 or /book?package=3 add the item to the cart.
   useEffect(() => {
@@ -456,7 +466,7 @@ export default function BookAppointmentPage() {
                               <div className="rc-title">Home sample collection</div>
                               <div className="rc-desc">
                                 {!homeCollectionEnabled
-                                  ? 'Home sample collection is available.'
+                                  ? 'Home sample collection is currently unavailable.'
                                   : !allItemsAllowHome
                                     ? 'One or more selected items are not available for home collection. Remove them to use home collection.'
                                     : 'Our trained sample collection staff visit your address at the booked slot.'}
@@ -640,6 +650,11 @@ export default function BookAppointmentPage() {
                             </button>
                           ))}
                         </div>
+                        {availability.slots.length === 0 && !availability.blocked && availability.daily_remaining > 0 && (
+                          <div className="alert alert-warn">
+                            No time slots are available for {formatDate(date)}. Please choose another date or call {BRAND.phone}.
+                          </div>
+                        )}
                         {fieldErrors.time_slot_id && <span className="field-error" style={{ display: 'block', marginTop: '0.4rem' }}>{fieldErrors.time_slot_id}</span>}
                         <p className="small-muted" style={{ marginTop: '0.6rem' }}>
                           Daily capacity: {availability.daily_capacity} appointments · {availability.daily_remaining} remaining on {formatDate(date)}.
@@ -688,7 +703,10 @@ export default function BookAppointmentPage() {
                       <div className="row"><dt>Time slot</dt><dd>{selectedSlot?.label || '—'}</dd></div>
                       <div className="row"><dt>Subtotal</dt><dd>{formatCurrency(pricing.subtotal)}</dd></div>
                       <div className="row"><dt>Discount</dt><dd>− {formatCurrency(pricing.discount)} ({pricing.discountPercent}%)</dd></div>
-                      <div className="row"><dt>Total</dt><dd>{formatCurrency(pricing.total)}</dd></div>
+                      {homeCharge > 0 && (
+                        <div className="row"><dt>Home collection fee</dt><dd>{formatCurrency(homeCharge)}</dd></div>
+                      )}
+                      <div className="row"><dt>Total</dt><dd>{formatCurrency(total)}</dd></div>
                       <div className="row"><dt>Collection method</dt><dd>Home sample collection</dd></div>
                       {method === 'home_collection' && (
                         <>
@@ -790,7 +808,10 @@ export default function BookAppointmentPage() {
                   ))}
                 </div>
               )}
-              <div className="summary-row"><span>Items total</span><span>{formatCurrency(subtotal)}</span></div>
+              <div className="summary-row"><span>Subtotal</span><span>{formatCurrency(pricing.subtotal)}</span></div>
+              {pricing.discount > 0 && (
+                <div className="summary-row"><span>Discount ({pricing.discountPercent}%)</span><span>− {formatCurrency(pricing.discount)}</span></div>
+              )}
               {homeCharge > 0 && (
                 <div className="summary-row"><span>Home collection charge</span><span>{formatCurrency(homeCharge)}</span></div>
               )}

@@ -2,7 +2,7 @@
   "schema_version": 1,
   "project": "multi-agent-website-organization",
   "created_at": "2026-12-24T17:46:55Z",
-  "updated_at": "2026-12-27T09:12:28Z",
+  "updated_at": "2026-12-27T09:25:00Z",
   "owner": "website-cto",
   "tasks": [
     {
@@ -343,6 +343,16 @@
       "status": "VERIFIED",
       "files": ["src/main.jsx"],
       "evidence": "Browser screenshot showed blank page; console error TypeError Cannot read properties of null (reading useEffect) from top-level useEffect in main.jsx. Replaced with ScrollRestoration component inside BrowserRouter; rebuilt (index-BNXGo5YV.js) and redeployed index.html + new vendor chunks; live browser verification: homepage renders h1, public routes (/tests, /home-collection, /packages, /contact, /about, /faqs) render, /book redirects to /login as designed (RequireAuth), console errors = 0."
+    },
+    {
+      "id": "HOME-COLLECTION-FLOW-20261227",
+      "title": "Fix false 'Home sample collection is currently unavailable' and verify complete home-collection booking flow",
+      "department": "09 Backend + 07 Frontend + 22 QA",
+      "assigned_agent": "website-cto",
+      "reviewing_agent": "qa-director and frontend-code-reviewer",
+      "status": "VERIFIED",
+      "files": ["backend/services/SettingsService.php", "backend/services/AppointmentService.php", "backend/services/PaymentService.php", "src/pages/public/BookAppointmentPage.jsx", "src/pages/public/HomeCollectionPage.jsx", "src/components/common/InvoiceModal.jsx"],
+      "evidence": "Root cause: live laboratory_settings lacked home_collection_enabled and SettingsService treated missing/blank as false. Fixed default (missing/blank -> enabled; explicit 0 disables; verified missing=true, 0=false, 1=true locally). Live DB: inserted home_collection_enabled=1, home_collection_charge=0, daily_capacity=40 and six default time slots (live had zero slots). Fixed round2 Number.EPSITION NaN typo, corrected pricing (Subtotal=sum(standard ?? price), Discount=standard-price, Total=payable sum(price)), invoice line amounts use standard so subtotal/discount/tax/total reconcile, corrected inverted unavailable copy, added no-slots notice. Evidence: local API E2E 14/14 checks (login, meta, 6 slots, home_collection booking, invoice math 3120.00-1611.15=1508.85, cancel), disabled-guard returns 422; local browser UI flow login->2 tests->/book step1-3->confirm->appointment TPL-2026-000045 + invoice modal (INV-2026-00046 totals reconcile); live /api/public/meta home_collection_enabled=true; live /api/public/time-slots 6 slots; live browser /book signed-in patient: no unavailable warning, radio enabled, 6 slots, Subtotal 1470.00 / Discount 654.15 (44.5%) / Total 815.85, console errors=0."
     }
   ]
 }

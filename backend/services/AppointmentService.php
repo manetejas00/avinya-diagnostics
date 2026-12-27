@@ -358,12 +358,16 @@ class AppointmentService
                 [$sampleCollectionId, 'pending', 'Sample collection record created at booking', (int) $actor['id'], $now]
             );
 
+            // Subtotal = pre-discount value (standard amount when present, else selling price).
+            // Discount = standard - selling price. Total = subtotal - discount = payable selling price.
             $invoiceSubtotal = 0.0;
             $invoiceDiscount = 0.0;
             foreach ($items as $item) {
-                $invoiceSubtotal += (float) $item['price'];
-                if ($item['standard_amount'] !== null) {
-                    $invoiceDiscount += max(0.0, (float) $item['standard_amount'] - (float) $item['price']);
+                $itemPrice = (float) $item['price'];
+                $itemStandard = $item['standard_amount'] !== null ? (float) $item['standard_amount'] : null;
+                $invoiceSubtotal += ($itemStandard !== null && $itemStandard > $itemPrice) ? $itemStandard : $itemPrice;
+                if ($itemStandard !== null) {
+                    $invoiceDiscount += max(0.0, $itemStandard - $itemPrice);
                 }
             }
             $invoiceSubtotal = round($invoiceSubtotal, 2);

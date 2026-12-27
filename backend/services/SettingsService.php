@@ -60,8 +60,10 @@ class SettingsService
         foreach (self::PUBLIC_KEYS as $key) {
             $out[$key] = $raw[$key] ?? '';
         }
-        $out['home_collection_enabled'] = ($out['home_collection_enabled'] ?? '1') === '1';
-        $out['home_collection_charge'] = (float) ($out['home_collection_charge'] ?? 0);
+        // A missing or blank setting must keep home collection enabled (opt-out, not opt-in).
+        $homeEnabledRaw = $raw['home_collection_enabled'] ?? '';
+        $out['home_collection_enabled'] = $homeEnabledRaw === '' ? true : $homeEnabledRaw === '1';
+        $out['home_collection_charge'] = (float) ($raw['home_collection_charge'] ?? 0);
         return $out;
     }
 
@@ -73,7 +75,8 @@ class SettingsService
             $settings[$key] = $raw[$key] ?? '';
         }
         $settings['daily_capacity'] = (int) ($settings['daily_capacity'] !== '' ? $settings['daily_capacity'] : 40);
-        $settings['home_collection_enabled'] = $settings['home_collection_enabled'] === '1';
+        $homeEnabledRaw = (string) ($settings['home_collection_enabled'] ?? '');
+        $settings['home_collection_enabled'] = $homeEnabledRaw === '' ? true : $homeEnabledRaw === '1';
         $settings['home_collection_charge'] = (float) ($settings['home_collection_charge'] !== '' ? $settings['home_collection_charge'] : 0);
         return $settings;
     }

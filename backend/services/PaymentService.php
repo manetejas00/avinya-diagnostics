@@ -265,7 +265,7 @@ class PaymentService
         }
 
         $invoice['items'] = Database::fetchAll(
-            'SELECT item_type, test_name, test_code, sample_type, price FROM appointment_tests WHERE appointment_id = ? ORDER BY id ASC',
+            'SELECT item_type, test_name, test_code, sample_type, price, standard_amount FROM appointment_tests WHERE appointment_id = ? ORDER BY id ASC',
             [(int) $invoice['appointment_id']]
         );
         $invoice['payments'] = Database::fetchAll(

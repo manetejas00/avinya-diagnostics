@@ -7,6 +7,16 @@ import { BRAND } from '../../lib/brand';
 import { openPrintWindow, escapeHtml } from '../../lib/print';
 
 /**
+ * Line amount shown on the invoice: the pre-discount standard amount when one
+ * exists, so Subtotal = sum(line amounts) and Total = Subtotal - Discount.
+ */
+function lineAmount(item) {
+  const price = Number(item?.price || 0);
+  const standard = item?.standard_amount != null && item.standard_amount !== '' ? Number(item.standard_amount) : null;
+  return standard !== null && standard > price ? standard : price;
+}
+
+/**
  * Displays an invoice with printable layout.
  * endpoint: `/admin/invoices/{id}` or `/patient/invoices/{id}`
  */
@@ -21,7 +31,7 @@ export default function InvoiceModal({ invoiceId, endpoint, onClose }) {
           <td>${escapeHtml(item.test_name)}</td>
           <td>${escapeHtml(item.test_code || '—')}</td>
           <td>${escapeHtml(item.sample_type || '—')}</td>
-          <td class="right">${escapeHtml(formatCurrency(item.price))}</td>
+          <td class="right">${escapeHtml(formatCurrency(lineAmount(item)))}</td>
         </tr>`
       )
       .join('');
@@ -140,7 +150,7 @@ export default function InvoiceModal({ invoiceId, endpoint, onClose }) {
                     <td className="cell-strong">{item.test_name}</td>
                     <td>{item.test_code || '—'}</td>
                     <td>{item.sample_type || '—'}</td>
-                    <td style={{ textAlign: 'right' }}>{formatCurrency(item.price)}</td>
+                    <td style={{ textAlign: 'right' }}>{formatCurrency(lineAmount(item))}</td>
                   </tr>
                 ))}
               </tbody>
