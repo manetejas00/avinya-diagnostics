@@ -9,6 +9,46 @@ import './styles/app.css';
 import './styles/extra.css';
 import './styles/hero.css';
 
+// Scroll position persistence
+const [scrollPosition, setScrollPosition] = useState({ x: 0, y: 0 });
+
+useEffect(() => {
+  // Save current scroll position on unload/navigate away
+  const handleBeforeUnload = () => {
+    setScrollPosition({ x: window.scrollX, y: window.scrollY });
+  };
+  window.addEventListener('beforeunload', handleBeforeUnload);
+  // Save on page hide (tabs closed, navigation)
+  const handleVisibilityChange = () => {
+    if (document.hidden) {
+      setScrollPosition({ x: window.scrollX, y: window.scrollY });
+    }
+  };
+  document.addEventListener('visibilitychange', handleVisibilityChange);
+  return () => {
+    window.removeEventListener('beforeunload', handleBeforeUnload);
+    document.removeEventListener('visibilitychange', handleVisibilityChange);
+  };
+}, []);
+
+useEffect(() => {
+  // Restore scroll position after mount when coming from internal nav
+  const saved = sessionStorage.getItem('avinyaScrollPos');
+  if (saved) {
+    const pos = JSON.parse(saved);
+    window.scrollTo(pos.x, pos.y);
+    sessionStorage.removeItem('avinyaScrollPos');
+  }
+}, []);
+
+function App() {
+  // Persist scroll position on route change
+  useEffect(() => {
+    return () => {
+      sessionStorage.setItem('avinyaScrollPos', JSON.stringify({ x: window.scrollX, y: window.scrollY }));
+    };
+  }, []);
+
 createRoot(document.getElementById('root')).render(
   <React.StrictMode>
     <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>

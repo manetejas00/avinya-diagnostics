@@ -80,7 +80,6 @@ class Constants
     ];
 
     public const COLLECTION_METHODS = [
-        'lab_visit' => 'Lab Visit',
         'home_collection' => 'Home Collection',
     ];
 

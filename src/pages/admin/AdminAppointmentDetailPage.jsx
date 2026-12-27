@@ -66,7 +66,7 @@ export default function AdminAppointmentDetailPage() {
   const [editForm, setEditForm] = useState({
     appointment_date: '',
     time_slot_id: '',
-    collection_method: 'lab_visit',
+    collection_method: 'home_collection',
     collection_address: '',
     special_instructions: '',
   });
@@ -378,7 +378,7 @@ export default function AdminAppointmentDetailPage() {
     const html = `
       <div class="brand-head">
         <div class="brand-lock">
-          <img class="brand-logo" src="${logoUrl}" alt="" />
+          <img class="brand-logo" src="${logoUrl}" alt="Avinya Diagnostics logo" width="512" height="512" />
           <div>
             <div class="brand-name">${escapeHtml(BRAND.name)}</div>
             <div class="brand-slogan">${escapeHtml(BRAND.slogan)}</div>
@@ -928,7 +928,6 @@ export default function AdminAppointmentDetailPage() {
                 value={editForm.collection_method}
                 onChange={(e) => setEditForm((prev) => ({ ...prev, collection_method: e.target.value }))}
               >
-                <option value="lab_visit">Lab visit</option>
                 <option value="home_collection">Home sample collection</option>
               </select>
             </div>
@@ -1032,7 +1031,6 @@ export default function AdminAppointmentDetailPage() {
                 <label htmlFor="pm-method">Payment method</label>
                 <select id="pm-method" className="select" value={payForm.method} onChange={(e) => setPayForm((prev) => ({ ...prev, method: e.target.value }))}>
                   <option value="cash">Cash</option>
-                  <option value="online">Online Payment</option>
                   <option value="pay_at_lab">Pay at Lab</option>
                 </select>
               </div>
@@ -1055,7 +1053,7 @@ export default function AdminAppointmentDetailPage() {
               </div>
             </div>
             <p className="small-muted">
-              This is a simulated payment workflow — no live payment gateway is connected. Updating the status also updates the appointment and invoice.
+              No online payment gateway is connected. Staff should mark a payment as paid only after verifying receipt; the appointment and invoice will update too.
             </p>
           </form>
         )}

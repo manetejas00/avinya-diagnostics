@@ -43,7 +43,7 @@ export default function AdminAppointmentNewPage() {
 
   const [date, setDate] = useState(todayISO());
   const [slotId, setSlotId] = useState(null);
-  const [method, setMethod] = useState('lab_visit');
+  const [method, setMethod] = useState('home_collection');
   const [homeAddress, setHomeAddress] = useState(EMPTY_HOME_ADDRESS);
   const [instructions, setInstructions] = useState('');
   const [paymentMethod, setPaymentMethod] = useState('pay_at_lab');
@@ -90,10 +90,6 @@ export default function AdminAppointmentNewPage() {
     selectedTests.every((t) => Number(t.home_collection_available) === 1) &&
     selectedPackages.every((p) => Number(p.home_collection_available) === 1);
   const canHome = homeEnabled && itemsAllowHome && selectedTests.length + selectedPackages.length > 0;
-
-  useEffect(() => {
-    if (method === 'home_collection' && !canHome) setMethod('lab_visit');
-  }, [method, canHome]);
 
   const itemsTotal =
     selectedTests.reduce((sum, t) => sum + Number(t.price), 0) +
@@ -375,13 +371,9 @@ export default function AdminAppointmentNewPage() {
                   <div className="field">
                     <label>Collection method *</label>
                     <div className="radio-group">
-                      <label className={`radio-card ${method === 'lab_visit' ? 'selected' : ''}`}>
-                        <input type="radio" name="aa_method" checked={method === 'lab_visit'} onChange={() => setMethod('lab_visit')} />
-                        <div><div className="rc-title">Lab visit</div><div className="rc-desc">Patient visits the laboratory.</div></div>
-                      </label>
                       <label className={`radio-card ${method === 'home_collection' ? 'selected' : ''} ${!canHome ? 'disabled' : ''}`}>
                         <input type="radio" name="aa_method" checked={method === 'home_collection'} disabled={!canHome} onChange={() => setMethod('home_collection')} />
-                        <div><div className="rc-title">Home sample collection</div><div className="rc-desc">{!homeEnabled ? 'Currently unavailable.' : !itemsAllowHome ? 'Selected items are lab-visit only.' : 'Collection agent visits the patient address.'}</div></div>
+                        <div><div className="rc-title">Home sample collection</div><div className="rc-desc">{!homeEnabled ? 'Currently unavailable.' : !itemsAllowHome ? 'Selected items are not available for home collection.' : 'Collection agent visits the patient address.'}</div></div>
                       </label>
                     </div>
                   </div>
@@ -474,11 +466,10 @@ export default function AdminAppointmentNewPage() {
               <div className="panel-head"><h2>4. Payment</h2></div>
               <div className="panel-body">
                 <div className="radio-group">
-                  {[
-                    { value: 'pay_at_lab', title: 'Pay at Lab', desc: 'Payment pending until recorded by staff.' },
-                    { value: 'cash', title: 'Cash', desc: 'Payment pending until recorded by staff.' },
-                    { value: 'online', title: 'Online Payment (simulated)', desc: 'Demo online workflow — marks payment as paid immediately.' },
-                  ].map((opt) => (
+                    {[
+                      { value: 'pay_at_lab', title: 'Pay at Lab', desc: 'Payment pending until recorded by staff.' },
+                      { value: 'cash', title: 'Cash', desc: 'Payment pending until recorded by staff.' },
+                    ].map((opt) => (
                     <label key={opt.value} className={`radio-card ${paymentMethod === opt.value ? 'selected' : ''}`}>
                       <input type="radio" name="aa_payment" checked={paymentMethod === opt.value} onChange={() => setPaymentMethod(opt.value)} />
                       <div><div className="rc-title">{opt.title}</div><div className="rc-desc">{opt.desc}</div></div>

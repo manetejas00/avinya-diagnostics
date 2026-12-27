@@ -5,6 +5,8 @@ export default function IllustrativeImage({ src, alt, caption, className = '', p
         <img
           src={src}
           alt={alt}
+          width={966}
+          height={543}
           loading={priority ? 'eager' : 'lazy'}
           decoding="async"
           fetchpriority={priority ? 'high' : 'auto'}

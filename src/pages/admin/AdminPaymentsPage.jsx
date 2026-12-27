@@ -110,7 +110,7 @@ export default function AdminPaymentsPage() {
       <div className="page-head">
         <div>
           <h1 className="page-title">Payments &amp; invoices</h1>
-          <p className="page-sub">Review simulated payment records and invoices. Update payment status, method and references.</p>
+          <p className="page-sub">Review payment records and invoices. Staff should update payment status only after verifying receipt.</p>
         </div>
         <div className="head-actions">
           <button type="button" className="btn btn-ghost" onClick={() => (tab === 'payments' ? reloadPay() : reloadInv())}>Refresh</button>
@@ -344,7 +344,6 @@ export default function AdminPaymentsPage() {
                 <label htmlFor="ap-method">Method</label>
                 <select id="ap-method" className="select" value={payForm.method} onChange={(e) => setPayForm((p) => ({ ...p, method: e.target.value }))}>
                   <option value="cash">Cash</option>
-                  <option value="online">Online Payment</option>
                   <option value="pay_at_lab">Pay at Lab</option>
                 </select>
               </div>

@@ -8,15 +8,15 @@ Avinya Diagnostics is a diagnostic laboratory website for booking lab tests and 
 
 ## Main pages
 
-- [Home](https://ethernet-guests-geographic-montreal.trycloudflare.com/): Book lab tests and health checkup packages; browse popular tests.
-- [Individual lab tests](https://ethernet-guests-geographic-montreal.trycloudflare.com/tests): Searchable catalogue of lab tests with sample type, preparation instructions, test details and pricing.
-- [Test packages](https://ethernet-guests-geographic-montreal.trycloudflare.com/packages): Health checkup packages that combine multiple tests.
-- [Home sample collection](https://ethernet-guests-geographic-montreal.trycloudflare.com/home-collection): How home sample collection works and tests available for collection at home.
-- [Our services](https://ethernet-guests-geographic-montreal.trycloudflare.com/services): Overview of booking, home collection, reports and laboratory workflows.
-- [FAQs](https://ethernet-guests-geographic-montreal.trycloudflare.com/faqs): Answers about booking, home collection, reports, payments and accounts.
-- [About](https://ethernet-guests-geographic-montreal.trycloudflare.com/about): About Avinya Diagnostics.
-- [Contact](https://ethernet-guests-geographic-montreal.trycloudflare.com/contact): Contact form and confirmed contact channels.
-- [Appointment tracking](https://ethernet-guests-geographic-montreal.trycloudflare.com/track): Currently showing a "Tracking System Coming Soon" notice.
+- [Home](https://diagnostics.avinyacarefoundation.org/): Book lab tests and health checkup packages; browse popular tests.
+- [Individual lab tests](https://diagnostics.avinyacarefoundation.org/tests): Searchable catalogue of lab tests with sample type, preparation instructions, test details and pricing.
+- [Test packages](https://diagnostics.avinyacarefoundation.org/packages): Health checkup packages that combine multiple tests.
+- [Home sample collection](https://diagnostics.avinyacarefoundation.org/home-collection): How home sample collection works and tests available for collection at home.
+- [Our services](https://diagnostics.avinyacarefoundation.org/services): Overview of booking, home collection, reports and laboratory workflows.
+- [FAQs](https://diagnostics.avinyacarefoundation.org/faqs): Answers about booking, home collection, reports, payments and accounts.
+- [About](https://diagnostics.avinyacarefoundation.org/about): About Avinya Diagnostics.
+- [Contact](https://diagnostics.avinyacarefoundation.org/contact): Contact form and confirmed contact channels.
+- [Appointment tracking](https://diagnostics.avinyacarefoundation.org/track): Currently showing a "Tracking System Coming Soon" notice.
 
 ## Key facts (confirmed)
 
@@ -32,4 +32,4 @@ Avinya Diagnostics is a diagnostic laboratory website for booking lab tests and 
 
 ## Optional
 
-- [Sitemap](https://ethernet-guests-geographic-montreal.trycloudflare.com/sitemap.xml)
+- [Sitemap](https://diagnostics.avinyacarefoundation.org/sitemap.xml)

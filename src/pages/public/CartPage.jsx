@@ -96,7 +96,7 @@ export default function CartPage() {
                             {Number(item.home_collection_available) === 1 ? (
                               <span className="badge badge-success">Home collection</span>
                             ) : (
-                              <span className="badge badge-muted">Lab visit only</span>
+                              <span className="badge badge-muted">Home visit unavailable</span>
                             )}
                           </div>
                           <h3 className="cart-item-title">{item.name}</h3>

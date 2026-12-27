@@ -364,7 +364,7 @@ Requires staff authentication. `crm.view` grants read access; `crm.manage` grant
 - **Laboratory sample:** `pending`, `received`, `processing`, `quality_check`, `completed`
 - **Report:** `pending`, `uploaded`, `verified`, `published`, `delivered`
 - **Payment:** methods `cash`, `online`, `pay_at_lab`; statuses `pending`, `paid`, `refunded`
-- **Collection method:** `lab_visit`, `home_collection`
+- **Collection method:** `home_collection`
 
 ---
 

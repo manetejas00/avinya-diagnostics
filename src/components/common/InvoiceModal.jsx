@@ -29,7 +29,7 @@ export default function InvoiceModal({ invoiceId, endpoint, onClose }) {
     const html = `
       <div class="brand-head">
         <div class="brand-lock">
-          <img class="brand-logo" src="${logoUrl}" alt="" />
+          <img class="brand-logo" src="${logoUrl}" alt="Avinya Diagnostics logo" width="512" height="512" />
           <div>
             <div class="brand-name">${escapeHtml(BRAND.name)}</div>
             <div class="brand-slogan">${escapeHtml(BRAND.slogan)}</div>
@@ -93,7 +93,9 @@ export default function InvoiceModal({ invoiceId, endpoint, onClose }) {
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.8rem' }}>
               <img
                 src="/brand/avinya-logo-transparent.png"
-                alt=""
+                alt="Avinya Diagnostics logo"
+                width={512}
+                height={512}
                 style={{ height: 58, width: 58, objectFit: 'contain', flex: 'none' }}
               />
               <div>

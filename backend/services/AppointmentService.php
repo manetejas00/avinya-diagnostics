@@ -12,7 +12,7 @@ class AppointmentService
         Validator::validateOrFail($input, [
             'appointment_date' => 'required|date',
             'time_slot_id' => 'required|integer',
-            'collection_method' => 'required|in:lab_visit,home_collection',
+            'collection_method' => 'required|in:home_collection',
             'collection_address' => 'max:500',
             'contact_name' => 'max:150',
             'contact_mobile' => 'max:20',
@@ -27,6 +27,16 @@ class AppointmentService
             'special_instructions' => 'max:1000',
             'payment_method' => 'required|in:cash,online,pay_at_lab',
         ]);
+
+        // The online method is a development-only simulation. Never allow it
+        // to mark a production booking as paid without a verified gateway.
+        if (config('app.env') === 'production' && ($input['payment_method'] ?? null) === 'online') {
+            throw new HttpException(
+                'Online payment is not available yet. Please choose payment at the laboratory.',
+                422,
+                ['payment_method' => 'Online payment is not available yet.']
+            );
+        }
 
         $testIds = $input['test_ids'] ?? [];
         $packageIds = $input['package_ids'] ?? [];
@@ -348,15 +358,28 @@ class AppointmentService
                 [$sampleCollectionId, 'pending', 'Sample collection record created at booking', (int) $actor['id'], $now]
             );
 
+            $invoiceSubtotal = 0.0;
+            $invoiceDiscount = 0.0;
+            foreach ($items as $item) {
+                $invoiceSubtotal += (float) $item['price'];
+                if ($item['standard_amount'] !== null) {
+                    $invoiceDiscount += max(0.0, (float) $item['standard_amount'] - (float) $item['price']);
+                }
+            }
+            $invoiceSubtotal = round($invoiceSubtotal, 2);
+            $invoiceDiscount = round($invoiceDiscount, 2);
+            $invoiceTotal = round($invoiceSubtotal - $invoiceDiscount, 2);
+
             $invoiceId = Database::insert(
                 'INSERT INTO invoices (invoice_number, appointment_id, patient_name, subtotal, discount, tax, total, status, issued_at, created_at, updated_at)
-                 VALUES (?, ?, ?, ?, 0, 0, ?, ?, ?, ?, ?)',
+                 VALUES (?, ?, ?, ?, ?, 0, ?, ?, ?, ?, ?)',
                 [
                     'INV-' . date('Y') . '-' . str_pad((string) $appointmentId, 5, '0', STR_PAD_LEFT),
                     $appointmentId,
                     (string) $patient['full_name'],
-                    $total,
-                    $total,
+                    $invoiceSubtotal,
+                    $invoiceDiscount,
+                    $invoiceTotal,
                     $paymentStatus,
                     $now,
                     $now,
@@ -503,7 +526,7 @@ class AppointmentService
         ], [
             'appointment_date' => 'required|date',
             'time_slot_id' => 'required|integer',
-            'collection_method' => 'required|in:lab_visit,home_collection',
+            'collection_method' => 'required|in:home_collection',
             'collection_address' => 'max:500',
             'special_instructions' => 'max:1000',
         ]);

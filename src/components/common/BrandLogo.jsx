@@ -20,6 +20,8 @@ export default function BrandLogo({ variant = 'dark', compact = false }) {
           <img
             src={logoSrc}
             alt={`${BRAND.name} logo`}
+            width="512"
+            height="512"
             className="brand-logo-img"
             onError={() => setFailed(true)}
           />
@@ -35,7 +37,9 @@ export default function BrandLogo({ variant = 'dark', compact = false }) {
       ) : (
         <img
           src={logoSrc}
-          alt=""
+          alt={`${BRAND.name} logo`}
+          width="512"
+          height="512"
           className="brand-logo-img"
           onError={() => setFailed(true)}
         />

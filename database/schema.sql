@@ -305,7 +305,7 @@ CREATE TABLE appointments (
   booked_by_user_id INT UNSIGNED NULL,
   appointment_date DATE NOT NULL,
   time_slot_id INT UNSIGNED NOT NULL,
-  collection_method ENUM('lab_visit','home_collection') NOT NULL DEFAULT 'lab_visit',
+  collection_method ENUM('home_collection') NOT NULL DEFAULT 'home_collection',
   collection_address TEXT NULL,
   address_flat VARCHAR(100) NULL,
   address_building VARCHAR(150) NULL,

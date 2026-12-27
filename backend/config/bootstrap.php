@@ -8,15 +8,21 @@ if (!defined('BASE_PATH')) {
 
 require_once __DIR__ . '/Env.php';
 
-// Load .env: explicit path > two levels above backend (Hostinger: /home/user/.env,
-// outside public_html) > one level above backend (repo root in dev) > backend/.env
+// Load .env: explicit path first. On a subdomain rooted inside another site's
+// public_html (e.g. public_html/diagnostics/api), never read the parent site's
+// .env; use a diagnostics-owned file outside *all* web roots instead.
 $envFile = Env::get('APP_ENV_FILE');
 if ($envFile !== null && $envFile !== '') {
     Env::load($envFile);
 }
-Env::load(dirname(BASE_PATH, 2) . '/.env');
-Env::load(dirname(BASE_PATH) . '/.env');
-Env::load(BASE_PATH . '/.env');
+if (basename(dirname(BASE_PATH)) === 'diagnostics' && basename(dirname(BASE_PATH, 2)) === 'public_html') {
+    Env::load(dirname(BASE_PATH, 3) . '/diagnostics.env');
+} elseif (basename(dirname(BASE_PATH)) === 'public_html') {
+    Env::load(dirname(BASE_PATH, 2) . '/.env');
+} else {
+    Env::load(dirname(BASE_PATH) . '/.env');
+    Env::load(BASE_PATH . '/.env');
+}
 
 $GLOBALS['app_config'] = require __DIR__ . '/config.php';
 

@@ -284,6 +284,55 @@
       "reviewing_agent": "website-cto",
       "status": "VERIFIED",
       "evidence": "docs/qa/booking-profile-error/FIX_VERIFICATION.md; 06-staging-booking-confirmed.png; TPL-2026-000043 created then cleaned up (appointments=0)"
+    },
+    {
+      "id": "DEPLOY-DIAG-20261227",
+      "title": "Replace diagnostics placeholder with real application in isolated Hostinger root",
+      "department": "09 Backend + 10 Database + 23 Security + 22 Quality Assurance",
+      "assigned_agent": "website-cto",
+      "reviewing_agent": "database-architect and security-director (read-only risk reviews); website-cto live validation",
+      "status": "PARTIALLY_VERIFIED",
+      "evidence": "HTTPS home and /tests browser rendered, no console errors; API health/home/tests 200, total 60; protected source paths 403, anonymous admin 401; dedicated DB 60 tests and 0 users; booking slots and transactional QA pending. PRODUCTION_QA_REPORT.md"
+    },
+    {
+      "id": "NAV-MOB-20261227",
+      "title": "Improve public mobile navigation and deploy frontend-only release",
+      "department": "04 UX + 07 Frontend + 21 Accessibility + 22 QA",
+      "assigned_agent": "website-cto",
+      "reviewing_agent": "mobile-ux-designer; accessibility-verification-reviewer",
+      "status": "VERIFIED_WITH_LIMITS",
+      "files": ["src/layouts/PublicLayout.jsx", "src/styles/extra.css"],
+      "evidence": "npm build and git diff --check pass; local Playwright responsive/keyboard 320–1280px pass; live OpenCode Browser 557px menu screenshot and no console errors; live JS/CSS HTTP 200; headless live 320px blocked by Hostinger browser challenge. PRODUCTION_QA_REPORT.md"
+    },
+    {
+      "id": "IMG-AUDIT-20261227",
+      "title": "Audit and fix all website images (alt, dimensions, resolution)",
+      "department": "19 Media + 21 Accessibility + 07 Frontend",
+      "assigned_agent": "website-cto",
+      "reviewing_agent": "media-director and accessibility-verification-reviewer",
+      "status": "VERIFIED",
+      "files": ["src/components/common/BrandLogo.jsx", "src/components/common/IllustrativeImage.jsx", "src/components/common/InvoiceModal.jsx", "src/pages/admin/AdminAppointmentDetailPage.jsx"],
+      "evidence": "All <img> tags inventoried; every static src resolves in public/; no empty alt remains; intrinsic dims corrected (IllustrativeImage 966x543, logo 512x512, hero 1145x827); npm build and live deploy verified; live page image attributes confirmed."
+    },
+    {
+      "id": "LABVISIT-REMOVAL-20261227",
+      "title": "Remove Lab Visit collection method; only home visit remains",
+      "department": "09 Backend + 07 Frontend + 22 QA",
+      "assigned_agent": "website-cto",
+      "reviewing_agent": "backend-director and frontend-code-reviewer",
+      "status": "VERIFIED",
+      "files": ["src/pages/public/BookAppointmentPage.jsx", "src/pages/admin/AdminAppointmentNewPage.jsx", "src/pages/admin/AdminAppointmentDetailPage.jsx", "backend/services/AppointmentService.php", "backend/helpers/Constants.php", "database/schema.sql", "database/seeders.sql"],
+      "evidence": "Booking UIs default to and offer only home_collection; backend collection_method rule restricted to home_collection; Constants/schema/seeds/lab_visit labels cleaned; live DB column altered (ENUM('home_collection'), no lab_visit rows); no lab_visit references remain in src/backend/database (except historical archive docs)."
+    },
+    {
+      "id": "BOOKING-SUMMARY-DISCOUNT-20261227",
+      "title": "Add discount calculation to booking summary and invoice",
+      "department": "07 Frontend + 09 Backend + 22 QA",
+      "assigned_agent": "website-cto",
+      "reviewing_agent": "frontend-code-reviewer and backend-code-reviewer",
+      "status": "VERIFIED",
+      "files": ["src/pages/public/BookAppointmentPage.jsx", "backend/services/AppointmentService.php"],
+      "evidence": "Booking summary step 3 shows Subtotal, Discount (amount and %) and Total computed from cart items (per item discount = discount_amount when available, else max(0, standard_amount - price)); backend invoice INSERT rewritten to compute subtotal, discount and total from appointment items (was malformed with hardcoded 0 discount); invoice Subtotal/Discount/Total rows now display the discount."
     }
   ]
 }

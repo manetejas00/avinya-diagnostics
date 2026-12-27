@@ -46,7 +46,7 @@ export default function HomeCollectionPage() {
         <div className="container">
           {!enabled && (
             <div className="alert alert-warn">
-              Home sample collection is currently marked unavailable by the laboratory. You can still book a lab visit appointment.
+              Home sample collection is currently marked unavailable by the laboratory.
             </div>
           )}
           <div className="grid-2" style={{ alignItems: 'start', gap: '2rem' }}>

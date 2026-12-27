@@ -189,7 +189,7 @@ export default function AdminPackagesPage() {
                       </td>
                       <td style={{ textAlign: 'right', fontWeight: 700 }}>{formatCurrency(pkg.price)}</td>
                       <td>~{pkg.report_turnaround_hours}h</td>
-                      <td><StatusBadge status={Number(pkg.home_collection_available) === 1 ? 'active' : 'inactive'} label={Number(pkg.home_collection_available) === 1 ? 'Available' : 'Lab visit only'} /></td>
+                      <td><StatusBadge status={Number(pkg.home_collection_available) === 1 ? 'active' : 'inactive'} label={Number(pkg.home_collection_available) === 1 ? 'Available' : 'Home visit unavailable'} /></td>
                       <td><StatusBadge status={pkg.status} /></td>
                       <td>
                         {canManage && (

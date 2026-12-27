@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import api from '../lib/api';
+import { get } from '../lib/api';
 
 /**
  * Small data-fetching hook for GET endpoints.
@@ -20,8 +20,7 @@ export default function useApi(url, params) {
     let active = true;
     setState((prev) => ({ ...prev, loading: true, error: null }));
     const parsedParams = paramsKey === 'null' || paramsKey === 'undefined' ? undefined : JSON.parse(paramsKey);
-    api
-      .get(url, { params: parsedParams })
+    get(url, { params: parsedParams })
       .then(({ data }) => {
         if (active) setState({ data: data.data, loading: false, error: null });
       })

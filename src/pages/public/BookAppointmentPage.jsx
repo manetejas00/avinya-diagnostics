@@ -27,6 +27,37 @@ const STEPS = ['Your Selection', 'Date, Slot & Collection', 'Payment & Confirm']
 const PIN_REGEX = /^[1-9][0-9]{5}$/;
 const MOBILE_REGEX = /^[0-9+\-\s]{7,20}$/;
 
+/**
+ * Booking pricing: per item, discount = discount_amount when the item has a
+ * discount, otherwise max(0, standard_amount - price) for items with a
+ * standard amount. Total = subtotal - total discount.
+ */
+const round2 = (value) => Math.round((value + Number.EPSITION) * 100) / 100;
+
+function itemDiscount(item) {
+  if (!item.discount_available) return 0;
+  if (item.discount_amount != null) return Math.max(0, Number(item.discount_amount) || 0);
+  if (item.standard_amount != null) return Math.max(0, Number(item.standard_amount) - Number(item.price || 0));
+  return 0;
+}
+
+function computeBookingPricing(items) {
+  let subtotal = 0;
+  let discount = 0;
+  for (const item of items || []) {
+    subtotal += Number(item.price || 0);
+    discount += itemDiscount(item);
+  }
+  subtotal = round2(subtotal);
+  discount = round2(discount);
+  return {
+    subtotal,
+    discount,
+    discountPercent: subtotal > 0 ? round2((discount / subtotal) * 100) : 0,
+    total: round2(subtotal - discount),
+  };
+}
+
 const EMPTY_ADDRESS = {
   contact_name: '',
   contact_mobile: '',
@@ -46,10 +77,12 @@ export default function BookAppointmentPage() {
   const preloaded = useRef(false);
   const { items: cartItems, subtotal, testIds, packageIds, addItem, removeItem, clearCart, count } = useCart();
 
+  const pricing = useMemo(() => computeBookingPricing(cartItems), [cartItems]);
+
   const [step, setStep] = useState(1);
   const [date, setDate] = useState(todayISO());
   const [slotId, setSlotId] = useState(null);
-  const [method, setMethod] = useState('lab_visit');
+  const [method, setMethod] = useState('home_collection');
   const [address, setAddress] = useState(EMPTY_ADDRESS);
   const [coordinates, setCoordinates] = useState({ latitude: null, longitude: null });
   const [locating, setLocating] = useState(false);
@@ -118,12 +151,6 @@ export default function BookAppointmentPage() {
       address_pincode: prev.address_pincode || profile.pincode || '',
     }));
   }, [profile, prefilling]);
-
-  useEffect(() => {
-    if (method === 'home_collection' && !canHomeCollect) {
-      setMethod('lab_visit');
-    }
-  }, [method, canHomeCollect]);
 
   useEffect(() => {
     if (!availability) return;
@@ -280,12 +307,12 @@ export default function BookAppointmentPage() {
 
   return (
     <div>
-      <Seo title="Book an appointment" description="Book your Avinya Diagnostics lab tests: choose home sample collection or a lab visit, pick a date and time slot, and confirm your appointment." path="/book" noindex />
+      <Seo title="Book an appointment" description="Book your Avinya Diagnostics lab tests: choose home sample collection, pick a date and time slot, and confirm your appointment." path="/book" noindex />
       <section className="page-hero">
         <div className="container">
           <div className="breadcrumb"><Link to="/">Home</Link> / <span>Book Appointment</span></div>
           <h1>Book your diagnostic tests</h1>
-          <p>Review your cart, choose home sample collection or a lab visit, pick a collection date and time slot, and confirm your booking.</p>
+          <p>Review your cart, choose home sample collection, pick a collection date and time slot, and confirm your booking.</p>
         </div>
       </section>
 
@@ -336,7 +363,7 @@ export default function BookAppointmentPage() {
                                 {Number(item.home_collection_available) === 1 ? (
                                   <span className="badge badge-success">Home collection</span>
                                 ) : (
-                                  <span className="badge badge-muted">Lab visit only</span>
+                                  <span className="badge badge-muted">Home visit unavailable</span>
                                 )}
                               </div>
                               <h3 className="cart-item-title">{item.name}</h3>
@@ -371,7 +398,7 @@ export default function BookAppointmentPage() {
 
                     {!homeCollectionEnabled && cartItems.length > 0 && (
                       <div className="alert alert-warn" style={{ marginTop: '0.8rem' }}>
-                        Home sample collection is currently unavailable. You can continue with a lab visit.
+                        Home sample collection is currently unavailable.
                       </div>
                     )}
 
@@ -415,20 +442,7 @@ export default function BookAppointmentPage() {
 
                       <div className="field">
                         <label>Collection method *</label>
-                        <div className="radio-group">
-                          <label className={`radio-card ${method === 'lab_visit' ? 'selected' : ''}`}>
-                            <input
-                              type="radio"
-                              name="collection_method"
-                              value="lab_visit"
-                              checked={method === 'lab_visit'}
-                              onChange={() => { setMethod('lab_visit'); setFieldErrors((prev) => ({ ...prev, collection_method: undefined })); }}
-                            />
-                            <div>
-                              <div className="rc-title">Lab visit</div>
-                              <div className="rc-desc">Visit the laboratory at your selected time slot.</div>
-                            </div>
-                          </label>
+                        <div className="radio-group" aria-label="Collection method">
                           <label className={`radio-card ${method === 'home_collection' ? 'selected' : ''} ${!canHomeCollect ? 'disabled' : ''}`}>
                             <input
                               type="radio"
@@ -442,9 +456,9 @@ export default function BookAppointmentPage() {
                               <div className="rc-title">Home sample collection</div>
                               <div className="rc-desc">
                                 {!homeCollectionEnabled
-                                  ? 'Currently unavailable — lab visit only.'
+                                  ? 'Currently unavailable.'
                                   : !allItemsAllowHome
-                                    ? 'One or more selected items are lab-visit only. Remove them to use home collection.'
+                                    ? 'One or more selected items are not available for home collection. Remove them to use home collection.'
                                     : 'Our trained sample collection staff visit your address at the booked slot.'}
                               </div>
                             </div>
@@ -672,7 +686,10 @@ export default function BookAppointmentPage() {
                       <div className="row"><dt>Patient</dt><dd>{profile?.full_name || '—'} {profile?.mobile ? `· ${profile.mobile}` : ''}</dd></div>
                       <div className="row"><dt>Collection date</dt><dd>{formatDate(date)}</dd></div>
                       <div className="row"><dt>Time slot</dt><dd>{selectedSlot?.label || '—'}</dd></div>
-                      <div className="row"><dt>Collection method</dt><dd>{method === 'home_collection' ? 'Home sample collection' : 'Lab visit'}</dd></div>
+                      <div className="row"><dt>Subtotal</dt><dd>{formatCurrency(pricing.subtotal)}</dd></div>
+                      <div className="row"><dt>Discount</dt><dd>− {formatCurrency(pricing.discount)} ({pricing.discountPercent}%)</dd></div>
+                      <div className="row"><dt>Total</dt><dd>{formatCurrency(pricing.total)}</dd></div>
+                      <div className="row"><dt>Collection method</dt><dd>Home sample collection</dd></div>
                       {method === 'home_collection' && (
                         <>
                           <div className="row"><dt>Contact</dt><dd>{address.contact_name || profile?.full_name || '—'} · {address.contact_mobile}</dd></div>
@@ -698,7 +715,6 @@ export default function BookAppointmentPage() {
                       {[
                         { value: 'pay_at_lab', title: 'Pay at Lab', desc: 'Pay when you visit the laboratory. Payment stays pending until recorded by staff.' },
                         { value: 'cash', title: 'Cash', desc: 'Pay in cash at the laboratory. Payment stays pending until recorded by staff.' },
-                        { value: 'online', title: 'Online Payment (simulated)', desc: 'Demo online payment workflow — marks payment as paid immediately. No real payment gateway is used.' },
                       ].map((option) => (
                         <label key={option.value} className={`radio-card ${paymentMethod === option.value ? 'selected' : ''}`}>
                           <input
@@ -715,6 +731,7 @@ export default function BookAppointmentPage() {
                         </label>
                       ))}
                     </div>
+                    <p className="small-muted">Online payment is not available. No payment is collected on this website.</p>
                     {fieldErrors.payment_method && <span className="field-error">{fieldErrors.payment_method}</span>}
 
                     {Object.keys(fieldErrors).filter((k) => fieldErrors[k]).length > 0 && (

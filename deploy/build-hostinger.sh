@@ -37,8 +37,8 @@ for dir in config controllers database helpers middleware models repositories ro
     cp -R "$ROOT/backend/$dir" "$OUT/public_html/api/$dir"
   fi
 done
-mkdir -p "$OUT/public_html/api/logs" "$OUT/public_html/api/resources/demo"
-cp -R "$ROOT/backend/resources/." "$OUT/public_html/api/resources/"
+mkdir -p "$OUT/public_html/api/logs"
+# Demo reports and templates must never be placed in the public API tree.
 cp "$ROOT/.env.example" "$OUT/.env.example"
 cp "$ROOT/database/schema.sql" "$OUT/schema.sql"
 cp "$ROOT/database/seeders.sql" "$OUT/seeders.sql"
@@ -60,20 +60,18 @@ cat > "$OUT/README_RELEASE.txt" <<'TXT'
 Avinya Diagnostics — Hostinger release package
 ==============================================
 
-1. Upload the CONTENTS of public_html/ into your Hostinger public_html/ directory.
-2. Keep storage/ and .env OUTSIDE public_html (e.g. /home/uXXXXXXX/storage and /home/uXXXXXXX/.env).
-3. Copy .env.example to .env one level above public_html and fill in your Hostinger
-   MySQL database credentials, APP_ENV=production, APP_DEBUG=false and STORAGE_PATH.
-4. Import schema.sql then seeders.sql into your MySQL database (phpMyAdmin),
-   then apply the data migrations in database/migrations/ in order:
-   007 (real price-list catalogue), 010 (demo catalogue cleanup) and 011
-   (final 61-test catalogue, all home-collection enabled; adds CB234 as a draft).
-   For an EXISTING database, apply database/migrations/ files in order (only those
-   not yet listed in the schema_migrations table).
-   For demo data only; delete/replace demo accounts before going live.
-5. Ensure storage/reports is writable (755) and public_html/api/logs is writable (755).
-6. Enable SSL (HTTPS) in Hostinger hPanel.
-7. Do NOT expose demo credentials anywhere on the public website.
+1. Verify the exact diagnostics-only document root before deploying. At the
+   current Hostinger account it is domains/avinyacarefoundation.org/public_html/diagnostics;
+   NEVER overwrite the Foundation site's parent public_html.
+2. Keep configuration and private storage outside all web roots. The nested
+   diagnostics layout loads domains/avinyacarefoundation.org/diagnostics.env.
+3. This archive includes schema.sql and seeders.sql ONLY for review/reference.
+   Do NOT import seeders.sql, and do NOT run schema.sql on a populated database:
+   it contains DROP TABLE statements. Use a reviewed, backup-backed migration plan.
+4. Preserve the API .htaccess alongside the root .htaccess. Verify /api/health,
+   /api/public/tests, HTTPS, access denials, and real data before launch.
+5. Configure genuine booking slots and an authorized admin separately. Never
+   publish demo accounts, reports, invented operational claims, or credentials.
 TXT
 
 echo "==> Done. Release folder: $OUT"

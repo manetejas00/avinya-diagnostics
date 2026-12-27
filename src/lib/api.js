@@ -27,6 +27,62 @@ api.interceptors.response.use(
   }
 );
 
+// ---------------------------------------------------------------------------
+// GET deduplication, short-TTL caching and bounded retry (exponential backoff
+// with jitter) for idempotent GET requests. Non-GET requests and blob
+// downloads bypass this path.
+// ---------------------------------------------------------------------------
+const GET_CACHE_TTL = 30000;
+const pendingGet = new Map();
+const cacheGet = new Map();
+
+function getCacheKey(url, params) {
+  if (!params) return url;
+  const search = new URLSearchParams();
+  Object.entries(params).forEach(([key, value]) => {
+    if (value !== undefined && value !== null && value !== '') search.append(key, String(value));
+  });
+  const qs = search.toString();
+  return qs ? `${url}?${qs}` : url;
+}
+
+async function fetchGetWithRetry(url, config) {
+  let lastError;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    try {
+      return await api.get(url, config);
+    } catch (error) {
+      lastError = error;
+      if (attempt < 2 && (error?.code === 'ECONNABORTED' || error?.message === 'Network Error')) {
+        const delay = 500 * Math.pow(2, attempt) + Math.floor(Math.random() * 200);
+        await new Promise((resolve) => setTimeout(resolve, delay));
+      } else {
+        break;
+      }
+    }
+  }
+  throw lastError;
+}
+
+export async function get(url, config = {}) {
+  const key = getCacheKey(url, config.params);
+  const cached = cacheGet.get(key);
+  if (cached && cached.expires > Date.now()) return cached.promise;
+  if (pendingGet.has(key)) return pendingGet.get(key);
+
+  const promise = fetchGetWithRetry(url, config)
+    .then((response) => {
+      cacheGet.set(key, { promise: response, expires: Date.now() + GET_CACHE_TTL });
+      return response;
+    })
+    .finally(() => {
+      pendingGet.delete(key);
+    });
+
+  pendingGet.set(key, promise);
+  return promise;
+}
+
 export function getErrorMessage(error, fallback = 'Something went wrong. Please try again.') {
   if (error?.response?.data?.message) return error.response.data.message;
   if (error?.code === 'ECONNABORTED') return 'The request timed out. Please try again.';

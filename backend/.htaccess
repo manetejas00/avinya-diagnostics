@@ -7,7 +7,7 @@ RewriteEngine On
 </FilesMatch>
 
 # Block direct access to private storage, scripts and source config
-RewriteRule ^(storage|scripts|logs|config|database)(/|$) - [F,L]
+RewriteRule ^(storage|scripts|logs|config|database|resources|controllers|helpers|services|routes|middleware|models|repositories|validators)(/|$) - [F,L]
 
 # Route all non-file requests to the API front controller
 RewriteCond %{REQUEST_FILENAME} !-f

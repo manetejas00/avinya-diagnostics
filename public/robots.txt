@@ -21,4 +21,4 @@ Disallow: /api/
 # Training-only crawlers (GPTBot, ClaudeBot, CCBot, Google-Extended, Applebot-Extended)
 # follow the User-agent: * policy above.
 
-Sitemap: https://ethernet-guests-geographic-montreal.trycloudflare.com/sitemap.xml
+Sitemap: https://diagnostics.avinyacarefoundation.org/sitemap.xml

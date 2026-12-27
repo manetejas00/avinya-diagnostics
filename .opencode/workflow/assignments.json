@@ -17,6 +17,62 @@
   ],
   "completed_assignments": [
     {
+      "task_id": "NAV-MOB-A",
+      "role": "A — UX researcher",
+      "agent": "mobile-ux-designer",
+      "status": "COMPLETED",
+      "completed_at": "2026-12-27",
+      "summary": "Read-only analysis identified 44px target, stacked actions, scroll cap and keyboard/resize semantics."
+    },
+    {
+      "task_id": "NAV-MOB-C",
+      "role": "C — Accessibility reviewer",
+      "agent": "accessibility-verification-reviewer",
+      "status": "COMPLETED",
+      "completed_at": "2026-12-27",
+      "summary": "Initial HIGH Tab-trap finding corrected; re-review found no remaining CRITICAL/HIGH issue. Live browser and local Playwright evidence recorded in PRODUCTION_QA_REPORT.md."
+    },
+    {
+      "task_id": "LABVISIT-A",
+      "role": "A — Backend/database",
+      "agent": "database-architect",
+      "status": "COMPLETED",
+      "completed_at": "2026-12-27",
+      "summary": "Removed lab_visit from schema enum, seeders and Constants; live DB column altered; no lab_visit rows."
+    },
+    {
+      "task_id": "BOOKING-DISCOUNT-A",
+      "role": "A — Pricing/frontend",
+      "agent": "frontend-code-reviewer",
+      "status": "COMPLETED",
+      "completed_at": "2026-12-27",
+      "summary": "Booking summary computes Subtotal, Discount (amount and percent) and Total from cart items; backend invoice computes the same from appointment items."
+    },
+    {
+      "task_id": "IMG-AUDIT-20261227",
+      "role": "A — Image audit",
+      "agent": "media-director",
+      "status": "COMPLETED",
+      "completed_at": "2026-12-27",
+      "summary": "Inventoried all img tags, verified static assets resolve, removed empty alt text, corrected intrinsic width/height, rebuilt and redeployed."
+    },
+    {
+      "task_id": "DIAG-PROD-DATA",
+      "role": "A — Database plan reviewer",
+      "agent": "database-architect",
+      "status": "COMPLETED",
+      "completed_at": "2026-12-27",
+      "summary": "Read-only schema/data risk review; advised dedicated empty DB, no demo seeders or operational slots, curated 60-test import."
+    },
+    {
+      "task_id": "DIAG-SEC-REVIEW",
+      "role": "C — Security reviewer",
+      "agent": "security-director",
+      "status": "COMPLETED",
+      "completed_at": "2026-12-27",
+      "summary": "Read-only review identified parent .env precedence and demo report exposure; corrected in deployed bootstrap and release rules, verified protected URLs return 403."
+    },
+    {
       "task_id": "SEO-AEO-GEO-01",
       "role": "A \u2014 Researcher",
       "agent": "explore sub-agent",

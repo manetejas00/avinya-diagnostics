@@ -77,7 +77,7 @@ export default function RegisterPage() {
             </div>
             <ul>
               <li><CheckCircle2 size={15} style={{ flex: 'none', marginTop: 2 }} /> Book individual tests or packages</li>
-              <li><CheckCircle2 size={15} style={{ flex: 'none', marginTop: 2 }} /> Choose lab visit or home collection</li>
+              <li><CheckCircle2 size={15} style={{ flex: 'none', marginTop: 2 }} /> Choose home collection</li>
               <li><CheckCircle2 size={15} style={{ flex: 'none', marginTop: 2 }} /> Receive status notifications</li>
               <li><CheckCircle2 size={15} style={{ flex: 'none', marginTop: 2 }} /> Keep reports and invoices in one place</li>
             </ul>

@@ -78,6 +78,14 @@ class PaymentService
             'notes' => 'max:255',
         ]);
 
+        if (config('app.env') === 'production' && ($input['method'] ?? null) === 'online') {
+            throw new HttpException(
+                'Online payment is not available yet. Record a verified payment at the laboratory.',
+                422,
+                ['method' => 'Online payment is not available yet.']
+            );
+        }
+
         $amount = $input['amount'] ?? null;
         if ($amount === null || !is_numeric($amount)) {
             throw new HttpException('Please enter a valid payment amount.', 422, ['amount' => 'Amount is required and must be a number.']);

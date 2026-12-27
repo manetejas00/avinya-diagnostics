@@ -130,7 +130,7 @@ export default function AboutPage() {
           <div className="cta-band" style={{ marginTop: '1.4rem' }}>
             <div>
               <h2><Sparkles size={20} style={{ verticalAlign: '-4px', marginRight: 6 }} />Precision in Every Diagnosis.</h2>
-              <p>Book a pathology test, choose home collection or a lab visit, and track every step online.</p>
+              <p>Book a pathology test, choose home collection, and track every step online.</p>
             </div>
             <Link to="/book" className="btn btn-light">Book Appointment <ArrowRight size={15} /></Link>
           </div>

@@ -300,7 +300,7 @@ export default function AdminTestsPage() {
                         </td>
                       )}
                       <td>~{t.report_turnaround_hours}h</td>
-                      <td><StatusBadge status={Number(t.home_collection_available) === 1 ? 'active' : 'inactive'} label={Number(t.home_collection_available) === 1 ? 'Available' : 'Lab visit only'} /></td>
+                      <td><StatusBadge status={Number(t.home_collection_available) === 1 ? 'active' : 'inactive'} label={Number(t.home_collection_available) === 1 ? 'Available' : 'Home visit unavailable'} /></td>
                       <td><StatusBadge status={t.status} /></td>
                       <td>
                         {canManage && (
