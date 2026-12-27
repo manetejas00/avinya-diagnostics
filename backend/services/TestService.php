@@ -1188,36 +1188,103 @@ class TestService
         return $result;
     }
 
+    private static function seederDirectory(): string
+    {
+        return dirname(__DIR__) . '/scripts/seeders';
+    }
+
+    private static function resolveSeederScript(string $seederId): array
+    {
+        if (!preg_match('/^[a-zA-Z0-9_-]+$/', $seederId)) {
+            throw new HttpException('Invalid seeder id.', 422);
+        }
+        $dir = realpath(self::seederDirectory());
+        if ($dir === false) {
+            throw new HttpException('Seeder directory not found.', 404);
+        }
+        $file = $dir . DIRECTORY_SEPARATOR . $seederId . '.seeder.php';
+        $real = realpath($file);
+        if ($real === false || dirname($real) !== $dir || !is_file($real)) {
+            throw new HttpException('Unknown seeder.', 404);
+        }
+        return ['id' => $seederId, 'path' => $real, 'script' => 'backend/scripts/seeders/' . basename($real)];
+    }
+
+    private static function readSeederMeta(string $seederId, string $path): array
+    {
+        $command = [PHP_BINARY, $path, '--meta'];
+        $proc = proc_open($command, [1 => ['pipe', 'w'], 2 => ['pipe', 'w']], $pipes, dirname(__DIR__, 2));
+        if (!is_resource($proc)) {
+            return ['id' => $seederId, 'name' => $seederId, 'slug' => '', 'codes' => [], 'formula' => '', 'created_at' => '', 'script' => 'backend/scripts/seeders/' . basename($path)];
+        }
+        $out = stream_get_contents($pipes[1]);
+        fclose($pipes[1]);
+        $err = stream_get_contents($pipes[2]);
+        fclose($pipes[2]);
+        $exit = proc_close($proc);
+        $meta = json_decode((string) $out, true);
+        if ($exit !== 0 || !is_array($meta)) {
+            return ['id' => $seederId, 'name' => $seederId, 'slug' => '', 'codes' => [], 'formula' => '', 'created_at' => '', 'script' => 'backend/scripts/seeders/' . basename($path), 'meta_error' => trim((string) $err) ?: 'Metadata unavailable'];
+        }
+        $meta['id'] = $seederId;
+        $meta['script'] = 'backend/scripts/seeders/' . basename($path);
+        return $meta;
+    }
+
     public static function listSeeders(): array
     {
-        return [
-            [
-                'id' => 'infection_inflammation_package',
-                'name' => 'Infection & Inflammation Marker Package',
-                'slug' => 'infection-inflammation-marker-package',
-                'codes' => ['CB092', 'CB172', 'CB139'],
-                'formula' => 'Sum of current active test selling prices × 0.90 (10% discount), rounded to 2 decimals',
-                'script' => 'backend/scripts/seed_infection_inflammation_package.php',
-                'created_at' => '2026-12-28',
-            ],
-            [
-                'id' => 'cancer_related_package',
-                'name' => 'Cancer-Related Tests Package',
-                'slug' => 'cancer-related-tests-package',
-                'codes' => ['PR161', 'CB071', 'CB106'],
-                'formula' => 'Sum of current active test selling prices × 0.90 (10% discount), rounded to 2 decimals',
-                'script' => 'backend/scripts/seed_cancer_related_package.php',
-                'created_at' => '2026-12-28',
-            ],
-        ];
+        $dir = self::seederDirectory();
+        if (!is_dir($dir)) {
+            return [];
+        }
+        $files = glob($dir . '/*.seeder.php') ?: [];
+        usort($files, static fn(string $a, string $b): int => filemtime($b) <=> filemtime($a));
+        $items = [];
+        foreach ($files as $file) {
+            $base = basename($file);
+            $id = preg_replace('/\.seeder\.php$/', '', $base);
+            if (!is_string($id) || $id === '' || !preg_match('/^[a-zA-Z0-9_-]+$/', $id)) {
+                continue;
+            }
+            $items[] = self::readSeederMeta($id, $file);
+        }
+        return $items;
     }
 
     public static function runSeeder(string $seederId, bool $apply, string $expectedDbName = ''): array
     {
-        return match ($seederId) {
-            'cancer_related_package' => self::seedCancerRelatedPackage($apply, $expectedDbName),
-            'infection_inflammation_package' => self::seedInfectionInflammationPackage($apply, $expectedDbName),
-            default => throw new HttpException('Unknown seeder.', 404),
-        };
+        $resolved = self::resolveSeederScript($seederId);
+        $args = [PHP_BINARY, $resolved['path']];
+        if ($apply) {
+            $args[] = '--apply';
+            $args[] = '--db-name=' . $expectedDbName;
+        }
+        $proc = proc_open($args, [1 => ['pipe', 'w'], 2 => ['pipe', 'w']], $pipes, dirname(__DIR__, 2));
+        if (!is_resource($proc)) {
+            throw new HttpException('Could not start seeder process.', 500);
+        }
+        $out = stream_get_contents($pipes[1]);
+        fclose($pipes[1]);
+        $err = stream_get_contents($pipes[2]);
+        fclose($pipes[2]);
+        $exit = proc_close($proc);
+        $lines = array_values(array_filter(array_map('trim', explode("\n", (string) $out)), static fn(string $l): bool => $l !== ''));
+        $last = end($lines);
+        $payload = is_string($last) ? json_decode($last, true) : null;
+        if (is_array($payload)) {
+            $payload['seeder_id'] = $seederId;
+            if ($exit !== 0 && empty($payload['message'])) {
+                $payload['message'] = trim((string) $err) ?: 'Seeder failed.';
+            }
+            if ($exit !== 0) {
+                throw new HttpException((string) ($payload['message'] ?? 'Seeder failed.'), 422, $payload);
+            }
+            return $payload;
+        }
+        $message = trim((string) $err) ?: trim((string) $out) ?: 'Seeder failed.';
+        if ($exit !== 0) {
+            throw new HttpException($message, 422);
+        }
+        return ['seeder_id' => $seederId, 'mode' => $apply ? 'apply' : 'dry_run', 'changed' => false, 'message' => $message, 'database' => (string) config('db.name', '')];
     }
 }
