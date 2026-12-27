@@ -2,7 +2,7 @@
   "schema_version": 1,
   "project": "multi-agent-website-organization",
   "created_at": "2026-12-24T17:46:55Z",
-  "updated_at": "2026-12-27T20:18:00Z",
+  "updated_at": "2026-12-28T00:00:00Z",
   "owner": "website-cto",
   "tasks": [
     {
@@ -195,7 +195,7 @@
       "department": "11 Technical SEO + 17 Editorial",
       "assigned_agent": "implementer (main agent)",
       "reviewing_agent": "independent reviewer sub-agent",
-      "status": "UNDER_REVIEW",
+      "status": "RESEARCHING",
       "deliverables": [
         "src/lib/seo.js, src/components/common/Seo.jsx",
         "scripts/generate-seo.mjs; public/robots.txt, sitemap.xml, llms.txt, og-image.jpg",
@@ -450,8 +450,8 @@
       "department": "03 Brand + 17 Editorial",
       "assigned_agent": "website-cto",
       "reviewing_agent": "brand-identity-specialist",
-      "status": "VERIFIED",
-      "evidence": "Owner approved 7447441116. Brand source, SEO/JSON-LD, calls in public/patient pages, generated llms, seed defaults, active instructions and source docs synchronized. Migration 015 authored but not executed; live DB/deployment not changed."
+      "status": "VERIFIED — production contact corrected",
+      "evidence": "Owner-approved 7447441116. Applied migration 015 to the Hostinger Diagnostics DB after confirming the prior value and migration marker were stale; post-query verified contact_phone=7447441116, stale FAQ count=0, and migration marker=1. The served bundle was an older hardcoded build, so published a narrowly scoped new JS asset and updated only /domains/avinyacarefoundation.org/public_html/diagnostics/index.html. hPanel later showed a latest account backup dated 2026-12-27 16:16; this was observed after the database migration and before the file hotfix. Live /contact and homepage browser checks show 7447441116, no old number in page or hotfix bundle, tel links use tel:7447441116, and zero console errors. No Foundation files, unrelated app files, users, or demo seed data changed."
     },
     {
       "id": "PARTNER-AUDIT-REVIEW-01",
@@ -768,6 +768,133 @@
         "Expanded QA regression scenarios"
       ],
       "final_approval_status": "Source implementation approved; database-backed QA remains unexecuted."
+    },
+    {
+      "id": "HOSTINGER-DB-CONNECTION-01",
+      "title": "Document safe Hostinger Diagnostics database connection metadata",
+      "parent_requirement": "Owner requested Hostinger database information in a Markdown connection reference.",
+      "department": "26 DevOps and Release Engineering + 23 Security and Privacy",
+      "assigned_agent": "website-cto",
+      "reviewing_agent": "website-cto",
+      "status": "VERIFIED — metadata documented; no live DB connection or write",
+      "deliverables": [
+        "HOSTINGER_DATABASE_CONNECTION.md"
+      ],
+      "acceptance_criteria": "Record only Hostinger-observed Diagnostics database name/user/state/size/external-access setting; do not record secrets; mark host/port and DB contents unverified; avoid Foundation staging DB; explicitly state no write occurred.",
+      "verification_evidence": "Hostinger hPanel Databases page under diagnostics.avinyacarefoundation.org displayed database u382139760_avinya_diag, user u382139760_diag_app, state Assigned, size 5 MB, external connections Off. A separate u382139760_ngo_staging DB was observed and explicitly excluded. `git diff --check` passed. Host, port, password, grants, and live tables were not exposed/verified; no SQL executed.",
+      "final_approval_status": "Approved as a secret-free operational reference."
+    },
+    {
+      "id": "AUTH-SEEDER-02",
+      "title": "Add a safe privileged-account seeder for explicit database insert/update",
+      "parent_requirement": "Owner requested a project seeder workflow capable of inserting or updating admin users in a database.",
+      "department": "09 Backend Engineering + 23 Security and Privacy + 22 Quality Assurance",
+      "assigned_agent": "website-cto",
+      "reviewing_agent": "secure-code-reviewer",
+      "priority": "HIGH",
+      "dependencies": [
+        "Confirm existing auth/password schema and production deployment boundaries",
+        "Keep current demo seeders.sql behavior isolated from production admin seeding"
+      ],
+      "status": "VERIFIED — source and pre-DB guards only",
+      "deliverables": [
+        "Dedicated admin-user seeder implementation",
+        "Usage and production safety documentation",
+        "Automated test coverage for dry-run, insert, update and safety refusals"
+      ],
+      "acceptance_criteria": "A separate, CLI-only privileged-user seeder supports preview and conservative insert/update for explicit super_admin/lab_admin identities; never runs over HTTP; never logs/stores plaintext passwords in tracked source; preserves passwords unless explicitly rotated; fails safely on demo, soft-deleted, or unintended DB records; uses transactions and bound parameters; does not mutate general demo seeders.sql. No-DB automated checks cover CLI/input safety; actual DB operations remain explicitly unverified and require separate disposable-DB validation before any production use. No live account rows are written without exact identities and explicit apply authorization.",
+      "assigned_files": [
+        "backend/scripts/seed_admin_users.php",
+        "tests/qa/seed-admin-users.php",
+        "HOSTINGER_DEPLOYMENT.md",
+        ".opencode/workflow/tasks.json",
+        ".opencode/workflow/assignments.json",
+        ".opencode/workflow/progress.md",
+        ".opencode/workflow/decisions.md"
+      ],
+      "files_not_to_modify": [
+        "database/seeders.sql",
+        "database/schema.sql",
+        "existing production user rows",
+        "Hostinger production files/DB during implementation"
+      ],
+      "verification_evidence": "Implemented separate CLI PHP seeder and documented safe usage. `php -l backend/scripts/seed_admin_users.php`, `php -l tests/qa/seed-admin-users.php`, and `git diff --check` passed. Independent no-DB QA passed 22 subprocess cases covering args/input validation, malformed JSON, unsafe permissions, repository path, wrong types, invalid role/email, and unsupported fields before bootstrap; no DB connection occurred. Independent source security review approved with no CRITICAL/HIGH finding, and backend lead recommended conditional parent approval. No live account creation/update or Hostinger CLI run performed; database-dependent behavior remains unverified.",
+      "final_approval_status": "Approved for project source/no-DB guardrail scope only. Production execution is not authorized; DB behavior and Hostinger CLI remain unverified."
+    },
+    {
+      "id": "AUTH-BOOTSTRAP-03",
+      "title": "Add one-time protected Super Admin bootstrap route and UI",
+      "parent_requirement": "Owner requests direct route and UI to create an initial user after losing admin credentials.",
+      "department": "09 Backend + 07 Frontend + 23 Security + 22 QA",
+      "assigned_agent": "website-cto",
+      "reviewing_agent": "secure-code-reviewer",
+      "priority": "HIGH",
+      "dependencies": [
+        "Keep ordinary admin CRUD behind existing users.manage authorization",
+        "Create-only bootstrap must close when an active, non-demo Super Admin exists",
+        "Server-only high-entropy ADMIN_BOOTSTRAP_SECRET is required; never place it in frontend build or tracked files"
+      ],
+      "status": "VERIFIED — source/build/static checks only",
+      "deliverables": [
+        "One-time POST /auth/bootstrap-super-admin endpoint",
+        "Standalone /setup/super-admin UI for entering secret and initial account details",
+        "Deployment/security documentation and no-DB/input regression tests"
+      ],
+      "acceptance_criteria": "Bootstrap route cannot create/update arbitrary users; requires an explicitly configured high-entropy server-side secret and valid inputs; only creates a new Super Admin when no active non-demo Super Admin exists; refuses existing-email collisions and all other states; uses transaction/row lock, password_hash, audit log, rate limiting, and no secret logging; does not expose the bootstrap secret to the client; frontend is not reachable through normal admin navigation; existing /admin/users remains authenticated; no production data changes.",
+      "assigned_files": [
+        "backend/controllers/AuthController.php",
+        "backend/routes/api.php",
+        "src/pages/public/BootstrapSuperAdminPage.jsx",
+        "src/App.jsx",
+        "HOSTINGER_DEPLOYMENT.md",
+        ".env.example",
+        "tests/qa/bootstrap-super-admin.php",
+        ".opencode/workflow/tasks.json",
+        ".opencode/workflow/assignments.json",
+        ".opencode/workflow/progress.md",
+        ".opencode/workflow/decisions.md"
+      ],
+      "files_not_to_modify": [
+        "database/seeders.sql",
+        "database/schema.sql",
+        "live database rows",
+        "Hostinger production environment or deployment"
+      ],
+      "verification_evidence": "Added POST /api/auth/bootstrap-super-admin in backend, a standalone /setup/super-admin React page, and ADMIN_BOOTSTRAP_SECRET docs/sample. PHP lint passed for backend and route QA; `npm run build` passed (existing >500 kB chunk warning). `php tests/qa/bootstrap-super-admin.php` passed 11 static no-DB checks. Independent security review approved with no CRITICAL/HIGH finding; backend/frontend leads reviewed. Commit f9fa2c3 is pushed to origin branch feature/super-admin-bootstrap. No browser/API runtime, DB transaction/concurrency, or Hostinger validation occurred; no production data/environment/deployment changed.",
+      "final_approval_status": "Approved for source/build/static-check scope only. Production activation requires operator-provisioned high-entropy server secret, verified deployment/DB engine, active-Super-Admin state check, and explicit deployment authorization."
+    },
+    {
+      "id": "PKG-LIVE-SEED-02",
+      "title": "Create package-only seeder and publish owner-approved packages to live Diagnostics",
+      "parent_requirement": "Owner reports no packages on live site and requests a package seeder and live execution.",
+      "department": "09 Backend + 10 Database + 22 QA + 27 Healthcare",
+      "assigned_agent": "website-cto",
+      "reviewing_agent": "database-quality-reviewer",
+      "priority": "HIGH",
+      "dependencies": [
+        "Verified Diagnostics-only backup and authorized live execution path",
+        "Update package pricing validation to owner-requested 10% reduction from included tests' current selling-price sum",
+        "Do not use fictional demo package rows or activate the clinician-review-only draft"
+      ],
+      "status": "WAITING_FOR_DEPENDENCY",
+      "deliverables": [
+        "Idempotent package-only production seeder; never execute database/seeders.sql",
+        "Dry-run and live pre/post verification evidence"
+      ],
+      "acceptance_criteria": "Only exact clinician-approved content is inserted; package price equals 90% of the included tests' current selling-price sum, rounded to cents; package references existing active tests, has approved turnaround/collection settings and patient-facing wording, and passes public API detail/list checks. Existing package/data rows remain untouched unless explicitly authorized. Apply only after backup and exact DB identity confirmation.",
+      "assigned_files": [
+        "CANCER_RELATED_PACKAGE_DRAFT.md",
+        "backend/controllers/TestPackageController.php",
+        "database/scripts/seed_cancer_related_package.php",
+        "tests/qa/seed-cancer-related-package.php"
+      ],
+      "files_not_to_modify": [
+        "database/seeders.sql",
+        "existing live tests, users, appointments, reports, or packages",
+        "Avinya Care Foundation files/DB"
+      ],
+      "verification_evidence": "Owner attests that a qualified clinician approved the exact composition; no document was requested or inspected. Created a package-only CLI seeder that defaults to dry run, requires an exact DB-name match for apply, inserts only the package and its package-item links, and refuses mismatching existing slugs. Live public API still returns zero packages. Local PHP lint, 12 no-DB checks, production build, and diff check pass. No production DB changes occurred. Production backup/apply path remains unverified.",
+      "final_approval_status": "Approved for source implementation and local checks only. Public activation remains blocked pending verified Diagnostics-only production backup, target identity, and authorized live apply/deploy path."
     }
   ]
 }

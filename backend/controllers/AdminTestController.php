@@ -263,9 +263,9 @@ class AdminTestController
             $expectedPrice = TestService::calculatePackagePrice($input['test_ids']);
             if (!isset($input['price']) || abs((float) $input['price'] - $expectedPrice) >= 0.01) {
                 throw new HttpException(
-                    sprintf('Package price must equal included test prices plus 50%% markup (₹%.2f).', $expectedPrice),
+                    sprintf('Package price must equal 10%% off the included test price total (₹%.2f).', $expectedPrice),
                     422,
-                    ['price' => sprintf('Required formula result: ₹%.2f (included test price sum × 1.5).', $expectedPrice)]
+                    ['price' => sprintf('Required formula result: ₹%.2f (included test price sum × 0.90, rounded to 2 decimals).', $expectedPrice)]
                 );
             }
         }

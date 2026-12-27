@@ -22,6 +22,7 @@ import FaqsPage from './pages/public/FaqsPage';
 import TrackPage from './pages/public/TrackPage';
 import LoginPage from './pages/public/LoginPage';
 import RegisterPage from './pages/public/RegisterPage';
+import BootstrapSuperAdminPage from './pages/public/BootstrapSuperAdminPage';
 import NotFoundPage from './pages/public/NotFoundPage';
 
 // Patient pages
@@ -99,6 +100,7 @@ export default function App() {
   return (
     <Routes>
       <Route element={<PublicLayout />}>
+        <Route path="/setup/super-admin" element={<BootstrapSuperAdminPage />} />
         <Route path="/" element={<HomePage />} />
         <Route path="/about" element={<AboutPage />} />
         <Route path="/services" element={<ServicesPage />} />

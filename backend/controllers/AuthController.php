@@ -4,6 +4,103 @@ declare(strict_types=1);
 
 class AuthController
 {
+    public function bootstrapSuperAdmin(array $params = []): void
+    {
+        RateLimiter::guard('bootstrap-super-admin:' . Request::ip(), 5, 900, 1800);
+
+        $configuredSecret = Env::get('ADMIN_BOOTSTRAP_SECRET');
+        if ($configuredSecret === null || strlen($configuredSecret) < 32) {
+            throw new HttpException('Super Admin bootstrap is unavailable.', 503);
+        }
+
+        $input = Request::body();
+        $providedSecret = $input['bootstrap_secret'] ?? null;
+        if (!is_string($providedSecret) || !hash_equals($configuredSecret, $providedSecret)) {
+            throw new HttpException('Bootstrap authentication failed.', 403);
+        }
+
+        Validator::validateOrFail($input, [
+            'name' => 'required|string|max:150',
+            'email' => 'required|email|max:190',
+            'phone' => 'string|max:20',
+            'password' => 'required|string|min:12|max:72|confirmed',
+        ]);
+
+        $name = trim((string) $input['name']);
+        $email = strtolower(trim((string) $input['email']));
+        $phone = isset($input['phone']) ? trim((string) $input['phone']) : null;
+        if ($name === '') {
+            throw new HttpException('The supplied data is invalid.', 422);
+        }
+        if (strlen((string) $input['password']) > 72) {
+            throw new HttpException('The supplied data is invalid.', 422);
+        }
+
+        try {
+            $user = Database::transaction(function () use ($input, $name, $email, $phone): array {
+                // This row lock serializes bootstrap attempts even when no admin exists yet.
+                $role = Database::fetchOne(
+                    "SELECT id FROM roles WHERE name = 'super_admin' FOR UPDATE"
+                );
+                if ($role === null) {
+                    throw new HttpException('Super Admin bootstrap is unavailable.', 503);
+                }
+
+                if (Database::fetchOne('SELECT id FROM users WHERE email = ? LIMIT 1', [$email]) !== null) {
+                    throw new HttpException('This email address cannot be used.', 409);
+                }
+                $existingAdmin = Database::fetchOne(
+                    "SELECT u.id FROM users u JOIN roles r ON r.id = u.role_id
+                     WHERE r.name = 'super_admin' AND u.status = 'active'
+                       AND u.is_demo = 0 AND u.deleted_at IS NULL LIMIT 1"
+                );
+                if ($existingAdmin !== null) {
+                    throw new HttpException('Super Admin bootstrap has already been completed.', 409);
+                }
+
+                $userId = Database::insert(
+                    "INSERT INTO users (role_id, name, email, phone, password_hash, status, is_demo, created_at, updated_at)
+                     VALUES (?, ?, ?, ?, ?, 'active', 0, NOW(), NOW())",
+                    [
+                        (int) $role['id'],
+                        $name,
+                        $email,
+                        $phone,
+                        password_hash((string) $input['password'], PASSWORD_BCRYPT),
+                    ]
+                );
+                Database::execute(
+                    'INSERT INTO audit_logs (user_id, action, entity_type, entity_id, ip_address, user_agent, metadata, created_at)
+                     VALUES (NULL, ?, ?, ?, ?, ?, ?, NOW())',
+                    [
+                        'auth.super_admin_bootstrapped',
+                        'users',
+                        (string) $userId,
+                        Request::ip(),
+                        Request::userAgent(),
+                        json_encode(['role' => 'super_admin'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
+                    ]
+                );
+
+                return [
+                    'id' => $userId,
+                    'name' => $name,
+                    'email' => $email,
+                    'phone' => $phone,
+                    'role' => 'super_admin',
+                    'status' => 'active',
+                ];
+            });
+        } catch (HttpException $e) {
+            throw $e;
+        } catch (Throwable $e) {
+            Logger::error('Super Admin bootstrap failed.');
+            throw new HttpException('Super Admin bootstrap is unavailable.', 503);
+        }
+
+        Response::created(['user' => $user], 'Super Admin account created successfully.');
+    }
+
     private static function userPayload(int $userId): array
     {
         $user = Database::fetchOne(

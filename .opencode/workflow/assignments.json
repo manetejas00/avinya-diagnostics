@@ -21,7 +21,20 @@
     "src/pages/admin/AdminPackagesPage.jsx": "website-cto — package markup formula and validation UI",
     "backend/services/TestService.php": "website-cto — server-authoritative package price formula",
     "backend/controllers/AdminTestController.php": "website-cto — package pricing request validation",
-    "tests/qa/suite-admin.mjs": "website-cto — package formula regression cases"
+    "tests/qa/suite-admin.mjs": "website-cto — package formula regression cases",
+    "HOSTINGER_DATABASE_CONNECTION.md": "website-cto — secret-free Hostinger database reference",
+    "database/migrations/2026_12_27_015_contact_phone.sql": "website-cto — applied to Hostinger Diagnostics DB on 2026-12-28",
+    "Hostinger /public_html/diagnostics/index.html and assets/index-contact-1a9d54f76a4e.js": "website-cto — narrow phone hotfix only",
+    "backend/scripts/seed_admin_users.php": "api-engineer — sole implementer; website-cto integration/approval",
+    "tests/qa/seed-admin-users.php": "functional-testing-engineer — sole tester/author",
+    "backend/controllers/AuthController.php": "api-engineer — bootstrap endpoint only; authentication-engineer/security reviewer read-only",
+    "backend/routes/api.php": "api-engineer — add bootstrap route only; website-cto review",
+    "src/pages/public/BootstrapSuperAdminPage.jsx": "frontend-integration-engineer — sole implementer",
+    "src/App.jsx": "frontend-integration-engineer — bootstrap route only",
+    "tests/qa/bootstrap-super-admin.php": "functional-testing-engineer — sole tester/author",
+    ".env.example": "website-cto — non-secret bootstrap variable documentation only",
+    "HOSTINGER_DEPLOYMENT.md": "website-cto — usage docs; no credentials",
+    "README.md": "website-cto — short workflow pointer only"
   },
   "active_assignments": [
     {
@@ -165,6 +178,157 @@
         "tests/qa/suite-admin.mjs",
         "AVINYA_HEALTHCARE_IMPLEMENTATION_PLAN.md"
       ]
+    },
+    {
+      "task_id": "AUTH-SEEDER-02",
+      "agent": "authentication-engineer",
+      "role": "A — Auth research",
+      "status": "COMPLETED — research report received",
+      "assigned_at": "2026-12-28",
+      "files": [
+        "backend/scripts/seed_admin_users.php",
+        "tests/qa/seed-admin-users.php",
+        "HOSTINGER_DEPLOYMENT.md"
+      ]
+    },
+    {
+      "task_id": "AUTH-SEEDER-02",
+      "agent": "api-engineer",
+      "role": "B — Implementation",
+      "status": "COMPLETED — parent verification pending",
+      "assigned_at": "2026-12-28",
+      "files": [
+        "backend/scripts/seed_admin_users.php",
+        "tests/qa/seed-admin-users.php",
+        "HOSTINGER_DEPLOYMENT.md"
+      ]
+    },
+    {
+      "task_id": "AUTH-SEEDER-02",
+      "agent": "secure-code-reviewer",
+      "role": "C — Independent security review",
+      "status": "UNDER_REVIEW",
+      "assigned_at": "2026-12-28",
+      "files": [
+        "backend/scripts/seed_admin_users.php",
+        "tests/qa/seed-admin-users.php",
+        "HOSTINGER_DEPLOYMENT.md"
+      ]
+    },
+    {
+      "task_id": "AUTH-SEEDER-02",
+      "agent": "functional-testing-engineer",
+      "role": "D — QA test design and execution",
+      "status": "COMPLETED — no-DB checks passed",
+      "assigned_at": "2026-12-28",
+      "files": [
+        "backend/scripts/seed_admin_users.php",
+        "tests/qa/seed-admin-users.php",
+        "HOSTINGER_DEPLOYMENT.md"
+      ]
+    },
+    {
+      "task_id": "AUTH-SEEDER-02",
+      "agent": "backend-director",
+      "role": "E — Department lead review",
+      "status": "COMPLETED — recommendation received",
+      "assigned_at": "2026-12-28",
+      "files": [
+        "backend/scripts/seed_admin_users.php",
+        "tests/qa/seed-admin-users.php",
+        "HOSTINGER_DEPLOYMENT.md"
+      ]
+    },
+    {
+      "task_id": "AUTH-BOOTSTRAP-03",
+      "agent": "authentication-engineer",
+      "role": "A — Authentication research",
+      "status": "COMPLETED — design report received",
+      "assigned_at": "2026-12-28",
+      "files": [
+        "backend/controllers/AuthController.php",
+        "backend/routes/api.php",
+        "database/schema.sql"
+      ]
+    },
+    {
+      "task_id": "AUTH-BOOTSTRAP-03",
+      "agent": "api-engineer",
+      "role": "B — Backend implementation",
+      "status": "COMPLETED — parent review pending",
+      "assigned_at": "2026-12-28",
+      "files": [
+        "backend/controllers/AuthController.php",
+        "backend/routes/api.php"
+      ]
+    },
+    {
+      "task_id": "AUTH-BOOTSTRAP-03",
+      "agent": "frontend-integration-engineer",
+      "role": "B — Frontend implementation",
+      "status": "COMPLETED — build passed",
+      "assigned_at": "2026-12-28",
+      "files": [
+        "src/pages/public/BootstrapSuperAdminPage.jsx",
+        "src/App.jsx"
+      ]
+    },
+    {
+      "task_id": "AUTH-BOOTSTRAP-03",
+      "agent": "secure-code-reviewer",
+      "role": "C — Independent security review",
+      "status": "COMPLETED — source approved, runtime unverified",
+      "assigned_at": "2026-12-28",
+      "files": [
+        "backend/controllers/AuthController.php",
+        "backend/routes/api.php",
+        "src/pages/public/BootstrapSuperAdminPage.jsx",
+        "src/App.jsx",
+        ".env.example",
+        "HOSTINGER_DEPLOYMENT.md"
+      ]
+    },
+    {
+      "task_id": "AUTH-BOOTSTRAP-03",
+      "agent": "functional-testing-engineer",
+      "role": "D — QA test design and execution",
+      "status": "COMPLETED — 11 static no-DB checks passed",
+      "assigned_at": "2026-12-28",
+      "files": [
+        "tests/qa/bootstrap-super-admin.php"
+      ]
+    },
+    {
+      "task_id": "AUTH-BOOTSTRAP-03",
+      "agent": "backend-director",
+      "role": "E — Backend lead review",
+      "status": "COMPLETED — contract recommendation",
+      "assigned_at": "2026-12-28",
+      "files": [
+        "backend/controllers/AuthController.php",
+        "backend/routes/api.php"
+      ]
+    },
+    {
+      "task_id": "AUTH-BOOTSTRAP-03",
+      "agent": "frontend-director",
+      "role": "E — Frontend lead review",
+      "status": "COMPLETED — UI review",
+      "assigned_at": "2026-12-28",
+      "files": [
+        "src/pages/public/BootstrapSuperAdminPage.jsx",
+        "src/App.jsx"
+      ]
+    },
+    {
+      "task_id": "AUTH-BOOTSTRAP-03",
+      "agent": "qa-director",
+      "role": "E — QA lead review",
+      "status": "COMPLETED — test scope reviewed",
+      "assigned_at": "2026-12-28",
+      "files": [
+        "tests/qa/bootstrap-super-admin.php"
+      ]
     }
   ],
   "completed_assignments": [
@@ -236,9 +400,9 @@
       "task_id": "PLAT-PHONE-01",
       "role": "B — Brand/contact implementation (parent)",
       "agent": "website-cto",
-      "status": "IMPLEMENTED — REVIEW PENDING",
+      "status": "VERIFIED — production contact corrected",
       "completed_at": "2026-12-27",
-      "summary": "Canonical source and current docs updated to owner-approved 7447441116; additive contact migration authored but not executed; hosted deployment unchanged."
+      "summary": "Owner-approved phone is now live. Targeted DB migration plus a single new static JS asset and diagnostics-only index.html update; verified live Home/Contact, tel links, legacy-string absence and zero console errors. Hostinger latest backup shown at 2026-12-27 16:16."
     },
     {
       "task_id": "PLAT-NEUTRAL-REVIEW-01",
@@ -391,6 +555,14 @@
       "status": "IMPLEMENTED — source/build checks pass; DB QA not run",
       "completed_at": "2026-12-27",
       "summary": "Implemented formula as current included active tests price sum × 1.5, rounded to cents; UI preview and server validation in place. QA coverage authored for invalid/correct/summed prices, partial update, and draft activation. Build/lint/syntax/diff checks passed; DB runtime QA not run."
+    },
+    {
+      "task_id": "HOSTINGER-DB-CONNECTION-01",
+      "agent": "website-cto",
+      "role": "Parent research/documentation",
+      "status": "VERIFIED — no DB connection or write",
+      "completed_at": "2026-12-27",
+      "summary": "Documented Hostinger-observed Diagnostics DB name/user/state/size and external-access status without password. Marked host/port and table contents unverified; excluded separate NGO staging database."
     }
   ]
 }
