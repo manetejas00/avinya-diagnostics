@@ -2,7 +2,7 @@
   "schema_version": 1,
   "project": "multi-agent-website-organization",
   "created_at": "2026-12-24T17:46:55Z",
-  "updated_at": "2026-12-25T20:06:44Z",
+  "updated_at": "2026-12-27T09:12:28Z",
   "owner": "website-cto",
   "tasks": [
     {
@@ -333,6 +333,16 @@
       "status": "VERIFIED",
       "files": ["src/pages/public/BookAppointmentPage.jsx", "backend/services/AppointmentService.php"],
       "evidence": "Booking summary step 3 shows Subtotal, Discount (amount and %) and Total computed from cart items (per item discount = discount_amount when available, else max(0, standard_amount - price)); backend invoice INSERT rewritten to compute subtotal, discount and total from appointment items (was malformed with hardcoded 0 discount); invoice Subtotal/Discount/Total rows now display the discount."
+    },
+    {
+      "id": "LIVE-BLANK-FIX-20261227",
+      "title": "Fix blank live homepage (invalid top-level React hooks in main.jsx)",
+      "department": "07 Frontend + 22 QA",
+      "assigned_agent": "website-cto",
+      "reviewing_agent": "frontend-code-reviewer and qa-director",
+      "status": "VERIFIED",
+      "files": ["src/main.jsx"],
+      "evidence": "Browser screenshot showed blank page; console error TypeError Cannot read properties of null (reading useEffect) from top-level useEffect in main.jsx. Replaced with ScrollRestoration component inside BrowserRouter; rebuilt (index-BNXGo5YV.js) and redeployed index.html + new vendor chunks; live browser verification: homepage renders h1, public routes (/tests, /home-collection, /packages, /contact, /about, /faqs) render, /book redirects to /login as designed (RequireAuth), console errors = 0."
     }
   ]
 }
