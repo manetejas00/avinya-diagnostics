@@ -373,7 +373,7 @@ export default function AdminAppointmentNewPage() {
                     <div className="radio-group">
                       <label className={`radio-card ${method === 'home_collection' ? 'selected' : ''} ${!canHome ? 'disabled' : ''}`}>
                         <input type="radio" name="aa_method" checked={method === 'home_collection'} disabled={!canHome} onChange={() => setMethod('home_collection')} />
-                        <div><div className="rc-title">Home sample collection</div><div className="rc-desc">{!homeEnabled ? 'Currently unavailable.' : !itemsAllowHome ? 'Selected items are not available for home collection.' : 'Collection agent visits the patient address.'}</div></div>
+                        <div><div className="rc-title">Home sample collection</div><div className="rc-desc">{homeEnabled ? 'Home sample collection is available.' : !itemsAllowHome ? 'Selected items are not available for home collection.' : 'Collection agent visits the patient address.'}</div></div>
                       </label>
                     </div>
                   </div>

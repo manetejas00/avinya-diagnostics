@@ -456,7 +456,7 @@ export default function BookAppointmentPage() {
                               <div className="rc-title">Home sample collection</div>
                               <div className="rc-desc">
                                 {!homeCollectionEnabled
-                                  ? 'Currently unavailable.'
+                                  ? 'Home sample collection is available.'
                                   : !allItemsAllowHome
                                     ? 'One or more selected items are not available for home collection. Remove them to use home collection.'
                                     : 'Our trained sample collection staff visit your address at the booked slot.'}

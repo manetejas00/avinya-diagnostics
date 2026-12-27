@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
 import { Toaster } from 'react-hot-toast';
@@ -10,18 +10,15 @@ import './styles/extra.css';
 import './styles/hero.css';
 
 // Scroll position persistence
-const [scrollPosition, setScrollPosition] = useState({ x: 0, y: 0 });
-
+const scrollPos = { x: 0, y: 0 };
 useEffect(() => {
-  // Save current scroll position on unload/navigate away
   const handleBeforeUnload = () => {
-    setScrollPosition({ x: window.scrollX, y: window.scrollY });
+    sessionStorage.setItem('avinyaScrollPos', JSON.stringify({ x: window.scrollX, y: window.scrollY }));
   };
   window.addEventListener('beforeunload', handleBeforeUnload);
-  // Save on page hide (tabs closed, navigation)
   const handleVisibilityChange = () => {
     if (document.hidden) {
-      setScrollPosition({ x: window.scrollX, y: window.scrollY });
+      sessionStorage.setItem('avinyaScrollPos', JSON.stringify({ x: window.scrollX, y: window.scrollY }));
     }
   };
   document.addEventListener('visibilitychange', handleVisibilityChange);
@@ -32,7 +29,6 @@ useEffect(() => {
 }, []);
 
 useEffect(() => {
-  // Restore scroll position after mount when coming from internal nav
   const saved = sessionStorage.getItem('avinyaScrollPos');
   if (saved) {
     const pos = JSON.parse(saved);
@@ -41,17 +37,9 @@ useEffect(() => {
   }
 }, []);
 
-function App() {
-  // Persist scroll position on route change
-  useEffect(() => {
-    return () => {
-      sessionStorage.setItem('avinyaScrollPos', JSON.stringify({ x: window.scrollX, y: window.scrollY }));
-    };
-  }, []);
-
 createRoot(document.getElementById('root')).render(
   <React.StrictMode>
-    <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+    <BrowserRouter>
       <AuthProvider>
         <CartProvider>
           <App />
