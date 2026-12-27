@@ -40,6 +40,11 @@ export default function AdminPackagesPage() {
   const [deleteError, setDeleteError] = useState('');
   const [deleting, setDeleting] = useState(false);
 
+  const [seedDbName, setSeedDbName] = useState('');
+  const [seedResult, setSeedResult] = useState(null);
+  const [seedError, setSeedError] = useState('');
+  const [seeding, setSeeding] = useState('');
+
   const selectedTests = useMemo(
     () => form.test_ids.map((id) => allTests.find((test) => Number(test.id) === Number(id))).filter(Boolean),
     [allTests, form.test_ids],
@@ -168,6 +173,25 @@ export default function AdminPackagesPage() {
     }
   };
 
+  const runCancerPackageSeeder = async (mode) => {
+    setSeeding(mode);
+    setSeedError('');
+    setSeedResult(null);
+    try {
+      const { data } = await api.post('/admin/packages/seed-cancer-related', {
+        mode,
+        db_name: seedDbName.trim(),
+      });
+      setSeedResult(data.data || null);
+      toast.success(data.message || 'Seeder completed.');
+      reload();
+    } catch (err) {
+      setSeedError(getErrorMessage(err, 'Seeder could not be run.'));
+    } finally {
+      setSeeding('');
+    }
+  };
+
   return (
     <>
       <div className="page-head">
@@ -181,6 +205,50 @@ export default function AdminPackagesPage() {
       </div>
 
       <CatalogueTabs active="packages" />
+
+      {canManage && (
+        <div className="panel" style={{ marginBottom: 16 }}>
+          <div className="panel-head">
+            <div>
+              <h2 style={{ marginBottom: 4 }}>Package seeder (cancer-related)</h2>
+              <p className="small-muted" style={{ margin: 0 }}>
+                Fixed, idempotent seeder. Uses current active catalogue tests (PR161, CB071, CB106), price = sum × 0.90 (10% discount), rounded to 2 decimals. No other data is changed.
+              </p>
+            </div>
+          </div>
+          <div className="panel-body">
+            <div className="form-row" style={{ alignItems: 'end', gap: 12, flexWrap: 'wrap' }}>
+              <div className="field" style={{ minWidth: 260, flex: '1 1 260px' }}>
+                <label htmlFor="seed-db-name">Configured DB name (required for Apply)</label>
+                <input
+                  id="seed-db-name"
+                  className="input"
+                  value={seedDbName}
+                  onChange={(e) => setSeedDbName(e.target.value)}
+                  placeholder="Exact configured database name"
+                />
+              </div>
+              <button type="button" className="btn btn-secondary" disabled={!!seeding} onClick={() => runCancerPackageSeeder('dry_run')}>
+                {seeding === 'dry_run' ? 'Running…' : 'Dry run'}
+              </button>
+              <button type="button" className="btn btn-primary" disabled={!!seeding} onClick={() => runCancerPackageSeeder('apply')}>
+                {seeding === 'apply' ? 'Applying…' : 'Apply seeder'}
+              </button>
+            </div>
+            {seedError && <div className="alert alert-error" role="alert" style={{ marginTop: 12 }}>{seedError}</div>}
+            {seedResult && (
+              <div className="alert alert-success" style={{ marginTop: 12 }}>
+                <div>
+                  <strong>{seedResult.message}</strong>
+                  <div className="small-muted" style={{ marginTop: 6 }}>
+                    Mode: {seedResult.mode} · DB: {seedResult.database} · Package: {seedResult.package_name} · Tests: {(seedResult.codes || []).join(', ')} · Total: {formatCurrency(seedResult.base_amount)} · Price: {formatCurrency(seedResult.package_price)} · TAT: {seedResult.report_turnaround_hours}h · Changed: {seedResult.changed ? 'yes' : 'no'}
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
 
       {loading && <LoadingState label="Loading packages…" />}
       {error && <ErrorState error={error} onRetry={reload} />}

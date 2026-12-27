@@ -331,6 +331,25 @@ class AdminTestController
         Response::success(null, 'Test package deleted.');
     }
 
+    public function packageSeedCancerRelated(array $params = []): void
+    {
+        $user = Auth::requirePermission('tests.manage');
+        $input = Request::body();
+        $mode = (string) ($input['mode'] ?? 'dry_run');
+        if (!in_array($mode, ['dry_run', 'apply'], true)) {
+            throw new HttpException('Invalid mode.', 422, ['mode' => 'Mode must be dry_run or apply.']);
+        }
+        $apply = $mode === 'apply';
+        $dbName = trim((string) ($input['db_name'] ?? ''));
+        $result = TestService::seedCancerRelatedPackage($apply, $dbName);
+        Audit::log((int) $user['id'], $apply ? 'test_package.seed_apply' : 'test_package.seed_dry_run', 'test_packages', null, [
+            'slug' => $result['slug'] ?? null,
+            'mode' => $result['mode'] ?? $mode,
+            'changed' => $result['changed'] ?? false,
+        ]);
+        Response::success($result, $result['message'] ?: 'Seeder completed.');
+    }
+
     // -------------------- Time slots --------------------
     public function timeSlots(array $params = []): void
     {
