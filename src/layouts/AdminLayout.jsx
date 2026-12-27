@@ -13,6 +13,7 @@ import {
   MessageSquare,
   Package,
   ScrollText,
+  Database,
   Settings,
   ShieldCheck,
   Target,
@@ -72,6 +73,7 @@ function buildGroups(hasPermission) {
         { to: '/admin/faqs', label: 'FAQs', icon: HelpCircle, permission: 'settings.view' },
         { to: '/admin/contact-messages', label: 'Contact Messages', icon: MessageSquare, permission: 'contact.view' },
         { to: '/admin/audit-logs', label: 'Audit Logs', icon: ScrollText, permission: 'audit.view' },
+        { to: '/admin/seeders', label: 'Seeders', icon: Database, role: 'super_admin' },
       ],
     },
   ];
@@ -100,6 +102,7 @@ const routeTitles = [
   ['/admin/settings', 'Settings & Slots'],
   ['/admin/faqs', 'FAQs'],
   ['/admin/contact-messages', 'Contact Messages'],
+  ['/admin/seeders', 'Seeders'],
   ['/admin/audit-logs', 'Audit Logs'],
 ];
 
@@ -125,10 +128,14 @@ export default function AdminLayout() {
       buildGroups(hasPermission)
         .map((group) => ({
           ...group,
-          items: group.items.filter((item) => hasPermission(item.permission)),
+          items: group.items.filter((item) => {
+            if (item.role && user?.role_name !== item.role) return false;
+            if (item.permission) return hasPermission(item.permission);
+            return true;
+          }),
         }))
         .filter((group) => group.items.length > 0),
-    [hasPermission]
+    [hasPermission, user?.role_name]
   );
 
   const title =

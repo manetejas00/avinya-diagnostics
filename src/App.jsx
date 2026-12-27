@@ -47,6 +47,7 @@ import AdminTestsPage from './pages/admin/AdminTestsPage';
 import AdminTestImportPage from './pages/admin/AdminTestImportPage';
 import AdminCategoriesPage from './pages/admin/AdminCategoriesPage';
 import AdminPackagesPage from './pages/admin/AdminPackagesPage';
+import AdminSeedersPage from './pages/admin/AdminSeedersPage';
 import AdminPatientsPage from './pages/admin/AdminPatientsPage';
 import AdminUsersPage from './pages/admin/AdminUsersPage';
 import AdminPricingPage from './pages/admin/AdminPricingPage';
@@ -164,6 +165,7 @@ export default function App() {
         <Route path="pricing" element={<RequireAuth permission="pricing.view"><AdminPricingPage /></RequireAuth>} />
         <Route path="categories" element={<RequireAuth permission="tests.view"><AdminCategoriesPage /></RequireAuth>} />
         <Route path="packages" element={<RequireAuth permission="tests.view"><AdminPackagesPage /></RequireAuth>} />
+        <Route path="seeders" element={<RequireAuth roles={["super_admin"]}><AdminSeedersPage /></RequireAuth>} />
         <Route path="patients" element={<RequireAuth permission="patients.view"><AdminPatientsPage /></RequireAuth>} />
         <Route path="users" element={<RequireAuth permission="users.view"><AdminUsersPage /></RequireAuth>} />
         <Route path="collectors" element={<RequireAuth permission="users.view"><AdminCollectorsPage /></RequireAuth>} />

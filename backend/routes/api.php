@@ -115,6 +115,8 @@ $router->delete('/admin/tests/{id}', [AdminTestController::class, 'testDelete'])
 $router->get('/admin/packages', [AdminTestController::class, 'packages']);
 $router->post('/admin/packages', [AdminTestController::class, 'packageStore']);
 $router->post('/admin/packages/seed-cancer-related', [AdminTestController::class, 'packageSeedCancerRelated']);
+$router->get('/admin/seeders', [AdminTestController::class, 'seeders']);
+$router->post('/admin/seeders/run', [AdminTestController::class, 'seederRun']);
 $router->get('/admin/packages/{id}', [AdminTestController::class, 'packageShow']);
 $router->put('/admin/packages/{id}', [AdminTestController::class, 'packageUpdate']);
 $router->delete('/admin/packages/{id}', [AdminTestController::class, 'packageDelete']);

@@ -350,6 +350,32 @@ class AdminTestController
         Response::success($result, $result['message'] ?: 'Seeder completed.');
     }
 
+    public function seeders(array $params = []): void
+    {
+        Auth::requireRole(['super_admin']);
+        Response::success(TestService::listSeeders());
+    }
+
+    public function seederRun(array $params = []): void
+    {
+        $user = Auth::requireRole(['super_admin']);
+        $input = Request::body();
+        $seederId = (string) ($input['seeder_id'] ?? '');
+        $mode = (string) ($input['mode'] ?? 'dry_run');
+        if (!in_array($mode, ['dry_run', 'apply'], true)) {
+            throw new HttpException('Invalid mode.', 422, ['mode' => 'Mode must be dry_run or apply.']);
+        }
+        $apply = $mode === 'apply';
+        $dbName = trim((string) ($input['db_name'] ?? ''));
+        $result = TestService::runSeeder($seederId, $apply, $dbName);
+        Audit::log((int) $user['id'], $apply ? 'seeder.apply' : 'seeder.dry_run', 'test_packages', null, [
+            'seeder_id' => $seederId,
+            'slug' => $result['slug'] ?? null,
+            'changed' => $result['changed'] ?? false,
+        ]);
+        Response::success($result, $result['message'] ?: 'Seeder completed.');
+    }
+
     // -------------------- Time slots --------------------
     public function timeSlots(array $params = []): void
     {
