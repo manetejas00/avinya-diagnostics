@@ -15,7 +15,13 @@
     "src/layouts/PatientLayout.jsx": "frontend-integration-engineer",
     "src/layouts/AdminLayout.jsx": "frontend-integration-engineer",
     "src/styles/app.css": "website-cto — homepage partner carousel styles only",
-    "src/pages/public/HomePage.jsx": "website-cto — homepage partner carousel only"
+    "src/pages/public/HomePage.jsx": "website-cto — homepage partner carousel only",
+    "CANCER_COMPREHENSIVE_PACKAGE_DRAFT.md": "website-cto — internal draft content only",
+    "database/migrations/2026_12_27_017_unpriced_package_drafts.sql": "website-cto — manual unapplied draft-package migration",
+    "src/pages/admin/AdminPackagesPage.jsx": "website-cto — package markup formula and validation UI",
+    "backend/services/TestService.php": "website-cto — server-authoritative package price formula",
+    "backend/controllers/AdminTestController.php": "website-cto — package pricing request validation",
+    "tests/qa/suite-admin.mjs": "website-cto — package formula regression cases"
   },
   "active_assignments": [
     {
@@ -138,6 +144,26 @@
         "src/pages/public/HomePage.jsx",
         "src/styles/app.css",
         "public/images/partners/*"
+      ]
+    },
+    {
+      "task_id": "CANCER-PACKAGE-DRAFT-01",
+      "agent": "website-cto",
+      "role": "B — implementation and parent verification",
+      "status": "IMPLEMENTED — source/build verified; QA DB unavailable/not run",
+      "assigned_at": "2026-12-27",
+      "files": [
+        "CANCER_COMPREHENSIVE_PACKAGE_DRAFT.md",
+        "database/schema.sql",
+        "database/migrations/2026_12_27_017_unpriced_package_drafts.sql",
+        "backend/controllers/AdminTestController.php",
+        "backend/services/TestService.php",
+        "backend/services/AppointmentService.php",
+        "backend/services/CrmService.php",
+        "src/pages/admin/AdminPackagesPage.jsx",
+        "src/components/common/StatusBadge.jsx",
+        "tests/qa/suite-admin.mjs",
+        "AVINYA_HEALTHCARE_IMPLEMENTATION_PLAN.md"
       ]
     }
   ],
@@ -309,6 +335,62 @@
       "status": "IMPLEMENTED — SOURCE/BUILD/BROWSER VERIFIED; DB UNTOUCHED",
       "completed_at": "2026-12-27",
       "summary": "All requested eye-procedure feature source removed; partner carousel retained and relabelled. npm build, backend PHP lint, diff check and workflow JSON pass; no source/build matches; /eye-care returns 404. No DB check/change; actual DB state unknown."
+    },
+    {
+      "task_id": "CANCER-PACKAGE-SAFETY-01",
+      "agent": "healthcare-website-specialist",
+      "role": "Independent review",
+      "status": "COMPLETED — follow-up review requested",
+      "completed_at": "2026-12-27",
+      "summary": "Read-only review: avoid “cancer screening”/detection claims; keep draft neutral, unpriced and inactive; requires clinician review of exact codes, intended use, eligibility, overlap and workflow."
+    },
+    {
+      "task_id": "CANCER-PACKAGE-API-REVIEW-01",
+      "agent": "backend-code-reviewer",
+      "role": "Independent review",
+      "status": "COMPLETED — HIGH findings resolved; manual migration caveat remains",
+      "completed_at": "2026-12-27",
+      "summary": "Follow-up verified non-NULL active-package guards across public list/detail, test detail, cart, booking and CRM; positive-price draft activation guard; and conditional 11-code candidate package/ledger creation. Migration SQL was not executed; apply only once after review."
+    },
+    {
+      "task_id": "CANCER-PACKAGE-UI-REVIEW-01",
+      "agent": "frontend-code-reviewer",
+      "role": "Independent review",
+      "status": "COMPLETED — activation guard and ordering verified",
+      "completed_at": "2026-12-27",
+      "summary": "Follow-up verified positive-price guard at controller lines 303–305, validation before confirm, and public query guards. No runtime/UI DB test performed."
+    },
+    {
+      "task_id": "CANCER-PACKAGE-DRAFT-01",
+      "agent": "website-cto",
+      "role": "Parent implementation/review",
+      "status": "SOURCE AND BUILD VERIFIED — DB migration unrun",
+      "completed_at": "2026-12-27",
+      "summary": "Prepared an unpublished unpriced draft bundle from 11 existing catalogue codes, draft schema/API/UI support, conditional migration, and QA scenario. No clinician-approved list exists. Not present in DB until migration is manually applied; no DB changes were made."
+    },
+    {
+      "task_id": "PKG-MARKUP-UI-REVIEW-01",
+      "agent": "frontend-code-reviewer",
+      "role": "Independent reviewer",
+      "status": "COMPLETED — reviewed findings resolved",
+      "completed_at": "2026-12-27",
+      "summary": "Follow-up confirmed live formula preview, readonly derived price, required non-draft validation, draft NULL behavior, accessible field errors, no duplicate error rendering, and explicit server-authority text. Static inspection only."
+    },
+    {
+      "task_id": "PKG-MARKUP-REVIEW-01",
+      "agent": "backend-code-reviewer",
+      "role": "Independent reviewer",
+      "status": "COMPLETED — main formula requirements verified; remaining QA coverage added",
+      "completed_at": "2026-12-27",
+      "summary": "Follow-up verified server sum × 1.5 calculation and validation on create/update, non-draft required price, draft unpriced behavior, and partial update recomputation. Parent added partial update and optional multi-test QA assertions. No tests executed."
+    },
+    {
+      "task_id": "PKG-MARKUP-01",
+      "agent": "website-cto",
+      "role": "Parent implementation",
+      "status": "IMPLEMENTED — source/build checks pass; DB QA not run",
+      "completed_at": "2026-12-27",
+      "summary": "Implemented formula as current included active tests price sum × 1.5, rounded to cents; UI preview and server validation in place. QA coverage authored for invalid/correct/summed prices, partial update, and draft activation. Build/lint/syntax/diff checks passed; DB runtime QA not run."
     }
   ]
 }

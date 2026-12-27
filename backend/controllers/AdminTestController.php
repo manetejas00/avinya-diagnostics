@@ -236,18 +236,38 @@ class AdminTestController
             'name' => 'required|string|max:150',
             'slug' => 'max:160',
             'description' => 'max:5000',
-            'price' => 'required|numeric',
-            'report_turnaround_hours' => 'required|integer|min:1|max:720',
+            'price' => 'nullable|numeric',
+            'report_turnaround_hours' => 'nullable|integer|min:1|max:720',
             'home_collection_available' => 'boolean',
             'is_popular' => 'boolean',
-            'status' => 'in:active,inactive',
+            'status' => 'in:draft,active,inactive',
             'test_ids' => 'array',
         ]);
+        $isDraft = ($input['status'] ?? 'active') === 'draft';
+        if ($isDraft && isset($input['price']) && $input['price'] !== '') {
+            throw new HttpException('Draft packages must not have a public price.', 422, ['price' => 'Leave draft package price blank.']);
+        }
+        if (!$isDraft && (!isset($input['price']) || $input['price'] === '')) {
+            throw new HttpException('Price is required before a package can be activated or set inactive.', 422, ['price' => 'Enter an approved package price.']);
+        }
+        if (!$isDraft && (!isset($input['report_turnaround_hours']) || $input['report_turnaround_hours'] === '')) {
+            throw new HttpException('Report turnaround is required before a package can be activated or set inactive.', 422, ['report_turnaround_hours' => 'Enter an approved turnaround.']);
+        }
         if (array_key_exists('test_ids', $input) && !is_array($input['test_ids'])) {
             throw new HttpException('Selected tests must be a list.', 422, ['test_ids' => 'Invalid test list.']);
         }
-        if (!is_numeric($input['price']) || (float) $input['price'] < 0 || (float) $input['price'] > 1000000) {
-            throw new HttpException('Price must be between 0 and 1,000,000.', 422, ['price' => 'Enter a valid non-negative price.']);
+        if (!$isDraft && isset($input['price']) && (!is_numeric($input['price']) || (float) $input['price'] <= 0 || (float) $input['price'] > 1000000)) {
+            throw new HttpException('Package price must be greater than 0 and no more than 1,000,000.', 422, ['price' => 'Enter the required positive formula price.']);
+        }
+        if (!$isDraft && isset($input['test_ids']) && is_array($input['test_ids'])) {
+            $expectedPrice = TestService::calculatePackagePrice($input['test_ids']);
+            if (!isset($input['price']) || abs((float) $input['price'] - $expectedPrice) >= 0.01) {
+                throw new HttpException(
+                    sprintf('Package price must equal included test prices plus 50%% markup (₹%.2f).', $expectedPrice),
+                    422,
+                    ['price' => sprintf('Required formula result: ₹%.2f (included test price sum × 1.5).', $expectedPrice)]
+                );
+            }
         }
     }
 
@@ -291,8 +311,12 @@ class AdminTestController
             'home_collection_available' => (int) $existing['home_collection_available'],
             'is_popular' => (int) $existing['is_popular'],
             'status' => $existing['status'],
+            'test_ids' => array_map(static fn (array $item): int => (int) $item['id'], $existing['items'] ?? []),
         ], $input);
         $this->validatePackagePayload($merged);
+        if ($existing['status'] === 'draft' && ($merged['status'] ?? 'draft') === 'active' && (float) ($merged['price'] ?? 0) <= 0) {
+            throw new HttpException('An unpriced draft requires a positive approved price before activation.', 422, ['price' => 'Enter a positive approved price before activation.']);
+        }
         $package = TestService::adminPackageUpdate($id, $input);
         Audit::log((int) $user['id'], 'test_package.updated', 'test_packages', $id);
         Response::success($package, 'Test package updated.');

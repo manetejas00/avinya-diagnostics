@@ -343,7 +343,11 @@ class CrmService
             }
         }
         if (!empty($input['package_id'])) {
-            $package = Database::fetchOne('SELECT id FROM test_packages WHERE id = ? AND deleted_at IS NULL', [(int) $input['package_id']]);
+            $package = Database::fetchOne(
+                "SELECT id FROM test_packages WHERE id = ? AND status = 'active'
+                 AND price IS NOT NULL AND report_turnaround_hours IS NOT NULL AND deleted_at IS NULL",
+                [(int) $input['package_id']]
+            );
             if ($package === null) {
                 throw new HttpException('Selected package was not found.', 422, ['package_id' => 'Package not found.']);
             }

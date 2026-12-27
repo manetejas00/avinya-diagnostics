@@ -79,3 +79,20 @@ Initialized 2026-12-24T17:46:55Z.
 
 - Verification complete: `npm run build` passed (existing >500 kB JS chunk advisory remains); `git diff --check` passed; PHP lint passed for every `backend/**/*.php`; task/assignment JSON validated. Searches found no eye-feature route/code/schema strings in `src`, `backend`, `database`, or `dist`, and no pause/resume UI. Browser: homepage heading “Our partners”; all three logos loaded; no pause controls; no horizontal page overflow or console errors; direct `/eye-care` renders the 404 page. Screenshot of partner carousel: `/Users/tejasmane/.cache/opencode/browser-exports/2d482610fcb55f7a243fa764a3e7e82fc5c7f9f486ccdd281f849b270d72110d/9f378374-b9d2-4f23-a0a8-7078591bfa45/0/screenshot.jpg`.
 - No live DB access, migration, cleanup, or deployment. Source migration file was removed at owner request, but actual database migration/table state is unknown.
+
+## 2026-12-27 — Unpublished package draft
+
+- Created `CANCER_COMPREHENSIVE_PACKAGE_DRAFT.md` and manual migration `2026_12_27_017_unpriced_package_drafts.sql` for a neutral internal draft bundle built from existing catalogue codes. Name is “Draft test bundle — clinician review required”; status is `draft`; no package price or turnaround is set; no public exposure/bookability is intended.
+- Candidate codes: PR161, CB071, CB106, PR038, PR131, PR130, CB118, PR148, CB092, CB371, CB235. Package description explicitly says this is not a validated cancer screening or diagnostic package. Separate PAP/PSA and specimen-based biopsy items are documented for clinician review rather than being silently duplicated/included.
+- Admin package UI now supports draft status/blank values; backend validates price/turnaround before non-draft status and protects public/cart/booking/CRM paths from active records missing those fields. QA scenario covers 404 while draft, rejection of null/zero activation, and public visibility only after explicit activation.
+- Verification: build, all PHP lint, QA test JS syntax, workflow JSON and diff check pass. The SQL migration and QA scenario were not executed; no database was inspected or modified. Local API returned 60 tests, not a production catalog confirmation. Clinical approval is still outstanding.
+
+- Independent follow-up reviews resolved the activation-price issue and confirmed public/cart/booking/CRM non-NULL guards. Migration precondition/ledger only records after all 11 active candidate codes are present; header now states one-time/manual and warns against blind re-run. It has not been executed.
+
+## 2026-12-27 — Package 50% markup formula
+
+- Implemented package pricing as sum of selected active tests’ current catalogue prices × 1.5 (50% markup, not 50% margin), rounded to cents. Admin price display is derived/read-only and shows the formula plus live base/price; non-draft saves require valid selected tests, positive calculated price and turnaround. Draft packages remain unpriced.
+- Backend independently calculates and checks submitted price for create/update; mismatches are rejected with a field error. QA cases now cover wrong-price create/update, valid `180 × 1.5 = 270`, and draft activation formula.
+- Verification: `npm run build`, all PHP lint, QA JS syntax, workflow JSON validation, and `git diff --check` passed. Database-backed QA not run. Build retains existing >500 kB chunk warning.
+
+- Final source review follow-up: UI duplicate-price-error issue corrected; turnaround and price errors are associated accessibly; UI labels formula as a preview and states server recalculation/validation. Backend review verified server formula enforcement and partial-update recalculation. QA suite additionally checks metadata-only update and a multi-test sum when another active priced test is available. DB-backed test suite remains unrun.

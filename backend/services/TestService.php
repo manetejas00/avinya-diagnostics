@@ -110,7 +110,8 @@ class TestService
             "SELECT p.id, p.name, p.slug, p.price
              FROM test_package_items tpi
              JOIN test_packages p ON p.id = tpi.package_id
-             WHERE tpi.test_id = ? AND tpi.deleted_at IS NULL AND p.status = 'active' AND p.deleted_at IS NULL",
+              WHERE tpi.test_id = ? AND tpi.deleted_at IS NULL AND p.status = 'active'
+                AND p.price IS NOT NULL AND p.report_turnaround_hours IS NOT NULL AND p.deleted_at IS NULL",
             [$id]
         );
         return $test;
@@ -151,7 +152,7 @@ class TestService
         $packages = Database::fetchAll(
             "SELECT id, name, slug, description, price, report_turnaround_hours, home_collection_available, is_popular
              FROM test_packages
-             WHERE status = 'active' AND deleted_at IS NULL
+              WHERE status = 'active' AND price IS NOT NULL AND report_turnaround_hours IS NOT NULL AND deleted_at IS NULL
              ORDER BY is_popular DESC, name ASC"
         );
         return self::attachPackageItems($packages);
@@ -162,13 +163,15 @@ class TestService
         if (ctype_digit((string) $idOrSlug)) {
             $package = Database::fetchOne(
                 "SELECT id, name, slug, description, price, report_turnaround_hours, home_collection_available, is_popular, status
-                 FROM test_packages WHERE id = ? AND status = 'active' AND deleted_at IS NULL",
+                 FROM test_packages WHERE id = ? AND status = 'active'
+                   AND price IS NOT NULL AND report_turnaround_hours IS NOT NULL AND deleted_at IS NULL",
                 [(int) $idOrSlug]
             );
         } else {
             $package = Database::fetchOne(
                 "SELECT id, name, slug, description, price, report_turnaround_hours, home_collection_available, is_popular, status
-                 FROM test_packages WHERE slug = ? AND status = 'active' AND deleted_at IS NULL",
+                 FROM test_packages WHERE slug = ? AND status = 'active'
+                   AND price IS NOT NULL AND report_turnaround_hours IS NOT NULL AND deleted_at IS NULL",
                 [(string) $idOrSlug]
             );
         }
@@ -599,7 +602,8 @@ class TestService
             $rows = Database::fetchAll(
                 "SELECT id, name, slug, price, report_turnaround_hours, home_collection_available
                  FROM test_packages
-                 WHERE id IN ({$placeholders}) AND status = 'active' AND deleted_at IS NULL",
+                  WHERE id IN ({$placeholders}) AND status = 'active'
+                    AND price IS NOT NULL AND report_turnaround_hours IS NOT NULL AND deleted_at IS NULL",
                 $packageIds
             );
             $foundPackageIds = [];
@@ -721,6 +725,55 @@ class TestService
         }
     }
 
+    private static function assertPackageTestsActive(int $packageId): void
+    {
+        $inactive = Database::fetchOne(
+            "SELECT COUNT(*) AS c
+             FROM test_package_items tpi
+             JOIN tests t ON t.id = tpi.test_id
+             WHERE tpi.package_id = ? AND tpi.deleted_at IS NULL
+               AND (t.status <> 'active' OR t.deleted_at IS NOT NULL)",
+            [$packageId]
+        );
+        if ((int) ($inactive['c'] ?? 0) > 0) {
+            throw new HttpException('Active packages can include only active catalogue tests.', 422, ['test_ids' => 'Remove or activate inactive tests before activating this package.']);
+        }
+    }
+
+    /**
+     * Package price = sum of current included-test prices + 50% markup.
+     * This is deliberately recalculated server-side; a client estimate is not trusted.
+     */
+    public static function calculatePackagePrice(array $testIds): float
+    {
+        $testIds = array_values(array_unique(array_map('intval', $testIds)));
+        if ($testIds === []) {
+            throw new HttpException(
+                'Select at least one priced active test before setting a package price.',
+                422,
+                ['test_ids' => 'Select at least one priced active test.']
+            );
+        }
+
+        $placeholders = implode(',', array_fill(0, count($testIds), '?'));
+        $rows = Database::fetchAll(
+            "SELECT id, price FROM tests
+             WHERE id IN ({$placeholders}) AND status = 'active'
+               AND deleted_at IS NULL AND price > 0",
+            $testIds
+        );
+        if (count($rows) !== count($testIds)) {
+            throw new HttpException(
+                'Every included test must be active and have a positive price.',
+                422,
+                ['test_ids' => 'Remove inactive or unpriced tests before calculating the package price.']
+            );
+        }
+
+        $baseAmount = array_sum(array_map(static fn (array $row): float => (float) $row['price'], $rows));
+        return round($baseAmount * 1.5, 2);
+    }
+
     public static function adminPackageCreate(array $input): array
     {
         $slug = self::slugify((string) ($input['slug'] ?? $input['name'] ?? ''));
@@ -735,6 +788,17 @@ class TestService
         if (!is_array($testIds)) {
             $testIds = [];
         }
+        if (($input['status'] ?? 'active') !== 'draft') {
+            $expectedPrice = self::calculatePackagePrice($testIds);
+            if (abs((float) ($input['price'] ?? 0) - $expectedPrice) >= 0.01) {
+                throw new HttpException(
+                    sprintf('Package price must equal included test prices plus 50%% markup (₹%.2f).', $expectedPrice),
+                    422,
+                    ['price' => sprintf('Required formula result: ₹%.2f (included test price sum × 1.5).', $expectedPrice)]
+                );
+            }
+            $input['price'] = $expectedPrice;
+        }
 
         $id = Database::transaction(function () use ($input, $slug, $testIds): int {
             $packageId = Database::insert(
@@ -744,14 +808,17 @@ class TestService
                     $input['name'],
                     $slug,
                     $input['description'] ?? null,
-                    (float) ($input['price'] ?? 0),
-                    (int) ($input['report_turnaround_hours'] ?? 48),
+                    array_key_exists('price', $input) && $input['price'] !== null && $input['price'] !== '' ? (float) $input['price'] : null,
+                    array_key_exists('report_turnaround_hours', $input) && $input['report_turnaround_hours'] !== null && $input['report_turnaround_hours'] !== '' ? (int) $input['report_turnaround_hours'] : null,
                     !empty($input['home_collection_available']) ? 1 : 0,
                     !empty($input['is_popular']) ? 1 : 0,
                     $input['status'] ?? 'active',
                 ]
             );
             self::syncPackageItems($packageId, $testIds);
+            if (($input['status'] ?? 'active') === 'active') {
+                self::assertPackageTestsActive($packageId);
+            }
             return $packageId;
         });
 
@@ -761,6 +828,24 @@ class TestService
     public static function adminPackageUpdate(int $id, array $input): array
     {
         $package = self::adminPackageFind($id);
+        $testIds = array_key_exists('test_ids', $input) && is_array($input['test_ids'])
+            ? $input['test_ids']
+            : array_map(static fn (array $item): int => (int) $item['id'], $package['items'] ?? []);
+        $resultingStatus = $input['status'] ?? $package['status'];
+        if ($resultingStatus !== 'draft') {
+            $expectedPrice = self::calculatePackagePrice($testIds);
+            if (array_key_exists('price', $input) && $input['price'] !== null && $input['price'] !== ''
+                && abs((float) $input['price'] - $expectedPrice) >= 0.01) {
+                throw new HttpException(
+                    sprintf('Package price must equal included test prices plus 50%% markup (₹%.2f).', $expectedPrice),
+                    422,
+                    ['price' => sprintf('Required formula result: ₹%.2f (included test price sum × 1.5).', $expectedPrice)]
+                );
+            }
+            // Partial metadata edits may derive the current formula server-side;
+            // transitions from draft are still validated as explicit by the controller.
+            $input['price'] = $expectedPrice;
+        }
         $slug = isset($input['slug']) && $input['slug'] !== '' ? self::slugify((string) $input['slug']) : (string) $package['slug'];
         $exists = Database::fetchOne('SELECT id FROM test_packages WHERE slug = ? AND id <> ?', [$slug, $id]);
         if ($exists !== null) {
@@ -776,8 +861,8 @@ class TestService
                     $input['name'] ?? $package['name'],
                     $slug,
                     array_key_exists('description', $input) ? $input['description'] : $package['description'],
-                    (float) ($input['price'] ?? $package['price']),
-                    (int) ($input['report_turnaround_hours'] ?? $package['report_turnaround_hours']),
+                    array_key_exists('price', $input) ? (($input['price'] === null || $input['price'] === '') ? null : (float) $input['price']) : $package['price'],
+                    array_key_exists('report_turnaround_hours', $input) ? (($input['report_turnaround_hours'] === null || $input['report_turnaround_hours'] === '') ? null : (int) $input['report_turnaround_hours']) : $package['report_turnaround_hours'],
                     array_key_exists('home_collection_available', $input) ? (!empty($input['home_collection_available']) ? 1 : 0) : (int) $package['home_collection_available'],
                     array_key_exists('is_popular', $input) ? (!empty($input['is_popular']) ? 1 : 0) : (int) $package['is_popular'],
                     $input['status'] ?? $package['status'],
@@ -786,6 +871,9 @@ class TestService
             );
             if (array_key_exists('test_ids', $input) && is_array($input['test_ids'])) {
                 self::syncPackageItems($id, $input['test_ids']);
+            }
+            if (($input['status'] ?? $package['status']) === 'active') {
+                self::assertPackageTestsActive($id);
             }
         });
 

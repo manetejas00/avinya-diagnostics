@@ -466,7 +466,8 @@ class AppointmentService
             $placeholders = implode(',', array_fill(0, count($packageIds), '?'));
             $packages = Database::fetchAll(
                 "SELECT id, name, NULL AS code, 'Multiple sample types' AS sample_type, price, NULL AS standard_amount, NULL AS discount_percent, report_turnaround_hours, home_collection_available
-                 FROM test_packages WHERE id IN ({$placeholders}) AND status = 'active' AND deleted_at IS NULL",
+                  FROM test_packages WHERE id IN ({$placeholders}) AND status = 'active'
+                    AND price IS NOT NULL AND report_turnaround_hours IS NOT NULL AND deleted_at IS NULL",
                 $packageIds
             );
             if (count($packages) !== count($packageIds)) {

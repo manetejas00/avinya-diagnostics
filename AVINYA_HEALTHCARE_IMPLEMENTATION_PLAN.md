@@ -28,7 +28,7 @@
 ## Phase 3 — Public service pages
 
 - `/cancer-screening` and `/cancer-awareness`: clinician-reviewed education, screening-vs-diagnosis disclaimer, link to current catalogue; no proposed package is published as available without provider/clinical approval.
-- `/health-packages` and `/cancer-screening/packages`: show only currently approved DB packages; no hardcoded suggested pricing or fabricated package composition.
+- `/health-packages` and `/cancer-screening/packages`: show only currently approved DB packages; no hardcoded suggested pricing or fabricated package composition. An internal, unpriced candidate bundle may remain in `draft` status for clinician review only; it is not public or bookable.
 - `/insurance`: publish verified AVC Dhanam content only after its official source and responsible consultant/service scope are confirmed; until then keep an enquiry/info placeholder unpublished or link-only.
 
 ## Phase 4 — Typed enquiries and admin

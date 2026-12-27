@@ -14,7 +14,7 @@ const emptyPackage = {
   slug: '',
   description: '',
   price: '',
-  report_turnaround_hours: 48,
+  report_turnaround_hours: '',
   home_collection_available: true,
   is_popular: false,
   status: 'active',
@@ -40,6 +40,19 @@ export default function AdminPackagesPage() {
   const [deleteError, setDeleteError] = useState('');
   const [deleting, setDeleting] = useState(false);
 
+  const selectedTests = useMemo(
+    () => form.test_ids.map((id) => allTests.find((test) => Number(test.id) === Number(id))).filter(Boolean),
+    [allTests, form.test_ids],
+  );
+  const selectedTestsHaveValidPrices = selectedTests.length === form.test_ids.length
+    && selectedTests.every((test) => test.status === 'active' && Number(test.price) > 0);
+  const packageBaseAmount = selectedTestsHaveValidPrices
+    ? selectedTests.reduce((sum, test) => sum + Number(test.price), 0)
+    : null;
+  const calculatedPackagePrice = packageBaseAmount == null
+    ? null
+    : Math.round(packageBaseAmount * 1.5 * 100) / 100;
+
   const filteredTests = useMemo(() => {
     const q = testSearch.trim().toLowerCase();
     if (!q) return allTests;
@@ -61,8 +74,8 @@ export default function AdminPackagesPage() {
       name: pkg.name,
       slug: pkg.slug,
       description: pkg.description || '',
-      price: pkg.price,
-      report_turnaround_hours: pkg.report_turnaround_hours,
+      price: pkg.status === 'draft' ? '' : (pkg.price ?? ''),
+      report_turnaround_hours: pkg.report_turnaround_hours ?? '',
       home_collection_available: Number(pkg.home_collection_available) === 1,
       is_popular: Number(pkg.is_popular) === 1,
       status: pkg.status,
@@ -76,7 +89,11 @@ export default function AdminPackagesPage() {
 
   const onChange = (e) => {
     const { name, value, type, checked } = e.target;
-    setForm((prev) => ({ ...prev, [name]: type === 'checkbox' ? checked : value }));
+    setForm((prev) => ({
+      ...prev,
+      [name]: type === 'checkbox' ? checked : value,
+      ...(name === 'status' && value === 'draft' ? { price: '' } : {}),
+    }));
     setErrors((prev) => ({ ...prev, [name]: undefined }));
   };
 
@@ -90,12 +107,23 @@ export default function AdminPackagesPage() {
 
   const save = async (e) => {
     e.preventDefault();
+    const isDraft = form.status === 'draft';
+    const activatingDraft = editing?.status === 'draft' && form.status === 'active';
     const errs = {};
     if (!form.name.trim()) errs.name = 'Package name is required.';
-    if (form.price === '' || Number.isNaN(Number(form.price)) || Number(form.price) < 0) errs.price = 'Enter a valid price.';
-    if (!form.report_turnaround_hours || Number(form.report_turnaround_hours) < 1) errs.report_turnaround_hours = 'Enter turnaround hours.';
+    if (!isDraft && (calculatedPackagePrice == null || !Number.isFinite(calculatedPackagePrice) || calculatedPackagePrice <= 0)) {
+      errs.price = 'A package price is required. Select active tests with valid prices to calculate it.';
+      errs.test_ids = 'Select at least one active, priced test.';
+    }
+    if (!isDraft && !selectedTestsHaveValidPrices) {
+      errs.test_ids = 'Every included test must be active and have a positive catalogue price.';
+    }
+    if (!isDraft && (!form.report_turnaround_hours || Number(form.report_turnaround_hours) < 1)) errs.report_turnaround_hours = 'Enter an approved turnaround before activation.';
     setErrors(errs);
     if (Object.keys(errs).length) return;
+    if (activatingDraft && !window.confirm(
+      'Activating this package makes it visible and bookable on public pages. Confirm that test selection, clinical review, positive price, turnaround, preparation, collection, and follow-up details are approved.'
+    )) return;
 
     setSaving(true);
     setFormError('');
@@ -104,8 +132,8 @@ export default function AdminPackagesPage() {
         name: form.name.trim(),
         slug: form.slug.trim() || undefined,
         description: form.description.trim() || undefined,
-        price: Number(form.price),
-        report_turnaround_hours: Number(form.report_turnaround_hours),
+        price: isDraft ? null : calculatedPackagePrice,
+        report_turnaround_hours: form.report_turnaround_hours === '' ? null : Number(form.report_turnaround_hours),
         home_collection_available: form.home_collection_available ? 1 : 0,
         is_popular: form.is_popular ? 1 : 0,
         status: form.status,
@@ -187,8 +215,8 @@ export default function AdminPackagesPage() {
                           {(pkg.items || []).length > 4 && <span className="chip">+{pkg.items.length - 4}</span>}
                         </div>
                       </td>
-                      <td style={{ textAlign: 'right', fontWeight: 700 }}>{formatCurrency(pkg.price)}</td>
-                      <td>~{pkg.report_turnaround_hours}h</td>
+                    <td style={{ textAlign: 'right', fontWeight: 700 }}>{pkg.price == null ? 'Not set' : formatCurrency(pkg.price)}</td>
+                    <td>{pkg.report_turnaround_hours == null ? 'Not set' : `~${pkg.report_turnaround_hours}h`}</td>
                       <td><StatusBadge status={Number(pkg.home_collection_available) === 1 ? 'active' : 'inactive'} label={Number(pkg.home_collection_available) === 1 ? 'Available' : 'Home visit unavailable'} /></td>
                       <td><StatusBadge status={pkg.status} /></td>
                       <td>
@@ -236,20 +264,50 @@ export default function AdminPackagesPage() {
               {errors.slug && <span className="field-error">{errors.slug}</span>}
             </div>
             <div className="field">
-              <label htmlFor="p-price">Price (₹) *</label>
-              <input id="p-price" name="price" type="number" step="0.01" min="0" className={`input ${errors.price ? 'has-error' : ''}`} value={form.price} onChange={onChange} />
-              {errors.price && <span className="field-error">{errors.price}</span>}
+              <label htmlFor="p-price">Package price (₹){form.status !== 'draft' ? ' *' : ''}</label>
+              <input
+                id="p-price"
+                name="price"
+                type="number"
+                step="0.01"
+                min="0.01"
+                className={`input ${errors.price ? 'has-error' : ''}`}
+                value={form.status === 'draft' ? '' : (calculatedPackagePrice ?? '')}
+                readOnly
+                aria-readonly="true"
+                aria-invalid={Boolean(errors.price)}
+                aria-describedby={errors.price ? 'p-price-error' : 'p-price-formula'}
+              />
+              <span id="p-price-formula" className="small-muted">
+                Preview formula: sum of included active test prices × 1.5 (50% markup). The server recalculates and validates this before saving.
+                {packageBaseAmount == null
+                  ? ' Select active tests with valid prices to calculate.'
+                  : ` ${formatCurrency(packageBaseAmount)} × 1.5 = ${formatCurrency(calculatedPackagePrice)}.`}
+              </span>
+              {errors.price && <span id="p-price-error" className="field-error">{errors.price}</span>}
             </div>
             <div className="field">
-              <label htmlFor="p-tat">Report turnaround (hours) *</label>
-              <input id="p-tat" name="report_turnaround_hours" type="number" min="1" max="720" className={`input ${errors.report_turnaround_hours ? 'has-error' : ''}`} value={form.report_turnaround_hours} onChange={onChange} />
-              {errors.report_turnaround_hours && <span className="field-error">{errors.report_turnaround_hours}</span>}
+              <label htmlFor="p-tat">Report turnaround (hours){form.status !== 'draft' ? ' *' : ''}</label>
+              <input
+                id="p-tat"
+                name="report_turnaround_hours"
+                type="number"
+                min="1"
+                max="720"
+                className={`input ${errors.report_turnaround_hours ? 'has-error' : ''}`}
+                value={form.report_turnaround_hours}
+                onChange={onChange}
+                aria-invalid={Boolean(errors.report_turnaround_hours)}
+                aria-describedby={errors.report_turnaround_hours ? 'p-tat-error' : undefined}
+              />
+              {errors.report_turnaround_hours && <span id="p-tat-error" className="field-error">{errors.report_turnaround_hours}</span>}
             </div>
             <div className="field">
               <label htmlFor="p-status">Status</label>
               <select id="p-status" name="status" className="select" value={form.status} onChange={onChange}>
                 <option value="active">Active</option>
                 <option value="inactive">Inactive</option>
+                <option value="draft">Draft — not public</option>
               </select>
             </div>
             <div className="field span-2">
@@ -267,11 +325,16 @@ export default function AdminPackagesPage() {
               </label>
             </div>
           </div>
+          {form.status === 'draft' && (
+            <div className="alert alert-info" role="note">
+              Draft packages are hidden from public pages. Leave unapproved price and turnaround blank; replace this internal description and review all included tests and claims before activation.
+            </div>
+          )}
 
           <div className="form-section-title" style={{ marginTop: '0.8rem' }}>
             Included tests ({form.test_ids.length} selected)
           </div>
-          {errors.test_ids && <div className="alert alert-error">{errors.test_ids}</div>}
+          {errors.test_ids && <div className="alert alert-error" role="alert">{errors.test_ids}</div>}
           <div className="search-box mb-2">
             <Search size={16} />
             <input className="input" type="search" placeholder="Filter tests…" value={testSearch} onChange={(e) => setTestSearch(e.target.value)} />

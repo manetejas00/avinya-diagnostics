@@ -2,7 +2,7 @@
   "schema_version": 1,
   "project": "multi-agent-website-organization",
   "created_at": "2026-12-24T17:46:55Z",
-  "updated_at": "2026-12-27T18:35:00Z",
+  "updated_at": "2026-12-27T20:18:00Z",
   "owner": "website-cto",
   "tasks": [
     {
@@ -705,6 +705,69 @@
       ],
       "acceptance_criteria": "Balanced logo cards, aligned logos/captions, smoother 46-second loop, usable focus/pause, mobile/reduced-motion static scroll fallback, identical duplicated loop and no overflow, neutral external-site wording. Assets sourced from official site pages; do not call them partners or imply endorsement.",
       "evidence": "Owner authorized partner identification; heading is “Our partners”; no pause control. Browser verifies all three logos load, partner links are correct, no horizontal document overflow, and there are zero console errors. `/eye-care` returns the app 404 page. `npm run build`, `git diff --check`, all backend PHP lint, and workflow JSON validation pass. Built dist grep shows no eye-feature strings. No DB access/change or deployment; DB state unknown. Asset-specific logo reuse terms remain unverified."
+    },
+    {
+      "id": "CANCER-PACKAGE-DRAFT-01",
+      "title": "Create an unpublished, unpriced test-bundle draft from existing catalogue",
+      "department": "27 Industry Experts + 09 Backend + 07 Frontend + 22 QA",
+      "assigned_agent": "website-cto",
+      "reviewing_agent": "healthcare-website-specialist; backend-code-reviewer; frontend-code-reviewer",
+      "status": "IMPLEMENTED — draft source/migration ready; DB record not created",
+      "acceptance_criteria": "Draft package built only from current catalogue codes; package status draft; price and turnaround NULL; public package APIs/cart/booking reject or omit missing-priced drafts; activation requires explicit positive price and turnaround; no cancer-screening/diagnosis claims; never activate or apply migration without clinician and operational approval.",
+      "files": [
+        "CANCER_COMPREHENSIVE_PACKAGE_DRAFT.md",
+        "database/schema.sql",
+        "database/migrations/2026_12_27_017_unpriced_package_drafts.sql",
+        "backend/controllers/AdminTestController.php",
+        "backend/services/TestService.php",
+        "backend/services/AppointmentService.php",
+        "backend/services/CrmService.php",
+        "src/pages/admin/AdminPackagesPage.jsx",
+        "src/components/common/StatusBadge.jsx",
+        "tests/qa/suite-admin.mjs",
+        "AVINYA_HEALTHCARE_IMPLEMENTATION_PLAN.md"
+      ],
+      "evidence": "Local public API returned 60 test entries. Candidate codes: PR161, CB071, CB106, PR038, PR131, PR130, CB118, PR148, CB092, CB371, CB235. The migration creates a draft with NULL price and turnaround, requires all 11 codes active/non-deleted, and only records itself when all 11 items exist. Backend reviewers verified non-NULL guards on public/detail/cart/booking/CRM and positive-price activation guard. Healthcare reviewer advised neutral draft wording; no clinical approval. `npm run build`, PHP lint, QA JS syntax, workflow JSON and diff check pass. Migration/QA scenario not executed and no DB changed.",
+      "remaining_risk": "Package is not yet present in a database. Clinical review of the exact candidate bundle and operational approval are outstanding. Migration DDL is one-time/manual; do not run blindly or against production."
+    },
+    {
+      "id": "PKG-MARKUP-01",
+      "title": "Calculate and validate package price using included-test sum plus 50% markup",
+      "parent_requirement": "Owner request: package price is included test price sum plus 50% markup; show the formula and require/validate package price.",
+      "department": "07 Frontend + 09 Backend + 22 QA",
+      "assigned_agent": "website-cto",
+      "reviewing_agent": "frontend-code-reviewer; backend-code-reviewer",
+      "priority": "High",
+      "dependencies": [
+        "Existing draft/unpriced package flow",
+        "Catalogue test prices"
+      ],
+      "status": "IMPLEMENTED — source/build checks pass; QA DB not run",
+      "deliverables": [
+        "Admin live formula and calculated price preview",
+        "Server-side formula verification and price validation",
+        "QA coverage for correct/mismatched package price and draft activation",
+        "Draft package notes updated"
+      ],
+      "acceptance_criteria": "For non-drafts package price is required, positive, and equals sum of included active tests current catalogue prices × 1.5, rounded to cents. Drafts remain unpriced. UI visibly explains formula and updates estimate as included tests change. Backend does not trust client-calculated price.",
+      "assigned_files": [
+        "src/pages/admin/AdminPackagesPage.jsx",
+        "backend/controllers/AdminTestController.php",
+        "backend/services/TestService.php",
+        "tests/qa/suite-admin.mjs",
+        "CANCER_COMPREHENSIVE_PACKAGE_DRAFT.md"
+      ],
+      "verification_evidence": "UI reviewer follow-up verified live formula, derived readonly price, required validation, draft clearing, accessible price/turnaround errors and explicit server-authoritative preview wording. Backend reviewer verified server-side sum × 1.5 calculation, active/positive-priced test requirement, price mismatch rejection, draft NULL behavior, and partial update recomputation. QA cases now cover mismatch create/update, single-test formula, optional multi-test formula, metadata-only update, and draft activation. npm run build, all PHP lint, QA JS syntax, workflow JSON and diff checks pass. Database-backed QA not run.",
+      "identified_problems": [
+        "Initial UI/API accepted arbitrary non-draft package prices; resolved.",
+        "Initial UI rendered duplicate price error; resolved after independent review."
+      ],
+      "corrective_actions": [
+        "Server-authoritative package formula validation",
+        "Accessible formula preview and field errors",
+        "Expanded QA regression scenarios"
+      ],
+      "final_approval_status": "Source implementation approved; database-backed QA remains unexecuted."
     }
   ]
 }

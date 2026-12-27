@@ -54,7 +54,7 @@ export function badgeVariant(type, status) {
     return 'neutral';
   }
   if (s === 'active' || s === 'completed' || s === 'received') return 'success';
-  if (s === 'inactive' || s === 'pending') return 'neutral';
+  if (s === 'inactive' || s === 'pending' || s === 'draft') return 'neutral';
   return 'teal';
 }
 
