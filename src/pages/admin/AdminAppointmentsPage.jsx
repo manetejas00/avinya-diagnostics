@@ -38,7 +38,8 @@ export default function AdminAppointmentsPage() {
   });
 
   const setParam = (key, value) => {
-    const next = new URLSearchParams(searchParams);
+    // Read the live URL so rapid filter changes never rebuild from a stale render closure.
+    const next = new URLSearchParams(window.location.search);
     if (value) next.set(key, value);
     else next.delete(key);
     if (key !== 'page') next.delete('page');
@@ -205,7 +206,7 @@ export default function AdminAppointmentsPage() {
           <Pagination
             pagination={data.pagination}
             onPageChange={(p) => {
-              const next = new URLSearchParams(searchParams);
+              const next = new URLSearchParams(window.location.search);
               next.set('page', String(p));
               setSearchParams(next, { replace: true });
             }}

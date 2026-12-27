@@ -1,5 +1,8 @@
 # Production QA Report — Avinya Diagnostics
 
+> **Update (2026-12-27):** Additional local end-to-end QA and payment-simulation validation was executed after this report. Current release evidence is in `QA_EXECUTION_REPORT.md`, `QA_TEST_CASES.md`, `BUG_REPORT.md`, and `PRODUCTION_READINESS_REPORT.md`. Keep `PAYMENT_MODE=disabled` in production (simulation is QA-only and production-guarded).
+
+
 **Date:** Sat Dec 26 2026
 **Target URL:** https://diagnostics.avinyacarefoundation.org
 **Status:** Website deployed; limited production smoke checks passed. Full transactional QA and operational readiness remain pending.

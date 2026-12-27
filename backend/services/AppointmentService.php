@@ -25,18 +25,12 @@ class AppointmentService
             'address_state' => 'max:100',
             'address_pincode' => 'max:6',
             'special_instructions' => 'max:1000',
-            'payment_method' => 'required|in:cash,online,pay_at_lab',
+            'payment_method' => 'required|in:' . implode(',', array_keys(Constants::PAYMENT_METHODS)),
         ]);
 
-        // The online method is a development-only simulation. Never allow it
-        // to mark a production booking as paid without a verified gateway.
-        if (config('app.env') === 'production' && ($input['payment_method'] ?? null) === 'online') {
-            throw new HttpException(
-                'Online payment is not available yet. Please choose payment at the laboratory.',
-                422,
-                ['payment_method' => 'Online payment is not available yet.']
-            );
-        }
+        // Card / online methods require the temporary QA simulation mode and are
+        // rejected unless PAYMENT_MODE=simulation is effective for this environment.
+        PaymentService::validatePaymentMethod((string) ($input['payment_method'] ?? ''));
 
         $testIds = $input['test_ids'] ?? [];
         $packageIds = $input['package_ids'] ?? [];
@@ -217,10 +211,8 @@ class AppointmentService
             throw new HttpException('Home sample collection is currently unavailable.', 422, ['collection_method' => 'Home collection is currently unavailable.']);
         }
 
-        $paymentStatus = $paymentMethod === 'online' ? 'paid' : 'pending';
-
         $appointmentId = Database::transaction(function () use (
-            $patient, $date, $slotId, $method, $address, $addressText, $instructions, $paymentMethod, $paymentStatus,
+            $patient, $date, $slotId, $method, $address, $addressText, $instructions, $paymentMethod,
             $items, $total, $collectionFee, $sampleTypeSummary, $expectedReportAt, $actor
         ): int {
             // Lock the slot row so concurrent bookings cannot oversubscribe it.
@@ -268,6 +260,10 @@ class AppointmentService
             $ref = self::generateRef();
             $now = date('Y-m-d H:i:s');
 
+            // Centralised payment outcome: in QA simulation mode every method is
+            // recorded as paid (simulated); otherwise payments stay pending.
+            $payment = PaymentService::resolveBookingPayment($paymentMethod, $total, $ref);
+
             $appointmentId = Database::insert(
                 'INSERT INTO appointments (
                     appointment_ref, patient_id, contact_name, contact_mobile, alternate_mobile,
@@ -298,8 +294,8 @@ class AppointmentService
                     $address['latitude'],
                     $address['longitude'],
                     $instructions !== '' ? $instructions : null,
-                    $paymentMethod,
-                    $paymentStatus,
+                    $payment['method'],
+                    $payment['status'],
                     'booking_confirmed',
                     $total,
                     $collectionFee,
@@ -384,30 +380,25 @@ class AppointmentService
                     $invoiceSubtotal,
                     $invoiceDiscount,
                     $invoiceTotal,
-                    $paymentStatus,
+                    $payment['status'],
                     $now,
                     $now,
                     $now,
                 ]
             );
 
-            Database::execute(
-                'INSERT INTO payments (appointment_id, invoice_id, amount, method, status, reference, notes, paid_at, recorded_by_user_id, created_at, updated_at)
-                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
-                [
-                    $appointmentId,
-                    $invoiceId,
-                    $total,
-                    $paymentMethod,
-                    $paymentStatus,
-                    $paymentMethod === 'online' ? 'SIM-' . $ref : null,
-                    $paymentMethod === 'online' ? 'Simulated online payment (demo)' : 'Payment pending',
-                    $paymentStatus === 'paid' ? $now : null,
-                    (int) $actor['id'],
-                    $now,
-                    $now,
-                ]
-            );
+            PaymentService::createPaymentRecord([
+                'appointment_id' => $appointmentId,
+                'invoice_id' => $invoiceId,
+                'amount' => $payment['amount'],
+                'method' => $payment['method'],
+                'status' => $payment['status'],
+                'reference' => $payment['reference'],
+                'notes' => $payment['notes'],
+                'paid_at' => $payment['paid_at'],
+                'recorded_by_user_id' => (int) $actor['id'],
+                'created_at' => $now,
+            ]);
 
             Database::execute(
                 'INSERT INTO reports (appointment_id, patient_id, report_number, status, created_at, updated_at)
@@ -437,7 +428,9 @@ class AppointmentService
                 'collection_method' => $method,
                 'total_amount' => $total,
                 'collection_fee' => $collectionFee,
-                'payment_method' => $paymentMethod,
+                'payment_method' => $payment['method'],
+                'payment_status' => $payment['status'],
+                'payment_simulated' => $payment['simulated'],
             ]);
 
             return $appointmentId;

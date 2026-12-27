@@ -34,7 +34,9 @@ export default function TestsPage() {
   });
 
   const setParam = (key, value) => {
-    const next = new URLSearchParams(searchParams);
+    // Read the live URL rather than the render closure so a filter change immediately after
+    // "Clear filters" cannot re-introduce the previous search/category params.
+    const next = new URLSearchParams(window.location.search);
     if (value) next.set(key, value);
     else next.delete(key);
     if (key !== 'page') next.delete('page');

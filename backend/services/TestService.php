@@ -373,8 +373,6 @@ class TestService
         $computeInput['existing_selling'] = $existing['price'] ?? null;
         if ($sellingProvided !== null && $sellingProvided !== '') {
             $computeInput['selling_amount'] = $sellingProvided;
-        } elseif ($existing === null) {
-            $computeInput['selling_amount'] = 0;
         }
         return $computeInput;
     }

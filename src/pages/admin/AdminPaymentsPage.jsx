@@ -56,7 +56,8 @@ export default function AdminPaymentsPage() {
   };
 
   const setParam = (key, value) => {
-    const next = new URLSearchParams(searchParams);
+    // Read the live URL so rapid filter changes never rebuild from a stale render closure.
+    const next = new URLSearchParams(window.location.search);
     if (value) next.set(key, value);
     else next.delete(key);
     if (key !== 'page') next.delete('page');
@@ -215,7 +216,7 @@ export default function AdminPaymentsPage() {
               <Pagination
                 pagination={payData.pagination}
                 onPageChange={(p) => {
-                  const next = new URLSearchParams(searchParams);
+                  const next = new URLSearchParams(window.location.search);
                   next.set('page', String(p));
                   setSearchParams(next, { replace: true });
                 }}
@@ -304,7 +305,7 @@ export default function AdminPaymentsPage() {
               <Pagination
                 pagination={invData.pagination}
                 onPageChange={(p) => {
-                  const next = new URLSearchParams(searchParams);
+                  const next = new URLSearchParams(window.location.search);
                   next.set('page', String(p));
                   next.set('tab', 'invoices');
                   setSearchParams(next, { replace: true });
@@ -343,8 +344,15 @@ export default function AdminPaymentsPage() {
               <div className="field">
                 <label htmlFor="ap-method">Method</label>
                 <select id="ap-method" className="select" value={payForm.method} onChange={(e) => setPayForm((p) => ({ ...p, method: e.target.value }))}>
-                  <option value="cash">Cash</option>
-                  <option value="pay_at_lab">Pay at Lab</option>
+                  {(meta?.payment_methods || [
+                    { value: 'cod', label: 'Cash on Delivery (COD)' },
+                    { value: 'card', label: 'Card Payment' },
+                    { value: 'online', label: 'Pay Now / Online Payment' },
+                    { value: 'cash', label: 'Cash' },
+                    { value: 'pay_at_lab', label: 'Pay at Lab' },
+                  ]).map((m) => (
+                    <option key={m.value} value={m.value}>{m.label}</option>
+                  ))}
                 </select>
               </div>
               <div className="field">
@@ -365,7 +373,11 @@ export default function AdminPaymentsPage() {
                 <textarea id="ap-notes" className="textarea" value={payForm.notes} onChange={(e) => setPayForm((p) => ({ ...p, notes: e.target.value }))} maxLength={255} />
               </div>
             </div>
-            <p className="small-muted">Simulated payment workflow — updating the status also updates the appointment and invoice.</p>
+            <p className="small-muted">
+              {meta?.payment_simulation
+                ? 'Payment simulation mode is active for QA (PAYMENT_MODE=simulation). Updated status also updates the appointment and invoice.'
+                : 'No live payment gateway is connected — updating the status also updates the appointment and invoice.'}
+            </p>
           </form>
         )}
       </Modal>

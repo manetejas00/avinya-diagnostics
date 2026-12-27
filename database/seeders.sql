@@ -620,4 +620,5 @@ INSERT IGNORE INTO schema_migrations (filename) VALUES
 ('2026_12_25_006_single_lab_removal.sql'),
 ('2026_12_25_008_test_import.sql'),
 ('2026_12_26_009_test_details.sql'),
-('2026_12_26_012_soft_delete_remaining_modules.sql');
+('2026_12_26_012_soft_delete_remaining_modules.sql'),
+('2026_12_27_014_payment_simulation.sql');

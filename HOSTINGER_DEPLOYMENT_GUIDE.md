@@ -253,6 +253,8 @@ Before starting the deployment, verify the following:
      - `DB_PASS=[strong password]`
      - `STORAGE_PATH=/home/<username>/storage`
      - `CORS_ALLOWED_ORIGINS=https://diagnostics.avinyacarefoundation.org`
+PAYMENT_MODE=disabled
+PAYMENT_SIMULATION_ALLOW_IN_PRODUCTION=false
      - `TOKEN_TTL_DAYS=7`
      - `MAX_REPORT_UPLOAD_BYTES=5242880`
      - `MAX_IMPORT_UPLOAD_BYTES=5242880`

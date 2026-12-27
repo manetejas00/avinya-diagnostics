@@ -1030,8 +1030,15 @@ export default function AdminAppointmentDetailPage() {
               <div className="field">
                 <label htmlFor="pm-method">Payment method</label>
                 <select id="pm-method" className="select" value={payForm.method} onChange={(e) => setPayForm((prev) => ({ ...prev, method: e.target.value }))}>
-                  <option value="cash">Cash</option>
-                  <option value="pay_at_lab">Pay at Lab</option>
+                  {(meta?.payment_methods || [
+                    { value: 'cod', label: 'Cash on Delivery (COD)' },
+                    { value: 'card', label: 'Card Payment' },
+                    { value: 'online', label: 'Pay Now / Online Payment' },
+                    { value: 'cash', label: 'Cash' },
+                    { value: 'pay_at_lab', label: 'Pay at Lab' },
+                  ]).map((m) => (
+                    <option key={m.value} value={m.value}>{m.label}</option>
+                  ))}
                 </select>
               </div>
               <div className="field">
@@ -1053,7 +1060,9 @@ export default function AdminAppointmentDetailPage() {
               </div>
             </div>
             <p className="small-muted">
-              No online payment gateway is connected. Staff should mark a payment as paid only after verifying receipt; the appointment and invoice will update too.
+              {meta?.payment_simulation
+                ? 'Payment simulation mode is active for QA: card/online/COD methods are recorded as simulated paid payments (PAYMENT_MODE=simulation). No real gateway is contacted.'
+                : 'No online payment gateway is connected. Staff should mark a payment as paid only after verifying receipt; the appointment and invoice will update too.'}
             </p>
           </form>
         )}

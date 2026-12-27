@@ -173,7 +173,7 @@ All return `401` unauthenticated, `403` for non-patient roles, `404` when the re
   "collection_method": "home_collection",
   "collection_address": "House/flat, street, city, state, pincode",
   "special_instructions": "Optional",
-  "payment_method": "online",
+  "payment_method": "cod",
   "test_ids": [1, 2],
   "package_ids": [1]
 }
@@ -291,7 +291,7 @@ All report actions are audited (`report.uploaded`, `report.verified`, `report.pu
 | Method | Path | Permission | Description |
 |---|---|---|---|
 | GET | `/admin/payments` | payments.view | Paginated; query `search`, `status`, `method`, `date_from`, `date_to`, `page`, `per_page` |
-| PUT | `/admin/payments/{id}` | payments.manage | Body: `amount`, `method` (`cash|online|pay_at_lab`), `status` (`pending|paid|refunded`), optional `reference`, `notes`. Refunded payments cannot be re-paid. Syncs appointment payment method/status + invoice status; sets `paid_at`; notifies patient on status change; audited. |
+| PUT | `/admin/payments/{id}` | payments.manage | Body: `amount`, `method` (`cod|card|online|cash|pay_at_lab`), `status` (`pending|paid|refunded`), optional `reference`, `notes`. Refunded payments cannot be re-paid. `card`/`online` updates are accepted only when `PAYMENT_MODE=simulation` (QA); `cod` is always a valid method. Syncs appointment payment method/status + invoice status; sets `paid_at`; notifies patient on status change; audited. |
 | GET | `/admin/invoices` | payments.view | Paginated; query `search`, `status`, `page`, `per_page` |
 | GET | `/admin/invoices/{id}` | payments.view | Invoice sheet with items + payments |
 
@@ -363,7 +363,7 @@ Requires staff authentication. `crm.view` grants read access; `crm.manage` grant
 - **Sample collection:** `assigned`, `pending`, `collected`, `not_collected`, `rescheduled`, `received_at_lab`
 - **Laboratory sample:** `pending`, `received`, `processing`, `quality_check`, `completed`
 - **Report:** `pending`, `uploaded`, `verified`, `published`, `delivered`
-- **Payment:** methods `cash`, `online`, `pay_at_lab`; statuses `pending`, `paid`, `refunded`
+- **Payment:** methods `cod`, `card`, `online`, `cash` (legacy), `pay_at_lab` (legacy); statuses `pending`, `paid`, `refunded`. In the current QA simulation mode (`PAYMENT_MODE=simulation`, non-production by default) COD/Card/Pay Now bookings are recorded as `paid` with a `SIM-...` reference and a `SIMULATED ... QA only` note (no real money/gateway). In `disabled` mode (default/production-safe), `card`/`online` are rejected and COD/cash/pay-at-lab remain `pending` until recorded by staff. No live payment gateway is integrated.
 - **Collection method:** `home_collection`
 
 ---
@@ -379,7 +379,7 @@ Requires staff authentication. `crm.view` grants read access; `crm.manage` grant
 - Authorization enforced in PHP on every protected route (role + permission + resource ownership); collection staff scoping enforced in queries and services.
 - Audit logging for sensitive actions; generic production errors (`APP_DEBUG=false`); logs stored server-side.
 - CORS only enabled for configured dev origins; production is same-origin (no cross-origin requirement).
-- No live payment integration or credentials; online payment is explicitly simulated and labelled as such in the UI and seed data.
+- No live payment gateway integration or credentials. Temporary QA simulation (`PAYMENT_MODE=simulation`) can mark COD/Card/Pay Now as paid with a `SIM-` reference and explicit SIMULATED note; it is disabled by default and blocked in production unless `PAYMENT_SIMULATION_ALLOW_IN_PRODUCTION=true` is explicitly set. Real money is never collected by this application.
 
 ---
 

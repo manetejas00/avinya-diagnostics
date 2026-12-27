@@ -31,3 +31,8 @@ Thumbs.db
 __pycache__/
 *.pyc
 backups/
+
+# Local QA run outputs (screenshots, raw JSON results, debug logs)
+tests/qa/artifacts/
+tests/qa/results/
+

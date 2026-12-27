@@ -25,13 +25,13 @@ No Docker, Redis, Node server process, or VPS is required in production. React i
 
 - **Public website:** Home, About Us, Our Services, Individual Lab Tests (search/filter/pagination), Test Packages + details, Book Appointment, Home Sample Collection, Appointment Tracking, Contact Us (working form), FAQs, Login, Patient Registration.
 - **Patient dashboard:** profile management, family members, booking wizard (tests/packages → date/time slot/collection method → payment/review), booking history, live appointment tracker, sample status, reports (PDF download), invoices (printable), notifications.
-- **Appointment booking & tracking:** unique `TPL-YYYY-000001` references, test center selection at booking, per-center slot capacity and daily capacity enforcement, duplicate-booking prevention, 11 appointment statuses with visual progress tracker, 10-stage forward flow and status history.
+- **Appointment booking & tracking:** unique `TPL-YYYY-000001` references, per-booking slot/daily capacity enforcement and blocked-date handling, duplicate-booking prevention, 11 appointment statuses with visual progress tracker, 10-stage forward flow and status history.
 - **Laboratory admin dashboard:** live MySQL statistics, charts (daily/weekly/monthly bookings, popular tests, status distribution, revenue overview), role-scoped dashboard for collection staff.
-- **Appointment management:** search/filter (including test center), manual booking (existing or new patient), edit/reschedule, reassign center (Admin/CRM), cancel, assign collection staff, update status, printable receipt, CSV export (center-scoped for Test Center accounts).
+- **Appointment management:** search/filter, manual booking (existing or new patient), edit/reschedule, cancel, assign collection staff, update status, printable receipt, CSV export.
 - **Test management:** tests, categories, packages, prices, sample types, preparation instructions, turnaround time, home collection flag, active/inactive.
 - **Sample collection management:** assignment, collection schedule, six collection statuses, sample reference (`SMP-YYYY-000001`), sample tracking history, laboratory sample processing statuses.
 - **Report management:** PDF upload (validated MIME/size), version history, verify → publish → deliver workflow, secure authenticated downloads.
-- **Payment & invoice management:** simulated Cash / Online Payment / Pay at Lab, pending/paid/refunded, invoice records, printable invoices. No live payment credentials.
+- **Payment & invoice management:** configurable payment modes (no live gateway). `PAYMENT_MODE=disabled` (default/production-safe): Card/Pay Now are unavailable, COD/Pay-at-lab/cash bookings stay pending until recorded by staff. `PAYMENT_MODE=simulation` (QA only, blocked in production unless explicitly allowed): **COD, Card and Pay Now/Online** are simulated as successful — appointment/payment marked `paid` with a `SIM-...` reference and a clear "SIMULATED ... QA only" note. No card details collected, no gateway redirect, no real money moves. Invoice records are printable; statuses pending/paid/refunded.
 - **CRM:** lead pipeline (`new` → `contacted` → `follow_up` → `qualified` → `appointment_booked` → `converted` / `lost`), website contact form auto-creates leads, lead assignment & priority, follow-up scheduling and tasks, interaction logging (call/email/SMS/meeting/note), conversion to patient records, appointment linking, CRM dashboard (conversion rate, pipeline value, sources, overdue follow-ups, monthly leads).
 - **Test centers & role scoping:** multiple test centers are managed by the Admin/Super Admin. Each appointment belongs to one test center; Test Center accounts only see and manage appointments (and exports) for their own center, while Admin and Super Admin see every center. Attempts to open or change another center's appointment return `404`/are prevented. Test Center accounts can create appointments only for their own center and cannot move appointments between centers.
 - **RBAC:** **User (patient)** — books test appointments and views own records; **CRM** — CRM leads, front-desk bookings, patients, payments and contact enquiries; **Admin** — manages all laboratory data, test centers, staff, appointments, reports, settings and sees all entries + audit logs; **Test Center** — manages appointments for its own center only (no logs); **Super Admin** — everything everywhere including all entries and logs; plus operational roles **Lab Technician** and **Sample Collection Staff** for sample/report workflow. Audit logs (`audit.view`) are granted only to Admin and Super Admin. Enforced in PHP controllers/services (not only in UI).
@@ -144,14 +144,13 @@ All records and accounts below are **fictional and for development/QA only**. Do
 | Role | Email | Password |
 |---|---|---|
 | Super Admin | `superadmin@demo.avinya.test` | `Demo@1234` |
-| Admin | `labadmin@demo.avinya.test` | `Demo@1234` |
-| CRM (x2) | `reception1@demo.avinya.test`, `reception2@demo.avinya.test` | `Demo@1234` |
-| Test Center (x3) | `center1@demo.avinya.test`, `center2@demo.avinya.test`, `center3@demo.avinya.test` | `Demo@1234` |
+| Lab Admin | `labadmin@demo.avinya.test` | `Demo@1234` |
+| CRM / Front Desk (x2) | `reception1@demo.avinya.test`, `reception2@demo.avinya.test` | `Demo@1234` |
 | Lab Technician (x3) | `tech1@demo.avinya.test` … `tech3@demo.avinya.test` | `Demo@1234` |
 | Sample Collection Staff (x5) | `collector1@demo.avinya.test` … `collector5@demo.avinya.test` | `Demo@1234` |
 | Patient / User (x20) | `patient1@demo.avinya.test` … `patient20@demo.avinya.test` | `Demo@1234` |
 
-Seeded data includes 5 categories, 10 tests, 5 packages, 6 time slots, 3 fictional test centers (North/Central/South), 35 users, 20 patients, 30 fictional appointments distributed across the centers with status history, sample collections, reports, invoices, simulated payments, and 12 fictional CRM leads with 25 follow-up/activity records.
+Seeded data includes categories, tests, packages, time slots, staff/patient accounts, appointments with status history, sample collections, reports, invoices, payments, and CRM demo records. See `database/seeders.sql` for the current seeded set.
 
 ## Production build
 
@@ -176,12 +175,33 @@ Hostinger staging deploy: `deploy/deploy-hostinger-staging.sh` uploads the relea
 - **Brand palette (from the logo):** orange `#f26b0f`, blue `#0b4ea2`, green `#3a9d32`, navy `#0b1c3f`, with warm off-white surfaces. These drive the CSS design tokens, page gradients, buttons, badges, charts and print templates.
 - Laboratory address/email are intentionally blank until confirmed by the business; admins can configure them in **Settings & Slots**, and blank values are hidden publicly.
 
+## QA, testing & payment simulation (local)
+
+```bash
+# Full API/DB/security/performance suite (requires PHP API + MySQL running locally)
+node tests/qa/run-all.mjs
+
+# Browser end-to-end suite (Playwright + Chromium; requires Vite + PHP API running)
+QA_RUN_ID=LOCALBRW node tests/qa/browser-e2e.mjs
+
+# Frontend production build
+npm run build
+```
+
+- QA scripts: `tests/qa/` (dependency-free Node ESM API suites + Playwright browser E2E). Raw run outputs are written to `tests/qa/results/` and `tests/qa/artifacts/` (gitignored).
+- Payment simulation: set `PAYMENT_MODE=simulation` in `.env` for local/QA. COD, Card and Pay Now/Online are recorded as **PAID** with a `SIM-...` reference and a `SIMULATED ... QA only` note — no gateway, no card capture, no real money. Default is `disabled`; production ignores simulation unless `PAYMENT_SIMULATION_ALLOW_IN_PRODUCTION=true` is explicitly set.
+- See [`PAYMENT_SIMULATION_DOCUMENTATION.md`](./PAYMENT_SIMULATION_DOCUMENTATION.md), [`QA_EXECUTION_REPORT.md`](./QA_EXECUTION_REPORT.md), [`QA_TEST_CASES.md`](./QA_TEST_CASES.md), [`BUG_REPORT.md`](./BUG_REPORT.md), [`PRODUCTION_READINESS_REPORT.md`](./PRODUCTION_READINESS_REPORT.md), and [`DOCUMENTATION_AUDIT_REPORT.md`](./DOCUMENTATION_AUDIT_REPORT.md).
+
 ## Documentation index
 
 - [`PROJECT_AUDIT.md`](./PROJECT_AUDIT.md) — audit of the original doctor project and transformation decisions
 - [`API_DOCUMENTATION.md`](./API_DOCUMENTATION.md) — REST API reference and business rules
 - [`HOSTINGER_DEPLOYMENT.md`](./HOSTINGER_DEPLOYMENT.md) — Hostinger shared hosting guide
 - [`QA_REPORT.md`](./QA_REPORT.md) — testing evidence, fixes and known limitations
+- [`QA_AUDIT_REPORT.md`](./QA_AUDIT_REPORT.md) — end-to-end QA audit (phase 1)
+- [`PAYMENT_SIMULATION_DOCUMENTATION.md`](./PAYMENT_SIMULATION_DOCUMENTATION.md) — payment simulation design, config, and disable/rollback
+- [`QA_EXECUTION_REPORT.md`](./QA_EXECUTION_REPORT.md) — executed QA evidence and metrics
+- [`PRODUCTION_READINESS_REPORT.md`](./PRODUCTION_READINESS_REPORT.md) — release readiness and residual risks
 
 ## License & attribution
 

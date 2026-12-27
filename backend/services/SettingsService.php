@@ -301,7 +301,7 @@ class SettingsService
     public static function slotAvailability(string $date): array
     {
         $date = trim($date);
-        if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $date) || date('Y-m-d', strtotime($date)) !== $date) {
+        if (!preg_match('/^(\d{4})-(\d{2})-(\d{2})$/', $date, $parts) || !checkdate((int) $parts[2], (int) $parts[3], (int) $parts[1])) {
             throw new HttpException('Please provide a valid date (YYYY-MM-DD).', 422, ['date' => 'Invalid date.']);
         }
 

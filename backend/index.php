@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 require __DIR__ . '/config/bootstrap.php';
 
+// Do not advertise the PHP runtime version in responses (defence in depth).
+header_remove('X-Powered-By');
+
 // CORS preflight
 $origin = $_SERVER['HTTP_ORIGIN'] ?? '';
 if (Cors::isAllowed($origin)) {

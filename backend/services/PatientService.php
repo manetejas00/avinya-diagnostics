@@ -81,6 +81,22 @@ class PatientService
         return Database::fetchOne('SELECT * FROM patients WHERE id = ? AND deleted_at IS NULL', [$id]);
     }
 
+    /** Normalise optional string fields so blank form values become SQL NULL. */
+    private static function nullableString(mixed $value): ?string
+    {
+        if ($value === null) {
+            return null;
+        }
+        $value = trim((string) $value);
+        return $value === '' ? null : $value;
+    }
+
+    /** Normalise optional date fields so blank form values become SQL NULL (not ''). */
+    private static function nullableDate(mixed $value): ?string
+    {
+        return self::nullableString($value);
+    }
+
     public static function create(array $data, ?int $userId = null): int
     {
         return Database::insert(
@@ -91,8 +107,8 @@ class PatientService
                 $data['full_name'],
                 $data['mobile'],
                 isset($data['email']) && $data['email'] !== '' ? strtolower((string) $data['email']) : null,
-                $data['gender'] ?? null,
-                $data['date_of_birth'] ?? null,
+                self::nullableString($data['gender'] ?? null),
+                self::nullableDate($data['date_of_birth'] ?? null),
                 $data['address_line'] ?? null,
                 $data['city'] ?? null,
                 $data['state'] ?? null,
@@ -126,8 +142,8 @@ class PatientService
                 $fullName,
                 $mobile,
                 $email,
-                $input['gender'] ?? $patient['gender'],
-                $input['date_of_birth'] ?? $patient['date_of_birth'],
+                self::nullableString($input['gender'] ?? $patient['gender']),
+                self::nullableDate($input['date_of_birth'] ?? $patient['date_of_birth']),
                 $input['address_line'] ?? $patient['address_line'],
                 $input['city'] ?? $patient['city'],
                 $input['state'] ?? $patient['state'],
@@ -228,8 +244,8 @@ class PatientService
                 $patientId,
                 $input['full_name'],
                 $input['relation'],
-                $input['gender'] ?? null,
-                $input['date_of_birth'] ?? null,
+                self::nullableString($input['gender'] ?? null),
+                self::nullableDate($input['date_of_birth'] ?? null),
                 $input['mobile'] ?? null,
             ]
         );
@@ -245,8 +261,8 @@ class PatientService
             [
                 $input['full_name'] ?? $member['full_name'],
                 $input['relation'] ?? $member['relation'],
-                $input['gender'] ?? $member['gender'],
-                $input['date_of_birth'] ?? $member['date_of_birth'],
+                self::nullableString($input['gender'] ?? $member['gender']),
+                self::nullableDate($input['date_of_birth'] ?? $member['date_of_birth']),
                 $input['mobile'] ?? $member['mobile'],
                 $id,
                 $patientId,

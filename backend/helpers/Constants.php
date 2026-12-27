@@ -68,9 +68,17 @@ class Constants
     ];
 
     public const PAYMENT_METHODS = [
+        'cod' => 'Cash on Delivery (COD)',
+        'card' => 'Card Payment',
+        'online' => 'Pay Now / Online Payment',
         'cash' => 'Cash',
-        'online' => 'Online Payment',
         'pay_at_lab' => 'Pay at Lab',
+    ];
+
+    /** Payment methods that require the temporary simulation mode (no live gateway yet). */
+    public const SIMULATED_PAYMENT_METHODS = [
+        'online',
+        'card',
     ];
 
     public const PAYMENT_STATUSES = [

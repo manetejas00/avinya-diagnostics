@@ -16,7 +16,17 @@ api.interceptors.request.use((config) => {
 });
 
 api.interceptors.response.use(
-  (response) => response,
+  (response) => {
+    // A successful mutation can change data that is already cached by GET requests
+    // (for example appointment status and can_cancel after cancelling). Drop the
+    // short-lived read cache so the next reload()/render fetches fresh server state.
+    const method = String(response.config?.method || 'get').toLowerCase();
+    if (method !== 'get') {
+      cacheGet.clear();
+      pendingGet.clear();
+    }
+    return response;
+  },
   (error) => {
     const status = error.response?.status;
     const url = error.config?.url || '';

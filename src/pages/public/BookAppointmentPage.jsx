@@ -115,6 +115,36 @@ export default function BookAppointmentPage() {
   } = useApi(slotsUrl, { date });
 
   const settings = meta?.settings || {};
+  const paymentSimulation = meta?.payment_simulation === true;
+  const paymentOptions = useMemo(() => (paymentSimulation ? [
+    {
+      value: 'cod',
+      title: 'Cash on Delivery (COD)',
+      desc: 'Pay cash when our team collects the sample. QA simulation: recorded as paid automatically — no real money is collected.',
+    },
+    {
+      value: 'card',
+      title: 'Card Payment',
+      desc: 'Simulated card payment for testing. No card details are collected and no real charge is made.',
+    },
+    {
+      value: 'online',
+      title: 'Pay Now / Online Payment',
+      desc: 'Simulated online payment for testing. No external gateway is contacted and no real charge is made.',
+    },
+  ] : [
+    { value: 'pay_at_lab', title: 'Pay at Lab', desc: 'Pay when you visit the laboratory. Payment stays pending until recorded by staff.' },
+    { value: 'cash', title: 'Cash', desc: 'Pay in cash at the laboratory. Payment stays pending until recorded by staff.' },
+  ]), [paymentSimulation]);
+
+  useEffect(() => {
+    if (!meta) return;
+    if (!paymentOptions.some((option) => option.value === paymentMethod)) {
+      setPaymentMethod(paymentOptions[0].value);
+    }
+  }, [meta, paymentOptions, paymentMethod]);
+
+  const selectedPaymentLabel = paymentOptions.find((option) => option.value === paymentMethod)?.title || paymentMethod;
   const homeCollectionEnabled = settings.home_collection_enabled !== false;
   const allItemsAllowHome =
     cartItems.length > 0 && cartItems.every((item) => Number(item.home_collection_available) === 1);
@@ -708,6 +738,7 @@ export default function BookAppointmentPage() {
                       )}
                       <div className="row"><dt>Total</dt><dd>{formatCurrency(total)}</dd></div>
                       <div className="row"><dt>Collection method</dt><dd>Home sample collection</dd></div>
+                      <div className="row"><dt>Payment method</dt><dd>{selectedPaymentLabel}</dd></div>
                       {method === 'home_collection' && (
                         <>
                           <div className="row"><dt>Contact</dt><dd>{address.contact_name || profile?.full_name || '—'} · {address.contact_mobile}</dd></div>
@@ -730,10 +761,7 @@ export default function BookAppointmentPage() {
                       Payment method
                     </div>
                     <div className="radio-group mb-2">
-                      {[
-                        { value: 'pay_at_lab', title: 'Pay at Lab', desc: 'Pay when you visit the laboratory. Payment stays pending until recorded by staff.' },
-                        { value: 'cash', title: 'Cash', desc: 'Pay in cash at the laboratory. Payment stays pending until recorded by staff.' },
-                      ].map((option) => (
+                      {paymentOptions.map((option) => (
                         <label key={option.value} className={`radio-card ${paymentMethod === option.value ? 'selected' : ''}`}>
                           <input
                             type="radio"
@@ -749,7 +777,11 @@ export default function BookAppointmentPage() {
                         </label>
                       ))}
                     </div>
-                    <p className="small-muted">Online payment is not available. No payment is collected on this website.</p>
+                    <p className="small-muted">
+                      {paymentSimulation
+                        ? 'Payment simulation mode is active for QA testing: every method is recorded as Paid automatically with a SIM- reference. No real money is collected and no card details are requested.'
+                        : 'Online payment is not available. No payment is collected on this website.'}
+                    </p>
                     {fieldErrors.payment_method && <span className="field-error">{fieldErrors.payment_method}</span>}
 
                     {Object.keys(fieldErrors).filter((k) => fieldErrors[k]).length > 0 && (

@@ -122,6 +122,8 @@ class PublicController
             'report_statuses' => $pairs(Constants::REPORT_STATUSES),
             'payment_methods' => $pairs(Constants::PAYMENT_METHODS),
             'payment_statuses' => $pairs(Constants::PAYMENT_STATUSES),
+            'payment_simulation' => PaymentService::isSimulationMode(),
+            'payment_mode' => PaymentService::mode(),
             'collection_methods' => $pairs(Constants::COLLECTION_METHODS),
             'roles' => $pairs(Constants::ROLES),
             'settings' => SettingsService::publicSettings(),

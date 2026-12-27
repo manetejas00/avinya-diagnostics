@@ -86,6 +86,8 @@ TOKEN_TTL_DAYS=7
 
 # Production is same-origin; CORS list can be left empty or set to your HTTPS domain.
 CORS_ALLOWED_ORIGINS=
+PAYMENT_MODE=disabled
+PAYMENT_SIMULATION_ALLOW_IN_PRODUCTION=false
 
 MAX_REPORT_UPLOAD_BYTES=5242880
 ```

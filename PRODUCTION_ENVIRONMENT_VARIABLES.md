@@ -25,6 +25,8 @@
 | `MAX_REPORT_UPLOAD_BYTES` | Maximum report upload size (bytes) | `5242880` (5 MB) | `5242880` |
 | `MAX_IMPORT_UPLOAD_BYTES` | Maximum test import upload size (bytes) | `5242880` (5 MB) | `5242880` |
 | `MAX_IMPORT_ROWS` | Maximum rows per test import | `5000` | `5000` |
+| `PAYMENT_MODE` | Payment handling mode. `disabled` = default (no live gateway; card/online rejected, COD/pay-at-lab recorded as pending). `simulation` = QA-only: COD/Card/Pay Now recorded as PAID with a `SIM-` reference and a SIMULATED QA note; no gateway/card capture/real money. | `disabled` | `disabled` |
+| `PAYMENT_SIMULATION_ALLOW_IN_PRODUCTION` | Production safety override. Simulation is ignored in production unless this is explicitly `true`. Keep `false` in production. | `false` | `false` |
 | `APP_ENV_FILE` | Optional: explicit .env file path (overrides defaults) | (leave unset for default loading) | (optional) |
 
 ---
@@ -90,6 +92,8 @@ CORS_ALLOWED_ORIGINS=https://diagnostics.avinyacarefoundation.org
 MAX_REPORT_UPLOAD_BYTES=5242880
 MAX_IMPORT_UPLOAD_BYTES=5242880
 MAX_IMPORT_ROWS=5000
+PAYMENT_MODE=disabled
+PAYMENT_SIMULATION_ALLOW_IN_PRODUCTION=false
 ```
 
 ### Frontend `.env` (place at project root, `public/` level):

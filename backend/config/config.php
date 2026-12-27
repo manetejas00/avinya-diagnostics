@@ -18,11 +18,26 @@ $storage = rtrim($storage, '/\\');
 $corsOrigins = Env::get('CORS_ALLOWED_ORIGINS', 'http://localhost:5173,http://127.0.0.1:5173');
 $origins = array_values(array_filter(array_map('trim', explode(',', (string) $corsOrigins))));
 
+// Payment mode: 'simulation' is a temporary QA configuration where card/online
+// (and COD) methods are recorded as paid without any real gateway. It must
+// never run silently in production: production requires an explicit
+// PAYMENT_SIMULATION_ALLOW_IN_PRODUCTION=true opt-in, otherwise simulation is
+// ignored and card/online payments stay disabled. 'disabled' (default) keeps
+// real-gateway behaviour pending future integration.
+$paymentMode = strtolower(trim((string) Env::get('PAYMENT_MODE', 'disabled')));
+if (!in_array($paymentMode, ['simulation', 'disabled'], true)) {
+    $paymentMode = 'disabled';
+}
+
 return [
     'app' => [
         'env' => $appEnv,
         'debug' => $debug,
         'timezone' => Env::get('APP_TIMEZONE', 'Asia/Kolkata') ?: 'Asia/Kolkata',
+    ],
+    'payments' => [
+        'mode' => $paymentMode,
+        'allow_simulation_in_production' => Env::bool('PAYMENT_SIMULATION_ALLOW_IN_PRODUCTION', false),
     ],
     'db' => [
         'host' => Env::get('DB_HOST', '127.0.0.1'),

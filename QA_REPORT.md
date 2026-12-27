@@ -1,5 +1,8 @@
 # QA REPORT — Pricing Management, Home Sample Collection, Hero Redesign & Regression
 
+> **Update (2026-12-27, local QA + payment simulation):** A full end-to-end QA pass was executed for the current codebase (API/integration/security/performance + Playwright browser E2E) including temporary COD/Card/Pay Now payment simulation (`PAYMENT_MODE=simulation`, QA-only). See `QA_AUDIT_REPORT.md`, `QA_TEST_CASES.md`, `QA_EXECUTION_REPORT.md`, `BUG_REPORT.md`, `PAYMENT_SIMULATION_DOCUMENTATION.md`, and `PRODUCTION_READINESS_REPORT.md` for the current evidence. Historical sections below are preserved from earlier passes.
+
+
 **Date:** 25 December 2026
 **Scope:** Full-stack QA of the pricing management, single-laboratory home sample collection, cart, admin changes and homepage hero redesign.
 **Evidence partners:** `HERO_SECTION_QA_REPORT.md`, `HERO_SECTION_AUDIT.md`, `IMPLEMENTATION_REPORT.md`; previous transformation QA archived at `docs/archive/QA_REPORT-2026-12-25-transformation.md`.

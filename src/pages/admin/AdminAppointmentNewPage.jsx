@@ -82,6 +82,23 @@ export default function AdminAppointmentNewPage() {
     }
   }, [availability, slotId]);
 
+  const paymentSimulation = meta?.payment_simulation === true;
+  const paymentOptions = useMemo(() => (paymentSimulation ? [
+    { value: 'cod', title: 'Cash on Delivery (COD)', desc: 'QA simulation: recorded as paid automatically — no real money is collected.' },
+    { value: 'card', title: 'Card Payment', desc: 'Simulated card payment for testing — no card details collected, no real charge.' },
+    { value: 'online', title: 'Pay Now / Online Payment', desc: 'Simulated online payment for testing — no gateway contacted, no real charge.' },
+  ] : [
+    { value: 'pay_at_lab', title: 'Pay at Lab', desc: 'Payment pending until recorded by staff.' },
+    { value: 'cash', title: 'Cash', desc: 'Payment pending until recorded by staff.' },
+  ]), [paymentSimulation]);
+
+  useEffect(() => {
+    if (!meta) return;
+    if (!paymentOptions.some((opt) => opt.value === paymentMethod)) {
+      setPaymentMethod(paymentOptions[0].value);
+    }
+  }, [meta, paymentOptions, paymentMethod]);
+
   const selectedTests = tests.filter((t) => testIds.includes(Number(t.id)));
   const selectedPackages = packageList.filter((p) => packageIds.includes(Number(p.id)));
   const settings = meta?.settings || {};
@@ -466,16 +483,18 @@ export default function AdminAppointmentNewPage() {
               <div className="panel-head"><h2>4. Payment</h2></div>
               <div className="panel-body">
                 <div className="radio-group">
-                    {[
-                      { value: 'pay_at_lab', title: 'Pay at Lab', desc: 'Payment pending until recorded by staff.' },
-                      { value: 'cash', title: 'Cash', desc: 'Payment pending until recorded by staff.' },
-                    ].map((opt) => (
+                    {paymentOptions.map((opt) => (
                     <label key={opt.value} className={`radio-card ${paymentMethod === opt.value ? 'selected' : ''}`}>
                       <input type="radio" name="aa_payment" checked={paymentMethod === opt.value} onChange={() => setPaymentMethod(opt.value)} />
                       <div><div className="rc-title">{opt.title}</div><div className="rc-desc">{opt.desc}</div></div>
                     </label>
                   ))}
                 </div>
+                <p className="small-muted">
+                  {paymentSimulation
+                    ? 'Payment simulation mode is active: the booking payment is recorded as Paid automatically with a SIM- reference (QA only, no real money).'
+                    : 'No payment gateway is connected. Payment stays pending until recorded by staff.'}
+                </p>
                 {errors.payment_method && <span className="field-error">{errors.payment_method}</span>}
               </div>
             </div>

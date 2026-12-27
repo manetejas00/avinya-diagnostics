@@ -178,9 +178,14 @@ export default function InvoiceModal({ invoiceId, endpoint, onClose }) {
             <div style={{ marginTop: '1rem' }}>
               <div className="section-label">Payment Records</div>
               {invoice.payments.map((p) => (
-                <div key={p.id} className="summary-row">
-                  <span>{p.method_label} {p.reference ? `· ${p.reference}` : ''}</span>
-                  <span>{formatCurrency(p.amount)} · {p.status_label} {p.paid_at ? `on ${formatDateTime(p.paid_at)}` : ''}</span>
+                <div key={p.id}>
+                  <div className="summary-row">
+                    <span>{p.method_label} {p.reference ? `· ${p.reference}` : ''}</span>
+                    <span>{formatCurrency(p.amount)} · {p.status_label} {p.paid_at ? `on ${formatDateTime(p.paid_at)}` : ''}</span>
+                  </div>
+                  {p.notes && /simulat/i.test(p.notes) && (
+                    <div className="small-muted" style={{ marginTop: -4, marginBottom: 6 }}>{p.notes}</div>
+                  )}
                 </div>
               ))}
             </div>
