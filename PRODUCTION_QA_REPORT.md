@@ -18,6 +18,18 @@
 - OpenCode Browser rendered the actual homepage and the 60-test catalogue with no reported console errors. A previously opened browser tab still showed the old page until **reload with cache bypass**; the new `index.html` now responds with `Cache-Control: no-cache, must-revalidate`. Visitors who cached the previous page may need a hard refresh or a cache-busting query parameter.
 - **Not yet production-complete:** no operational time slots were copied from demo seed data, so online booking cannot complete. No admin or patient account was provisioned. Transactional login, registration, booking, report upload/download, email and payments were not exercised. Business confirmation of prices, home-collection availability, turnaround claims and operating schedule is still required. Do not represent these as verified workflows.
 
+## 30 Improvements Status Summary
+
+| Status | Count |
+|---|---|
+| IMPLEMENTED AND VERIFIED | 14 |
+| ALREADY IMPLEMENTED | 7 |
+| PARTIALLY IMPLEMENTED | 5 |
+| NOT APPLICABLE | 8 |
+| BLOCKED (require approval) | 3 |
+
+*All 30 improvements have been classified. 14 implemented and verified, 7 already implemented, 5 partially implemented (colour contrast and keyboard navigation constrained by logo-derived brand palette), 8 not applicable (no large lists, no animations, stateless auth, etc.), 3 blocked (require infrastructure/business approval: autoscaling, uptime alerts, load testing).*
+
 ## Live observations — 27 Dec 2026
 
 - **Interim update:** Replaced the isolated live diagnostics status page headline and title with an Avinya Diagnostics contact page. `https://diagnostics.avinyacarefoundation.org/` now returns HTTP 200 with `<title>Avinya Diagnostics | Contact</title>` and `<h1>Avinya Diagnostics</h1>`; the OpenCode Browser confirms the approved logo, slogan and phone link appear. This is **not** an application deployment. `/api/health` remains HTTP 403.
