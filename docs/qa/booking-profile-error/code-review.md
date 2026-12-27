@@ -1,5 +1,7 @@
 # QA-AVINYA-BOOKING-03 — Frontend root-cause review: "Patient profile not found for this account."
 
+> Historical review: contact references below reflect the prior approved value at review time. On 2026-12-27 the owner approved **7447441116** for Avinya Diagnostics. Do not treat this historical report as current contact guidance.
+
 **Agent:** `frontend-code-reviewer` (Department 07) · **Status:** Completed (static review, persisted by `website-cto`)  
 **Severity:** **HIGH** (not CRITICAL — no data loss/security breach; real account `patients` id 21 / user 33 unaffected).
 
@@ -24,12 +26,12 @@
 
 ## Ranked remediation options
 
-1. **Recommended (minimal, preserves demo cleanup):** guard via existing `user.patient_id` in `PatientLayout.jsx` and `BookAppointmentPage.jsx` (before step 3 / inside `submitBooking`); show one clear "no patient profile linked to this sign-in" state with **Sign out / use another account** and confirmed contact `+91 88888 87536`; disable Confirm booking; decouple Change password from profile fetch; handle late 404 defensively without triple display. No DB/backend changes; demo profiles remain deleted.
+1. **Recommended (minimal, preserves demo cleanup):** guard via existing `user.patient_id` in `PatientLayout.jsx` and `BookAppointmentPage.jsx` (before step 3 / inside `submitBooking`); show one clear "no patient profile linked to this sign-in" state with **Sign out / use another account** and confirmed contact `7447441116`; disable Confirm booking; decouple Change password from profile fetch; handle late 404 defensively without triple display. No DB/backend changes; demo profiles remain deleted.
 2. **Option 1 + structured backend error code** (`PATIENT_PROFILE_MISSING`) so `States.jsx` can distinguish deterministic missing profile from transient load failures across all patient routes; requires `/patient/*` regression sweep.
 3. **Explicit audited profile onboarding/linking** for non-demo (`is_demo = 0`) accounts only; product decision + privacy/data-integrity work.
 4. **Not recommended:** restoring demo profiles or disabling demo patient logins (contradicts `DEMO_DATA_CLEANUP.md:5,31,48,61,86-87`).
 
-**Brand rules:** use only confirmed contact `+91 88888 87536` (never WhatsApp label), official Instagram `@avinya.diagnostics` and Facebook link; no invented email/address/services/prices/claims; keep separate from Avinya Care Foundation.
+**Brand rules:** use only confirmed contact `7447441116` (never WhatsApp label), official Instagram `@avinya.diagnostics` and Facebook link; no invented email/address/services/prices/claims; keep separate from Avinya Care Foundation.
 
 ## Evidence
 `src/pages/public/BookAppointmentPage.jsx:51,58,62-63,107-119,162-202,204-254,299-303,653-738,712,732-734,776-791`; `src/pages/patient/PatientProfilePage.jsx:23,32-46,121-123,195-225`; `src/hooks/useApi.js:8-44`; `src/lib/api.js:18-39`; `src/context/AuthContext.jsx:10-31,81-95`; `src/components/common/States.jsx:23-37`; `src/App.jsx:80-96,122-138`; `src/components/common/RequireAuth.jsx:19-44`; `src/layouts/PatientLayout.jsx:7-15,42,54`; `src/pages/patient/PatientOverviewPage.jsx:13-15,66-94,138`; `src/lib/brand.js:5`; `backend/controllers/{AuthController,PatientController}.php`; `backend/services/PatientService.php:7-17`; `backend/helpers/Response.php:39-49`; `DEMO_DATA_CLEANUP.md`.

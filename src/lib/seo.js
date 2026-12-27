@@ -5,10 +5,10 @@
  * No address, email, ratings, credentials or statistics are invented.
  */
 
-export const DEFAULT_SITE_URL = 'https://ethernet-guests-geographic-montreal.trycloudflare.com';
+export const DEFAULT_SITE_URL = 'https://diagnostics.avinyacarefoundation.org';
 export const BRAND_NAME = 'Avinya Diagnostics';
 export const BRAND_SLOGAN = 'Precision in Every Diagnosis.';
-export const BRAND_PHONE = '+91 88888 87536';
+export const BRAND_PHONE = '7447441116';
 export const BRAND_LOGO_PATH = '/brand/avinya-logo-512.png';
 export const OG_IMAGE_PATH = '/og-image.jpg';
 export const BRAND_INSTAGRAM = 'https://www.instagram.com/avinya.diagnostics/';

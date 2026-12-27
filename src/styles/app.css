@@ -2523,89 +2523,131 @@ ul {
 }
 
 /* -------------------------------------------------------------------------- */
-/*  Partner logo strip (home, above footer)                                   */
+/*  Homepage partner carousel                                                  */
 /* -------------------------------------------------------------------------- */
-.partners-strip {
-  padding: 28px 0 34px;
+.partner-strip {
+  padding: 42px 0 48px;
   border-top: 1px solid var(--line, #e7e5e4);
-  background: #fcfcfb;
+  border-bottom: 1px solid var(--line, #e7e5e4);
+  background:
+    radial-gradient(ellipse at 50% 0%, rgb(0 91 170 / 5%), transparent 56%),
+    #fafbfc;
   overflow: hidden;
 }
 .partners-kicker {
-  margin: 0 0 14px;
+  margin: 0 0 7px;
   text-align: center;
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 700;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--ink-muted, #6b7280);
 }
-.partners-note {
-  margin: 14px 0 0;
-  text-align: center;
-  font-size: 13px;
-  color: var(--ink-muted, #6b7280);
-}
-.partners-marquee {
+.partners-carousel {
   overflow: hidden;
-  mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
-  -webkit-mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+  padding: 8px 4px 18px;
+  margin: -8px -4px -18px;
+  mask-image: linear-gradient(to right, transparent, #000 5%, #000 95%, transparent);
 }
-.partners-track {
+.partners-carousel-track {
   display: flex;
-  align-items: center;
   width: max-content;
-  gap: 48px;
-  animation: partners-scroll 18s linear infinite;
+  animation: partners-loop 46s linear infinite;
 }
-.partners-marquee:hover .partners-track,
-.partners-marquee:focus-within .partners-track {
-  animation-play-state: paused;
-}
-.partners-group {
+.partners-carousel-group {
   display: flex;
+  flex: 0 0 auto;
   align-items: center;
-  gap: 48px;
-  padding-right: 48px;
+  gap: 18px;
+  padding-right: 18px;
 }
-.partner-logo-card {
-  display: inline-flex;
+.partner-card {
+  position: relative;
+  display: grid;
+  grid-template-rows: 92px auto;
+  align-content: center;
+  justify-items: center;
+  gap: 12px;
+  width: clamp(250px, 25vw, 310px);
+  min-height: 178px;
+  padding: 22px 24px 19px;
+  color: var(--brand-navy, #081638);
+  font-weight: 700;
+  text-decoration: none;
+  background: #fff;
+  border: 1px solid #e2e7ee;
+  border-radius: 18px;
+  box-shadow: 0 10px 28px rgb(8 22 56 / 7%);
+  transition: border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
+}
+.partner-logo-frame {
+  display: flex;
   align-items: center;
   justify-content: center;
-  min-width: 180px;
-  min-height: 72px;
-  padding: 12px 24px;
-  background: #ebebeb;
-  border: 1px solid var(--line, #e7e5e4);
-  border-radius: 14px;
-  box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+  width: 100%;
+  height: 92px;
 }
-.partner-logo {
+.partner-logo-frame img {
   display: block;
-  max-height: 56px;
-  max-width: 220px;
-  width: auto;
-  height: auto;
+  max-width: 100%;
+  max-height: 78px;
   object-fit: contain;
 }
-.partner-logo-fallback {
-  font-size: 16px;
+.partner-name {
+  align-self: center;
+  color: var(--brand-navy, #081638);
+  font-size: 0.94rem;
   font-weight: 700;
-  color: var(--ink, #1c1917);
-  letter-spacing: 0.01em;
+  line-height: 1.3;
+  text-align: center;
 }
-@keyframes partners-scroll {
+.partner-arrow {
+  position: absolute;
+  top: 13px;
+  right: 16px;
+  color: #667085;
+  font-size: 1rem;
+  transition: color 180ms ease, transform 180ms ease;
+}
+.partner-card:hover {
+  border-color: #a8bfdc;
+  box-shadow: 0 16px 34px rgb(8 22 56 / 12%);
+  transform: translateY(-4px);
+}
+.partner-card:hover .partner-arrow {
+  color: var(--brand-orange, #ff7800);
+  transform: translate(2px, -2px);
+}
+.partner-card:focus-visible {
+  outline: 3px solid var(--medical-blue, #005baa);
+  outline-offset: -4px;
+}
+@keyframes partners-loop {
   from { transform: translateX(0); }
   to { transform: translateX(-50%); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .partners-track {
-    animation: none;
+  .partners-carousel {
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+    scroll-snap-type: x mandatory;
+    mask-image: none;
+    scrollbar-width: thin;
   }
+  .partners-carousel-track { animation: none; }
+  .partners-carousel-group[aria-hidden="true"] { display: none; }
+  .partner-card { scroll-snap-align: start; transition: none; }
 }
-@media (max-width: 640px) {
-  .partners-track { gap: 28px; animation-duration: 14s; }
-  .partners-group { gap: 28px; padding-right: 28px; }
-  .partner-logo-card { min-width: 150px; min-height: 64px; padding: 10px 18px; }
-  .partner-logo { max-height: 46px; max-width: 180px; }
+@media (pointer: coarse) {
+  .partners-carousel {
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+    scroll-snap-type: x mandatory;
+    mask-image: none;
+    scrollbar-width: thin;
+  }
+  .partners-carousel-track { animation: none; }
+  .partners-carousel-group[aria-hidden="true"] { display: none; }
+  .partners-carousel-group { padding-inline: 2px; }
+  .partner-card { scroll-snap-align: start; }
 }

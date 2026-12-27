@@ -7,6 +7,7 @@ import api, { formatDate, formatTime, getErrorMessage, getFieldErrors, todayISO 
 import { ErrorState, LoadingState } from '../../components/common/States';
 import StatusBadge from '../../components/common/StatusBadge';
 import Modal from '../../components/common/Modal';
+import { BRAND } from '../../lib/brand';
 
 const emptySlot = { label: '', start_time: '08:00', end_time: '09:00', max_appointments: 4, status: 'active', sort_order: 0 };
 
@@ -27,7 +28,7 @@ export default function AdminSettingsPage() {
       setForm({
         lab_name: settings.lab_name || '',
         slogan: settings.slogan || '',
-        contact_phone: settings.contact_phone || '',
+        contact_phone: BRAND.phone,
         instagram_url: settings.instagram_url || '',
         facebook_url: settings.facebook_url || '',
         lab_address: settings.lab_address || '',

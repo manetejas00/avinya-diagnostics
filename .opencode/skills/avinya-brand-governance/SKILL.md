@@ -10,7 +10,7 @@ Full source of truth: `docs/AVINYA_DIAGNOSTICS_MASTER_PROJECT.md` (v1.0, 25 Dec 
 ## Confirmed facts (use exactly)
 - **Brand:** Avinya Diagnostics (commercial healthcare / diagnostics; separate from Avinya Care Foundation)
 - **Slogan:** Precision in Every Diagnosis.
-- **Marketing contact:** +91 88888 87536 (do not label as WhatsApp)
+- **Marketing contact:** 7447441116 (do not label as WhatsApp)
 - **Instagram:** @avinya.diagnostics — https://www.instagram.com/avinya.diagnostics/
 - **Facebook:** Avinya Diagnostics — https://www.facebook.com/share/1FSycvCcWF/?mibextid=wwXIfr
 - **Palette family (inferred references):** navy `#081638`, orange `#FF7800`, medical blue `#005BAA`, green `#42B000`, white `#FFFFFF`

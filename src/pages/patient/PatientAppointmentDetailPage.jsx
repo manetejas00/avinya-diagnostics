@@ -24,6 +24,7 @@ import Modal from '../../components/common/Modal';
 import InvoiceModal from '../../components/common/InvoiceModal';
 import PriceBlock from '../../components/common/PriceBlock';
 import { TRACKING_COMING_SOON } from '../../lib/features';
+import { BRAND } from '../../lib/brand';
 
 export default function PatientAppointmentDetailPage() {
   const { id } = useParams();
@@ -338,8 +339,8 @@ export default function PatientAppointmentDetailPage() {
               <p className="small-muted" style={{ marginBottom: '0.6rem' }}>
                 Need help with this appointment? Contact the laboratory with your reference number.
               </p>
-              <a href="tel:+918888887536" className="btn btn-ghost btn-sm btn-block">
-                <Phone size={14} /> +91 88888 87536
+              <a href={`tel:${BRAND.phone.replace(/\s+/g, '')}`} className="btn btn-ghost btn-sm btn-block">
+                <Phone size={14} /> {BRAND.phone}
               </a>
               <Link to="/book" className="btn btn-primary btn-sm btn-block" style={{ marginTop: '0.5rem' }}>
                 Book another appointment

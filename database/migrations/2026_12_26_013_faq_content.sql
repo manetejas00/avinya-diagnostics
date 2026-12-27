@@ -42,7 +42,7 @@ INSERT INTO faqs (question, answer, category, sort_order, status, created_at, up
 SELECT 'Do I need a patient account to manage appointments and reports?', 'Yes. A patient account lets you book appointments, view and cancel upcoming bookings, manage family member details, download published reports, view invoices and update your profile.', 'Account', 12, 'active', NOW(), NOW() FROM DUAL
 WHERE NOT EXISTS (SELECT 1 FROM faqs WHERE question = 'Do I need a patient account to manage appointments and reports?');
 INSERT INTO faqs (question, answer, category, sort_order, status, created_at, updated_at)
-SELECT 'How can I contact Avinya Diagnostics?', 'Call +91 88888 87536 or send a message through the Contact Us page. You can also follow Avinya Diagnostics on Instagram (@avinya.diagnostics) and Facebook.', 'Support', 13, 'active', NOW(), NOW() FROM DUAL
+SELECT 'How can I contact Avinya Diagnostics?', 'Call 7447441116 or send a message through the Contact Us page. You can also follow Avinya Diagnostics on Instagram (@avinya.diagnostics) and Facebook.', 'Support', 13, 'active', NOW(), NOW() FROM DUAL
 WHERE NOT EXISTS (SELECT 1 FROM faqs WHERE question = 'How can I contact Avinya Diagnostics?');
 INSERT INTO faqs (question, answer, category, sort_order, status, created_at, updated_at)
 SELECT 'Is the information on this website a medical diagnosis?', 'No. Content on this website is for appointment booking and general information only and is not a medical diagnosis or medical advice. Always consult a qualified healthcare professional about your health and test results.', 'General', 14, 'active', NOW(), NOW() FROM DUAL

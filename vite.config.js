@@ -1,9 +1,9 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 
-// Default public URL used when SITE_URL / VITE_SITE_URL is not provided.
+// Configured Diagnostics site origin used when SITE_URL / VITE_SITE_URL is not provided.
 // See README "Public links" and scripts/generate-seo.mjs.
-const DEFAULT_SITE_URL = 'https://ethernet-guests-geographic-montreal.trycloudflare.com';
+const DEFAULT_SITE_URL = 'https://diagnostics.avinyacarefoundation.org';
 
 // Development: Vite serves the React app and proxies /api to the PHP dev server.
 // Production: `npm run build` outputs static assets to dist/ which are copied to

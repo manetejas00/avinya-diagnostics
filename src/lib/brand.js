@@ -2,7 +2,7 @@
 export const BRAND = {
   name: 'Avinya Diagnostics',
   slogan: 'Precision in Every Diagnosis.',
-  phone: '+91 88888 87536',
+  phone: '7447441116',
   instagram: 'https://www.instagram.com/avinya.diagnostics/',
   facebook: 'https://www.facebook.com/share/1FSycvCcWF/?mibextid=wwXIfr',
 };

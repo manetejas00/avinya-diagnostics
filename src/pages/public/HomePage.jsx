@@ -26,6 +26,30 @@ import { formatCurrency } from '../../lib/api';
 import Seo from '../../components/common/Seo';
 import { DEFAULT_DESCRIPTION, webPageNode } from '../../lib/seo';
 
+const partnerSites = [
+  {
+    name: 'Suburban Diagnostics',
+    url: 'https://www.suburbandiagnostics.com/',
+    logo: '/images/partners/suburban-diagnostics-official.webp',
+    width: 226,
+    height: 63,
+  },
+  {
+    name: "Dr Agarwal's Eye Hospital",
+    url: 'https://www.dragarwal.com/eye-hospital/virar/',
+    logo: '/images/partners/dr-agarwals-eye-hospital.svg',
+    width: 168,
+    height: 68,
+  },
+  {
+    name: 'AVC Dhanam Solutions',
+    url: 'https://avcdhanam.com/',
+    logo: '/images/partners/avc-dhanam-cropped.jpg',
+    width: 957,
+    height: 436,
+  },
+];
+
 function TestCard({ test }) {
   const { addItem, hasItem } = useCart();
   const inCart = hasItem('test', test.id);
@@ -114,8 +138,7 @@ export default function HomePage() {
   const { data, loading, error, reload } = useApi('/public/home');
   const { count } = useCart();
 
-  const settings = data?.settings || {};
-  const phone = settings.contact_phone || BRAND.phone;
+  const phone = BRAND.phone;
 
   return (
     <div>
@@ -392,14 +415,14 @@ export default function HomePage() {
                     <span className="feature-icon"><Instagram size={18} /></span>
                     <div>
                       <h3>Instagram</h3>
-                      <p><a href={settings.instagram_url || BRAND.instagram} target="_blank" rel="noopener noreferrer">@avinya.diagnostics</a></p>
+                      <p><a href={BRAND.instagram} target="_blank" rel="noopener noreferrer">@avinya.diagnostics</a></p>
                     </div>
                   </div>
                   <div className="contact-tile">
                     <span className="feature-icon"><Facebook size={18} /></span>
                     <div>
                       <h3>Facebook</h3>
-                      <p><a href={settings.facebook_url || BRAND.facebook} target="_blank" rel="noopener noreferrer">Avinya Diagnostics</a></p>
+                      <p><a href={BRAND.facebook} target="_blank" rel="noopener noreferrer">Avinya Diagnostics</a></p>
                     </div>
                   </div>
                 </div>
@@ -444,32 +467,45 @@ export default function HomePage() {
             </div>
           </section>
 
-          <section className="partners-strip" aria-label="Laboratory partner">
+          <section className="partner-strip" aria-labelledby="partners-title">
             <div className="container">
-              <p className="partners-kicker">Our laboratory partner</p>
-              <div className="partners-marquee">
-                <div className="partners-track">
+              <h2 className="partners-kicker" id="partners-title">Our partners</h2>
+              <div className="partners-carousel">
+                <div className="partners-carousel-track">
                   {[0, 1].map((copy) => (
-                    <div className="partners-group" key={copy} aria-hidden={copy === 1 ? 'true' : undefined}>
-                      <div className="partner-logo-card">
-                        <img
-                          src="/images/partners/suburban-diagnostics.png"
-                          alt="Suburban Diagnostics"
-                          className="partner-logo"
-                          loading="lazy"
-                          onError={(e) => {
-                            e.currentTarget.style.display = 'none';
-                            const fallback = e.currentTarget.nextElementSibling;
-                            if (fallback) fallback.style.display = 'inline-flex';
-                          }}
-                        />
-                        <span className="partner-logo-fallback" style={{ display: 'none' }}>Suburban Diagnostics</span>
-                      </div>
+                    <div
+                      className="partners-carousel-group"
+                      key={copy}
+                      aria-hidden={copy === 1 ? 'true' : undefined}
+                    >
+                      {partnerSites.map((site) => (
+                        <a
+                          className="partner-card"
+                          href={site.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          tabIndex={copy === 1 ? -1 : undefined}
+                          aria-label={`Visit ${site.name} partner website (opens in a new tab)`}
+                          key={site.name}
+                        >
+                          <span className="partner-logo-frame">
+                            <img
+                              src={site.logo}
+                              alt=""
+                              width={site.width}
+                              height={site.height}
+                              loading={copy === 0 ? 'eager' : 'lazy'}
+                              decoding="async"
+                            />
+                          </span>
+                          <span className="partner-name">{site.name}</span>
+                          <span className="partner-arrow" aria-hidden="true">↗</span>
+                        </a>
+                      ))}
                     </div>
                   ))}
                 </div>
               </div>
-              <p className="partners-note">Tests done by Suburban Diagnostics.</p>
             </div>
           </section>
         </>

@@ -235,9 +235,9 @@ export async function runBrowserSuite() {
       const navCount = await page.locator('nav[aria-label="Primary navigation"] a').count();
       expect(navCount >= 9, `primary nav links=${navCount}`);
       const footer = await page.locator('footer.site-footer').innerText();
-      expect(footer.includes('+91 88888 87536'), 'footer phone missing');
+      expect(footer.includes('7447441116'), 'footer phone missing');
       expect(footer.includes('Precision in Every Diagnosis.'), 'slogan missing in footer');
-      expect(await page.locator('footer a[href="tel:+918888887536"]').count() > 0, 'tel link missing');
+      expect(await page.locator('footer a[href="tel:7447441116"]').count() > 0, 'tel link missing');
       expect(await page.locator('footer a[href="https://www.instagram.com/avinya.diagnostics/"]').count() > 0, 'instagram link missing');
       expect(await page.locator('footer a[href^="https://www.facebook.com/"]').count() > 0, 'facebook link missing');
       const all = await bodyText(page);
@@ -1105,7 +1105,7 @@ export async function runBrowserSuite() {
       scenario: 'Unknown route shows the branded 404 page and contact page exposes only confirmed contact channels',
       preconditions: 'Signed out.',
       steps: 'Open /this-page-does-not-exist; open /contact; inspect phone, Instagram, Facebook; confirm no unconfirmed email/WhatsApp/address.',
-      expected: '404 page with heading and link home; contact page shows +91 88888 87536 and social links; no Avinya Care Foundation reference.',
+       expected: '404 page with heading and link home; contact page shows 7447441116 and social links; no Avinya Care Foundation reference.',
       severity: 'Medium',
     }, async () => {
       trk.take();
@@ -1117,7 +1117,7 @@ export async function runBrowserSuite() {
       await goto(page, '/contact');
       await page.waitForSelector('h1', { timeout: 10000 });
       const contactText = await bodyText(page);
-      expect(contactText.includes('+91 88888 87536'), 'phone missing on contact page');
+      expect(contactText.includes('7447441116'), 'phone missing on contact page');
       expect(/instagram\.com\/avinya\.diagnostics/i.test(contactText) || (await page.locator('a[href="https://www.instagram.com/avinya.diagnostics/"]').count()) > 0, 'Instagram link missing on contact page');
       expect(!/Avinya Care Foundation/i.test(contactText), 'Foundation name present on contact page');
       expect(!/info@|support@|hello@/i.test(contactText), 'unconfirmed email address appears on contact page');

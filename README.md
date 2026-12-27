@@ -7,7 +7,7 @@ A production-oriented pathology laboratory platform for booking lab tests and he
 ## Public links
 
 - **GitHub repository:** https://github.com/manetejas00/avinya-diagnostics
-- **Live preview (temporary):** https://ethernet-guests-geographic-montreal.trycloudflare.com — currently served through a Cloudflare quick tunnel from the local dev environment. It works only while that machine, its local PHP/Vite servers and the tunnel process are running; it uses the fictional demo accounts listed below. A permanent Hostinger staging URL will replace this link once the staging database and subdomain are provisioned.
+- **Configured public site origin:** https://diagnostics.avinyacarefoundation.org — used as the default canonical origin for SEO and generated site metadata. For local or temporary tunnel work, set `SITE_URL` explicitly; never publish a tunnel hostname as a canonical production URL.
 
 ## Tech stack
 
@@ -164,7 +164,7 @@ Hostinger staging deploy: `deploy/deploy-hostinger-staging.sh` uploads the relea
 ## Branding & logo notes
 
 - Brand: **Avinya Diagnostics** — slogan **Precision in Every Diagnosis.**
-- Confirmed contacts only: **+91 88888 87536**, Instagram **@avinya.diagnostics**, Facebook **Avinya Diagnostics**.
+- Confirmed contacts only: **7447441116**, Instagram **@avinya.diagnostics**, Facebook **Avinya Diagnostics**.
 - **Logo:** The official Avinya Diagnostics logo supplied by the company is stored in `public/brand/`:
   - `avinya-logo-transparent.png` — used in the header, patient portal, footer, admin sidebar, login/register pages, invoice modal and printed invoices/receipts
   - `avinya-logo-512.png` — opaque web-sized version

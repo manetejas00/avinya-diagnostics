@@ -9,6 +9,7 @@ import TrackingComingSoon from '../../components/common/TrackingComingSoon';
 import Seo from '../../components/common/Seo';
 import { TRACKING_COMING_SOON } from '../../lib/features';
 import { breadcrumbNode, webPageNode } from '../../lib/seo';
+import { BRAND } from '../../lib/brand';
 
 /**
  * Original customer-facing appointment tracking interface (lookup + progress).
@@ -195,9 +196,9 @@ export function TrackLookupInterface() {
               <div className="panel">
                 <div className="panel-body flex-row" style={{ justifyContent: 'space-between' }}>
                   <span className="small-muted">
-                    For assistance with this appointment, contact the laboratory at +91 88888 87536.
+                    For assistance with this appointment, contact the laboratory at {BRAND.phone}.
                   </span>
-                  <a href="tel:+918888887536" className="btn btn-secondary btn-sm"><Phone size={14} /> Call laboratory</a>
+                  <a href={`tel:${BRAND.phone.replace(/\s+/g, '')}`} className="btn btn-secondary btn-sm"><Phone size={14} /> Call laboratory</a>
                 </div>
               </div>
             </div>

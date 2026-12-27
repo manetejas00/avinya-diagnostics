@@ -1,5 +1,7 @@
 # QA-AVINYA-BOOKING-01 — Browser functional reproduction: "Patient profile not found for this account."
 
+> Historical report: the contact number mentioned below was the prior confirmed value at the time of this report. On 2026-12-27 the owner approved **7447441116** for Avinya Diagnostics; use the current brand source for present-day contact details. Captured browser snapshots remain historical evidence.
+
 **Agent:** `functional-testing-engineer` (Department 22 — Quality Assurance)
 **Date:** 2026-12-26 IST
 **Status:** REPRODUCED (evidence-backed; no source/DB edits)
@@ -61,4 +63,4 @@ Related defects (all reproducible with the same account):
 
 - Untested: live login and full booking as `manetejas00@gmail.com` (password unavailable in docs; no brute force attempted); home-collection branch of step 2/3 for a profileless account; mobile viewport for this specific error.
 - Assumptions: local dev DB state as observed on 2026-12-26; `agent-browser` mouse clicks did not trigger React onClick on the scrolled step-2 button, so DOM `.click()` was used to advance to step 3 and to submit (tooling quirk, not an app defect — identical POST/404 reproduced via curl). `DEMO_DATA_CLEANUP.md:57` recorded `faqs 0`, while the live DB now has 14 FAQ rows (unrelated post-cleanup change observed by sibling QA).
-- Recommended next action: implement the minimal frontend guard using existing `user.patient_id` (`PatientLayout.jsx` + `BookAppointmentPage.jsx`), disable Confirm booking and show one actionable "no patient profile linked to this sign-in" state with sign-out/another-account guidance and confirmed contact `+91 88888 87536`; decouple Change password from profile fetch; deduplicate error display. No DB restoration of demo profiles required.
+- Recommended next action: implement the minimal frontend guard using existing `user.patient_id` (`PatientLayout.jsx` + `BookAppointmentPage.jsx`), disable Confirm booking and show one actionable "no patient profile linked to this sign-in" state with sign-out/another-account guidance and confirmed contact `7447441116`; decouple Change password from profile fetch; deduplicate error display. No DB restoration of demo profiles required.

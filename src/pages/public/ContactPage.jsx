@@ -52,15 +52,15 @@ export default function ContactPage() {
     }
   };
 
-  const phone = settings.contact_phone || BRAND.phone;
-  const instagram = settings.instagram_url || BRAND.instagram;
-  const facebook = settings.facebook_url || BRAND.facebook;
+  const phone = BRAND.phone;
+  const instagram = BRAND.instagram;
+  const facebook = BRAND.facebook;
 
   return (
     <div>
       <Seo
         title="Contact Avinya Diagnostics"
-        description="Contact Avinya Diagnostics by phone at +91 88888 87536, Instagram, Facebook, or send an enquiry through the contact form for booking and laboratory questions."
+        description={`Contact Avinya Diagnostics by phone at ${BRAND.phone}, Instagram, Facebook, or send an enquiry through the contact form for booking and laboratory questions.`}
         path="/contact"
         jsonLd={[
           breadcrumbNode([

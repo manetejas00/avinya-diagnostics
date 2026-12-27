@@ -8,7 +8,7 @@
  *   npm run seo
  *   SITE_URL=https://your-domain.example npm run build
  *
- * Default site URL is the current public preview URL (see README "Public links").
+ * Default site URL is the configured Diagnostics site origin (see README "Public links").
  * It can be overridden with SITE_URL (or VITE_SITE_URL) at build time.
  */
 import { writeFileSync, mkdirSync } from 'node:fs';
@@ -19,7 +19,7 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 const root = resolve(__dirname, '..');
 const publicDir = resolve(root, 'public');
 
-const DEFAULT_SITE_URL = 'https://ethernet-guests-geographic-montreal.trycloudflare.com';
+const DEFAULT_SITE_URL = 'https://diagnostics.avinyacarefoundation.org';
 const SITE_URL = String(process.env.SITE_URL || process.env.VITE_SITE_URL || DEFAULT_SITE_URL)
   .trim()
   .replace(/\/+$/, '');
@@ -107,7 +107,7 @@ ${trackingComingSoon ? '- [Appointment tracking](' + SITE_URL + '/track): Curren
 
 - Brand: Avinya Diagnostics
 - Slogan: Precision in Every Diagnosis.
-- Phone: +91 88888 87536
+- Phone: 7447441116
 - Instagram: https://www.instagram.com/avinya.diagnostics/
 - Facebook: https://www.facebook.com/share/1FSycvCcWF/?mibextid=wwXIfr
 - Appointment reference format: TPL-YYYY-000001

@@ -217,7 +217,7 @@ INSERT INTO time_slots (id, label, start_time, end_time, max_appointments, statu
 INSERT INTO laboratory_settings (setting_key, setting_value) VALUES
 ('lab_name', 'Avinya Diagnostics'),
 ('slogan', 'Precision in Every Diagnosis.'),
-('contact_phone', '+91 88888 87536'),
+('contact_phone', '7447441116'),
 ('instagram_url', 'https://www.instagram.com/avinya.diagnostics/'),
 ('facebook_url', 'https://www.facebook.com/share/1FSycvCcWF/?mibextid=wwXIfr'),
 ('daily_capacity', '40'),
@@ -515,7 +515,7 @@ INSERT INTO faqs (question, answer, category, sort_order, status) VALUES
 ('Can I cancel or reschedule my appointment?', 'You can cancel an upcoming appointment from your patient account before sample collection. To reschedule, contact the laboratory using the phone number shown on the website.', 'Booking', 10, 'active'),
 ('What payment options are supported?', 'The payment methods available for your booking are shown during checkout and on your invoice. Your invoice displays the total amount and current payment status. No card or bank details are collected on this website.', 'Payments', 11, 'active'),
 ('Do I need a patient account to manage appointments and reports?', 'Yes. A patient account lets you book appointments, view and cancel upcoming bookings, manage family member details, download published reports, view invoices and update your profile.', 'Account', 12, 'active'),
-('How can I contact Avinya Diagnostics?', 'Call +91 88888 87536 or send a message through the Contact Us page. You can also follow Avinya Diagnostics on Instagram (@avinya.diagnostics) and Facebook.', 'Support', 13, 'active'),
+('How can I contact Avinya Diagnostics?', 'Call 7447441116 or send a message through the Contact Us page. You can also follow Avinya Diagnostics on Instagram (@avinya.diagnostics) and Facebook.', 'Support', 13, 'active'),
 ('Is the information on this website a medical diagnosis?', 'No. Content on this website is for appointment booking and general information only and is not a medical diagnosis or medical advice. Always consult a qualified healthcare professional about your health and test results.', 'General', 14, 'active');
 
 INSERT INTO audit_logs (user_id, action, entity_type, entity_id, ip_address, user_agent, metadata, created_at) VALUES

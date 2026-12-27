@@ -5,6 +5,8 @@
 **Scope:** Avinya Diagnostics only. Do not merge it with other companies or the NGO.  
 **Status:** Compiled from accessible prior project conversations, user-confirmed details, saved business knowledge, live scheduled-agent settings, and the project Library folder. It is not a legal registration certificate, clinical service catalogue, or verification of operational availability.
 
+> **Contact update — 27 December 2026:** The owner explicitly approved **7447441116** as the Avinya Diagnostics contact. This supersedes the prior number below. Keep it distinct from third-party contacts and do not label it WhatsApp.
+
 ## 1. Master company profile
 
 | Field | Information | Status |
@@ -17,7 +19,7 @@
 | Initial target market | Maharashtra, India | Previously documented plan |
 | Expansion | Multi-city expansion | Planned, not claimed as active |
 | Business objective | Build a trusted, accessible, patient-focused diagnostics brand | Project goal |
-| Official marketing contact | +91 88888 87536 | User-confirmed for creatives |
+| Official marketing contact | 7447441116 | Owner-approved 27 December 2026 |
 | Instagram | @avinya.diagnostics | User-confirmed |
 | Instagram URL | https://www.instagram.com/avinya.diagnostics/ | User-confirmed |
 | Facebook | Avinya Diagnostics | Brand page name |
@@ -143,7 +145,7 @@ Prefer white space, clean navy typography, restrained orange highlights, and hea
 
 - Original Avinya Diagnostics logo.
 - Precision in Every Diagnosis.
-- +91 88888 87536
+- 7447441116
 - Instagram @avinya.diagnostics
 - Instagram URL: https://www.instagram.com/avinya.diagnostics/
 - Facebook Avinya Diagnostics
@@ -204,7 +206,7 @@ Keep the footer readable and consistent. The live daily-agent prompt explicitly 
 >
 > **Precision in Every Diagnosis.**
 >
-> ☎ +91 88888 87536
+> ☎ 7447441116
 >
 > Instagram: https://www.instagram.com/avinya.diagnostics/
 >
@@ -299,7 +301,7 @@ The schedule and prompt were retrieved directly. A recorded run does not establi
 ### Exact current prompt
 
 ```text
-Create a fresh premium Instagram carousel for Avinya Diagnostics. Review original uploaded Avinya Diagnostics logo (orange sunburst, blue figures, green shield and cross) and project references and previous campaigns. Use image generation to deliver four actual separate finished 4:5 portrait images at 1080×1350 or higher, numbered 01/04, 02/04, 03/04, 04/04 in order, never a collage or text-only concept. Choose a fresh medically appropriate educational or seasonal topic; avoid repetition, misleading medical claims and invented credentials. Use authentic Indian imagery, navy, orange, white and green, professional typography and consistent premium footer on EVERY slide. Preserve original logo exactly, compositing original asset if possible; do not use Foundation logo. Footer must include +91 88888 87536, Instagram @avinya.diagnostics and https://www.instagram.com/avinya.diagnostics/ and Facebook https://www.facebook.com/share/1FSycvCcWF/?mibextid=wwXIfr. Use readable typography and verify exact contact strings and slide numbers; correct errors before delivery where possible. Include slogan Precision in Every Diagnosis. No website, unverified email, WhatsApp or address. Provide ready-to-publish caption with CTA, contact links and 8–12 relevant hashtags. Deliver for review, do not publish. If image generation or original logo access is unavailable, explicitly report the blocker rather than claiming finished posters.
+Create a fresh premium Instagram carousel for Avinya Diagnostics. Review original uploaded Avinya Diagnostics logo (orange sunburst, blue figures, green shield and cross) and project references and previous campaigns. Use image generation to deliver four actual separate finished 4:5 portrait images at 1080×1350 or higher, numbered 01/04, 02/04, 03/04, 04/04 in order, never a collage or text-only concept. Choose a fresh medically appropriate educational or seasonal topic; avoid repetition, misleading medical claims and invented credentials. Use authentic Indian imagery, navy, orange, white and green, professional typography and consistent premium footer on EVERY slide. Preserve original logo exactly, compositing original asset if possible; do not use Foundation logo. Footer must include 7447441116, Instagram @avinya.diagnostics and https://www.instagram.com/avinya.diagnostics/ and Facebook https://www.facebook.com/share/1FSycvCcWF/?mibextid=wwXIfr. Use readable typography and verify exact contact strings and slide numbers; correct errors before delivery where possible. Include slogan Precision in Every Diagnosis. No website, unverified email, WhatsApp or address. Provide ready-to-publish caption with CTA, contact links and 8–12 relevant hashtags. Deliver for review, do not publish. If image generation or original logo access is unavailable, explicitly report the blocker rather than claiming finished posters.
 ```
 
 ### Current schedule (iCalendar)
@@ -376,7 +378,7 @@ Operate exclusively in the Avinya Diagnostics context. Keep it separate from Avi
 Company brand: Avinya Diagnostics.
 Proposed legal name: Avinya Diagnostics Private Limited (not verified as incorporated).
 Slogan: Precision in Every Diagnosis.
-Marketing contact: +91 88888 87536.
+Marketing contact: 7447441116.
 Instagram: @avinya.diagnostics
 https://www.instagram.com/avinya.diagnostics/
 Facebook: Avinya Diagnostics

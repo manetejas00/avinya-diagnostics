@@ -1,5 +1,34 @@
 # IMPLEMENTATION PLAN — Recommended Changes, Migration Plan & Approval Gates
 
+> **Current plan update — 27 December 2026:** The 25 December planning snapshot below is historical and is not the current execution status. The implementation must keep the existing React + Core PHP + MySQL app; do not replay the demo seeder, rewrite to Laravel, overwrite live data, or deploy without explicit authorization. See `PROJECT_AUDIT_REPORT.md`, `DATABASE_AUDIT_REPORT.md`, and `PARTNER_INTEGRATION_AUDIT.md` for evidence and blockers.
+
+## Current scope status (27 December 2026)
+
+| Workstream | Current status | Gate / evidence |
+|---|---|---|
+| Repository architecture audit | Completed from checked-in files | `PROJECT_AUDIT_REPORT.md`; implementation is Core PHP, not Laravel. |
+| Database schema audit | Repository schema reviewed; production DB inventory not available | `DATABASE_AUDIT_REPORT.md`; no production write/read was performed. |
+| Partner fact review | Owner authorized public partner identification on 27 December 2026; operational availability and service scope remain unverified | `PARTNER_INTEGRATION_AUDIT.md`; do not imply particular services or booking arrangements. |
+| Existing diagnostic platform | Preserved; earlier local QA evidence still applies only to existing journeys | `QA_EXECUTION_REPORT.md`; API 134/135 pass, browser 26/26 pass before this new scope. |
+| Homepage partner carousel | Implemented in source; not deployed | Official-site logo assets; section labelled “Our partners”; no pause control. |
+| Eye-procedure workflow | Removed from source/routes/schema/seed files and its planned migration deleted on owner request | No live DB changes performed; actual database migration/table state was not checked and remains unknown. |
+| Cancer/insurance workflows | Not implemented | Clinical, provider, legal, routing and product details remain unverified. |
+| New phone `7447441116` | Owner-approved 2026-12-27; source/docs synchronized | Existing production database setting/FAQ needs migration `2026_12_27_015_contact_phone.sql`; not executed, and no live migration/deployment is authorized by this prompt. |
+| Production seed/migration/deployment | Not performed | Seeder is demo data with fixed IDs; new master prompt forbids automatic production deployment. |
+
+## Safe implementation order for the current master scope
+
+1. Complete audits and source review. (Current audit documents above.)
+2. Establish an explicit partner/service data contract; keep unknown historical provider attribution null.
+3. Maintain the homepage partner carousel using the owner-authorized logos and official links; do not infer service availability or booking arrangements.
+4. Add clinician/provider-reviewed cancer-screening education and database-backed catalog references; do not create products/prices from proposed templates.
+5. Add insurance enquiry models/endpoints only after user approval and data-model review.
+6. Add approved service/package management to admin only after data model and permissions are reviewed.
+7. Update contact details only after explicit business confirmation, then synchronize visible UI, email/notification templates, SEO and documentation from a single config source.
+8. Run additive migrations locally against a disposable copy; run existing and new API/browser tests; preserve current booking/payment records.
+9. Complete asset rights review and image QA. Use official partner logos only as provided/authorized; never recreate logos.
+10. Update all Markdown/docs; review diff and prepare deployment checklist. Wait for a separate explicit production deployment authorization.
+
 **Date:** 25 December 2026
 **Status:** Planning only. **Nothing below has been executed.** No business data, prices or settings were changed during the audit.
 **Inputs:** `PROJECT_AUDIT.md`, `LIVE_DATA_AUDIT.md`, `DATABASE_INTEGRITY_REPORT.md`, `PRICING_AUDIT.md`, `FUNCTIONALITY_AUDIT.md`, `SECURITY_AUDIT.md`, `SKILLS_AUDIT.md`.

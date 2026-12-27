@@ -2,7 +2,7 @@
   "schema_version": 1,
   "project": "multi-agent-website-organization",
   "created_at": "2026-12-24T17:46:55Z",
-  "updated_at": "2026-12-27T09:25:00Z",
+  "updated_at": "2026-12-27T18:35:00Z",
   "owner": "website-cto",
   "tasks": [
     {
@@ -254,7 +254,10 @@
       "assigned_agent": "api-engineer",
       "reviewing_agent": "senior-engineering-reviewer",
       "status": "VERIFIED",
-      "files": ["backend/services/PatientService.php", "backend/controllers/PatientController.php"],
+      "files": [
+        "backend/services/PatientService.php",
+        "backend/controllers/PatientController.php"
+      ],
       "evidence": "php -l PASS; GET/POST /api/patient/* 200/422; 5 concurrent requests all 200 with 1 profile; staff 403; audit patient.profile_provisioned"
     },
     {
@@ -264,7 +267,9 @@
       "assigned_agent": "frontend-integration-engineer",
       "reviewing_agent": "senior-engineering-reviewer",
       "status": "VERIFIED",
-      "files": ["src/pages/public/BookAppointmentPage.jsx"],
+      "files": [
+        "src/pages/public/BookAppointmentPage.jsx"
+      ],
       "evidence": "esbuild JSX parse PASS; npm run build PASS; single alert, no duplicate toast, BRAND.phone only"
     },
     {
@@ -301,7 +306,10 @@
       "assigned_agent": "website-cto",
       "reviewing_agent": "mobile-ux-designer; accessibility-verification-reviewer",
       "status": "VERIFIED_WITH_LIMITS",
-      "files": ["src/layouts/PublicLayout.jsx", "src/styles/extra.css"],
+      "files": [
+        "src/layouts/PublicLayout.jsx",
+        "src/styles/extra.css"
+      ],
       "evidence": "npm build and git diff --check pass; local Playwright responsive/keyboard 320–1280px pass; live OpenCode Browser 557px menu screenshot and no console errors; live JS/CSS HTTP 200; headless live 320px blocked by Hostinger browser challenge. PRODUCTION_QA_REPORT.md"
     },
     {
@@ -311,7 +319,12 @@
       "assigned_agent": "website-cto",
       "reviewing_agent": "media-director and accessibility-verification-reviewer",
       "status": "VERIFIED",
-      "files": ["src/components/common/BrandLogo.jsx", "src/components/common/IllustrativeImage.jsx", "src/components/common/InvoiceModal.jsx", "src/pages/admin/AdminAppointmentDetailPage.jsx"],
+      "files": [
+        "src/components/common/BrandLogo.jsx",
+        "src/components/common/IllustrativeImage.jsx",
+        "src/components/common/InvoiceModal.jsx",
+        "src/pages/admin/AdminAppointmentDetailPage.jsx"
+      ],
       "evidence": "All <img> tags inventoried; every static src resolves in public/; no empty alt remains; intrinsic dims corrected (IllustrativeImage 966x543, logo 512x512, hero 1145x827); npm build and live deploy verified; live page image attributes confirmed."
     },
     {
@@ -321,7 +334,15 @@
       "assigned_agent": "website-cto",
       "reviewing_agent": "backend-director and frontend-code-reviewer",
       "status": "VERIFIED",
-      "files": ["src/pages/public/BookAppointmentPage.jsx", "src/pages/admin/AdminAppointmentNewPage.jsx", "src/pages/admin/AdminAppointmentDetailPage.jsx", "backend/services/AppointmentService.php", "backend/helpers/Constants.php", "database/schema.sql", "database/seeders.sql"],
+      "files": [
+        "src/pages/public/BookAppointmentPage.jsx",
+        "src/pages/admin/AdminAppointmentNewPage.jsx",
+        "src/pages/admin/AdminAppointmentDetailPage.jsx",
+        "backend/services/AppointmentService.php",
+        "backend/helpers/Constants.php",
+        "database/schema.sql",
+        "database/seeders.sql"
+      ],
       "evidence": "Booking UIs default to and offer only home_collection; backend collection_method rule restricted to home_collection; Constants/schema/seeds/lab_visit labels cleaned; live DB column altered (ENUM('home_collection'), no lab_visit rows); no lab_visit references remain in src/backend/database (except historical archive docs)."
     },
     {
@@ -331,7 +352,10 @@
       "assigned_agent": "website-cto",
       "reviewing_agent": "frontend-code-reviewer and backend-code-reviewer",
       "status": "VERIFIED",
-      "files": ["src/pages/public/BookAppointmentPage.jsx", "backend/services/AppointmentService.php"],
+      "files": [
+        "src/pages/public/BookAppointmentPage.jsx",
+        "backend/services/AppointmentService.php"
+      ],
       "evidence": "Booking summary step 3 shows Subtotal, Discount (amount and %) and Total computed from cart items (per item discount = discount_amount when available, else max(0, standard_amount - price)); backend invoice INSERT rewritten to compute subtotal, discount and total from appointment items (was malformed with hardcoded 0 discount); invoice Subtotal/Discount/Total rows now display the discount."
     },
     {
@@ -341,7 +365,9 @@
       "assigned_agent": "website-cto",
       "reviewing_agent": "frontend-code-reviewer and qa-director",
       "status": "VERIFIED",
-      "files": ["src/main.jsx"],
+      "files": [
+        "src/main.jsx"
+      ],
       "evidence": "Browser screenshot showed blank page; console error TypeError Cannot read properties of null (reading useEffect) from top-level useEffect in main.jsx. Replaced with ScrollRestoration component inside BrowserRouter; rebuilt (index-BNXGo5YV.js) and redeployed index.html + new vendor chunks; live browser verification: homepage renders h1, public routes (/tests, /home-collection, /packages, /contact, /about, /faqs) render, /book redirects to /login as designed (RequireAuth), console errors = 0."
     },
     {
@@ -351,8 +377,334 @@
       "assigned_agent": "website-cto",
       "reviewing_agent": "qa-director and frontend-code-reviewer",
       "status": "VERIFIED",
-      "files": ["backend/services/SettingsService.php", "backend/services/AppointmentService.php", "backend/services/PaymentService.php", "src/pages/public/BookAppointmentPage.jsx", "src/pages/public/HomeCollectionPage.jsx", "src/components/common/InvoiceModal.jsx"],
+      "files": [
+        "backend/services/SettingsService.php",
+        "backend/services/AppointmentService.php",
+        "backend/services/PaymentService.php",
+        "src/pages/public/BookAppointmentPage.jsx",
+        "src/pages/public/HomeCollectionPage.jsx",
+        "src/components/common/InvoiceModal.jsx"
+      ],
       "evidence": "Root cause: live laboratory_settings lacked home_collection_enabled and SettingsService treated missing/blank as false. Fixed default (missing/blank -> enabled; explicit 0 disables; verified missing=true, 0=false, 1=true locally). Live DB: inserted home_collection_enabled=1, home_collection_charge=0, daily_capacity=40 and six default time slots (live had zero slots). Fixed round2 Number.EPSITION NaN typo, corrected pricing (Subtotal=sum(standard ?? price), Discount=standard-price, Total=payable sum(price)), invoice line amounts use standard so subtotal/discount/tax/total reconcile, corrected inverted unavailable copy, added no-slots notice. Evidence: local API E2E 14/14 checks (login, meta, 6 slots, home_collection booking, invoice math 3120.00-1611.15=1508.85, cancel), disabled-guard returns 422; local browser UI flow login->2 tests->/book step1-3->confirm->appointment TPL-2026-000045 + invoice modal (INV-2026-00046 totals reconcile); live /api/public/meta home_collection_enabled=true; live /api/public/time-slots 6 slots; live browser /book signed-in patient: no unavailable warning, radio enabled, 6 slots, Subtotal 1470.00 / Discount 654.15 (44.5%) / Total 815.85, console errors=0."
+    },
+    {
+      "id": "PLAT-AUDIT-ARCH-01",
+      "title": "Verify actual Avinya Diagnostics architecture and routes",
+      "department": "07 Frontend + 09 Backend + 10 Database",
+      "assigned_agent": "website-cto",
+      "reviewing_agent": "factual-accuracy-reviewer",
+      "status": "COMPLETED",
+      "evidence": "Checked package.json (React 18/Vite), src/App.jsx, backend/routes/api.php and database/schema.sql. Laravel brief does not match actual implementation; no conversion planned."
+    },
+    {
+      "id": "PLAT-AUDIT-DATA-01",
+      "title": "Review repository schema and production data safety",
+      "department": "10 Database + 23 Security",
+      "assigned_agent": "website-cto",
+      "reviewing_agent": "database-architect",
+      "status": "COMPLETED",
+      "evidence": "Checked database/schema.sql and migrations; no production DB connection or row inventory used. Seeders contain demo data and are not to be replayed."
+    },
+    {
+      "id": "PLAT-PARTNER-01",
+      "title": "Partner facts, service attribution and public claims audit",
+      "department": "27 Industry + 03 Brand + 17 Editorial",
+      "assigned_agent": "website-cto",
+      "reviewing_agent": "factual-accuracy-reviewer",
+      "status": "IN_REVIEW",
+      "files": [
+        "PROJECT_AUDIT_REPORT.md",
+        "PARTNER_INTEGRATION_AUDIT.md"
+      ],
+      "acceptance_criteria": "Owner-specified role mapping is clearly distinguished from verified public facts; no claim of formal agreement, booking integration, availability, price, credential or approved logo; Foundation separation preserved."
+    },
+    {
+      "id": "PLAT-DOCS-01",
+      "title": "Create current architecture, database and phased implementation reports",
+      "department": "07 Frontend + 09 Backend + 10 Database + 26 Release",
+      "assigned_agent": "website-cto",
+      "reviewing_agent": "factual-accuracy-reviewer",
+      "status": "IN_REVIEW",
+      "files": [
+        "PROJECT_AUDIT_REPORT.md",
+        "EXISTING_ARCHITECTURE.md",
+        "DATABASE_AUDIT_REPORT.md",
+        "PARTNER_INTEGRATION_AUDIT.md",
+        "AVINYA_HEALTHCARE_IMPLEMENTATION_PLAN.md",
+        "IMPLEMENTATION_PLAN.md"
+      ],
+      "acceptance_criteria": "Docs match checked-in files and mark production/live verification as blocked; no unsupported completion claims."
+    },
+    {
+      "id": "PLAT-STATIC-DIR-01",
+      "title": "Implement public partner directory and attribution",
+      "department": "07 Frontend + 03 Brand + 27 Industry",
+      "assigned_agent": "frontend-director",
+      "reviewing_agent": "website-cto",
+      "status": "VERIFIED",
+      "evidence": "Source homepage links only to three independent organizations in text, includes non-affiliation/service disclaimer, no logo/service/price/availability/booking claims, no Foundation link. Build passed, browser snapshot verified link target/rel/disclaimer with 0 console errors. No deployment."
+    },
+    {
+      "id": "PLAT-PHONE-01",
+      "title": "Confirm/synchronize Avinya Diagnostics contact number",
+      "department": "03 Brand + 17 Editorial",
+      "assigned_agent": "website-cto",
+      "reviewing_agent": "brand-identity-specialist",
+      "status": "VERIFIED",
+      "evidence": "Owner approved 7447441116. Brand source, SEO/JSON-LD, calls in public/patient pages, generated llms, seed defaults, active instructions and source docs synchronized. Migration 015 authored but not executed; live DB/deployment not changed."
+    },
+    {
+      "id": "PARTNER-AUDIT-REVIEW-01",
+      "title": "Independent factual review of platform audit documentation",
+      "department": "28 Independent Review",
+      "assigned_agent": "factual-accuracy-reviewer",
+      "reviewing_agent": "website-cto",
+      "status": "COMPLETED",
+      "files": [
+        "PROJECT_AUDIT_REPORT.md",
+        "EXISTING_ARCHITECTURE.md",
+        "DATABASE_AUDIT_REPORT.md",
+        "PARTNER_INTEGRATION_AUDIT.md",
+        "AVINYA_HEALTHCARE_IMPLEMENTATION_PLAN.md"
+      ],
+      "acceptance_criteria": "Evidence-based findings with file/line references; no file modifications.",
+      "evidence": "factual-accuracy-reviewer report received. Found HIGH original affiliation wording and medium accuracy issues; parent replaced affiliation copy, removed NGO from proposed category, and documented historical QA. Independent reviewer did not re-fetch partner sites."
+    },
+    {
+      "id": "PARTNER-AUDIT-QA-01",
+      "title": "Local production build verification after audit documentation",
+      "department": "22 Quality Assurance",
+      "assigned_agent": "qa-director",
+      "reviewing_agent": "website-cto",
+      "status": "COMPLETED",
+      "acceptance_criteria": "Run npm run build locally if safe; record exact result, no live deployment or data changes.",
+      "evidence": "Parent ran npm run build without SITE_URL after fallback correction: exit 0, 2312 modules. Verified no temporary trycloudflare host in dist/index.html or generated public SEO files, parsed JSON-LD, and asserted domain+7447441116 in JSON-LD/llms. Chunk warning: main JS 576.30 kB and charts 425.18 kB. Local browser verified links and disclaimer with zero console errors; DB-backed phone remained old because migration 015 was not executed. No deployment."
+    },
+    {
+      "id": "PARTNER-AUDIT-LEAD-01",
+      "title": "Lead review of partner claim boundaries and implementation gates",
+      "department": "27 Industry Specific Experts",
+      "assigned_agent": "industry-research-director",
+      "reviewing_agent": "website-cto",
+      "status": "COMPLETED",
+      "acceptance_criteria": "Identify conflicts between product request and brand/partner verification rules; recommend evidence-based next step.",
+      "evidence": "industry-research-director recommended neutral link-out only; no logos/forms/availability/price/partnership claim without written approval. Preserve Foundation separation; AVC remains unverified."
+    },
+    {
+      "id": "PLAT-NEUTRAL-REVIEW-01",
+      "title": "Independent review of neutral external links and contact change",
+      "department": "07 Frontend + 03 Brand + 21 Accessibility",
+      "assigned_agent": "frontend-code-reviewer",
+      "reviewing_agent": "website-cto",
+      "status": "COMPLETED",
+      "files": [
+        "src/pages/public/HomePage.jsx",
+        "src/styles/app.css",
+        "src/lib/brand.js",
+        "src/lib/seo.js",
+        "database/migrations/2026_12_27_015_contact_phone.sql"
+      ],
+      "acceptance_criteria": "No implied partnership/service availability; external links safe and clearly identified; contact number sync consistent; no live DB/deployment; report exact findings.",
+      "evidence": "frontend-code-reviewer approved link safety/accessibility and migration logic; raised MEDIUM temporary SEO fallback finding; parent corrected all three fallbacks and follow-up reviewer confirmed resolution. No independent browser/deployment run."
+    },
+    {
+      "id": "SEO-FALLBACK-01",
+      "title": "Remove temporary tunnel hostname from SEO defaults",
+      "department": "11 Technical SEO + 07 Frontend",
+      "assigned_agent": "website-cto",
+      "reviewing_agent": "frontend-code-reviewer",
+      "status": "VERIFIED",
+      "files": [
+        "src/lib/seo.js",
+        "vite.config.js",
+        "scripts/generate-seo.mjs",
+        "README.md"
+      ],
+      "evidence": "Fallbacks use configured Diagnostics origin. Independent review confirmed source; no-env build generated canonical domain in index JSON-LD, robots, sitemap; JSON-LD parsed; no tunnel hostname in built SEO files."
+    },
+    {
+      "id": "EYE-DB-DESIGN-01",
+      "title": "Read-only eye procedure/provider request data design",
+      "department": "10 Database",
+      "assigned_agent": "database-architect",
+      "reviewing_agent": "website-cto",
+      "status": "CANCELLED — owner removed feature",
+      "acceptance_criteria": "Additive schema/API model for eight per-eye procedures and provider-pending requests; no reuse of lab sample flow; exact pricing and OD/OS/both; no PII.",
+      "evidence": "Owner requested full removal on 2026-12-27. Source routes, UI, API, schema/seed definitions and the planned migration file have been removed. No database was inspected or changed; actual migration/table state remains unknown."
+    },
+    {
+      "id": "EYE-API-LEAD-01",
+      "title": "Backend route/service architecture review for eye requests",
+      "department": "09 Backend",
+      "assigned_agent": "backend-director",
+      "reviewing_agent": "website-cto",
+      "status": "CANCELLED — owner removed feature",
+      "acceptance_criteria": "Recommend secured catalogue/request/admin workflow, server quote calculation, patient ownership, no payment/appointment confirmation until provider responds.",
+      "evidence": "Owner requested full removal on 2026-12-27. Source routes, UI, API, schema/seed definitions and the planned migration file have been removed. No database was inspected or changed; actual migration/table state remains unknown."
+    },
+    {
+      "id": "EYE-QA-PLAN-01",
+      "title": "Define eye catalogue/request QA matrix",
+      "department": "22 QA",
+      "assigned_agent": "qa-director",
+      "reviewing_agent": "website-cto",
+      "status": "CANCELLED — owner removed feature",
+      "acceptance_criteria": "Test exact pricing, eye selection, tampering, auth/IDOR, pending status, no invoice/payment/sample side effects, existing lab regression and accessibility.",
+      "evidence": "Owner requested full removal on 2026-12-27. Source routes, UI, API, schema/seed definitions and the planned migration file have been removed. No database was inspected or changed; actual migration/table state remains unknown."
+    },
+    {
+      "id": "EYE-CARE-IMPLEMENT-01",
+      "title": "Implement eye procedure catalogue and provider-confirmation requests",
+      "department": "07 Frontend + 09 Backend + 10 Database",
+      "assigned_agent": "website-cto (assign after design review)",
+      "reviewing_agent": "independent-review-director",
+      "status": "CANCELLED — owner removed feature",
+      "dependencies": [
+        "EYE-DB-DESIGN-01",
+        "EYE-API-LEAD-01",
+        "EYE-QA-PLAN-01"
+      ],
+      "acceptance_criteria": "Eight approved rows; server estimate = DEL subsidy ×1.5 per eye; only OD/OS, not both; public estimate, patient request pending provider; manual provider response; patient acceptance; no payment/invoice/lab sample; admin procedure catalogue + request queue; no PII.",
+      "files": [
+        "backend/routes/api.php",
+        "backend/controllers/EyeProcedureController.php",
+        "backend/services/EyeProcedureService.php",
+        "database/migrations/2026_12_27_016_eye_procedure_requests.sql",
+        "database/schema.sql",
+        "database/seeders.sql",
+        "src/App.jsx",
+        "src/layouts/PublicLayout.jsx",
+        "src/layouts/PatientLayout.jsx",
+        "src/layouts/AdminLayout.jsx",
+        "src/pages/public/EyeCarePage.jsx",
+        "src/pages/patient/PatientEyeProcedureRequestsPage.jsx",
+        "src/pages/admin/AdminEyeProcedureRequestsPage.jsx",
+        "src/pages/admin/AdminEyeProceduresPage.jsx",
+        "src/styles/app.css",
+        "EYE_CARE_WORKFLOW_SPEC.md"
+      ],
+      "evidence": "Owner requested full removal on 2026-12-27. Source routes, UI, API, schema/seed definitions and the planned migration file have been removed. No database was inspected or changed; actual migration/table state remains unknown."
+    },
+    {
+      "id": "EYE-API-IMPL-01",
+      "title": "Implement additive eye catalogue and provider-pending API",
+      "department": "09 Backend + 10 Database",
+      "assigned_agent": "api-engineer",
+      "reviewing_agent": "secure-code-reviewer",
+      "status": "CANCELLED — owner removed feature",
+      "files": [
+        "backend/routes/api.php",
+        "backend/controllers/EyeProcedureController.php",
+        "backend/services/EyeProcedureService.php",
+        "database/migrations/2026_12_27_016_eye_procedure_requests.sql",
+        "database/schema.sql",
+        "database/seeders.sql"
+      ],
+      "acceptance_criteria": "Server pricing ×1.5, only OD/OS, owner-scoped requests, admin permissions, idempotency, provider confirmation + patient acceptance, no payment/lab side effects; no live migration.",
+      "evidence": "Owner requested full removal on 2026-12-27. Source routes, UI, API, schema/seed definitions and the planned migration file have been removed. No database was inspected or changed; actual migration/table state remains unknown."
+    },
+    {
+      "id": "EYE-FE-IMPL-01",
+      "title": "Implement eye catalog, patient request/history, and admin UI",
+      "department": "07 Frontend",
+      "assigned_agent": "frontend-integration-engineer",
+      "reviewing_agent": "frontend-code-reviewer",
+      "status": "CANCELLED — owner removed feature",
+      "files": [
+        "src/App.jsx",
+        "src/layouts/PublicLayout.jsx",
+        "src/layouts/PatientLayout.jsx",
+        "src/layouts/AdminLayout.jsx",
+        "src/pages/public/EyeCarePage.jsx",
+        "src/pages/patient/PatientEyeProcedureRequestsPage.jsx",
+        "src/pages/admin/AdminEyeProcedureRequestsPage.jsx",
+        "src/pages/admin/AdminEyeProceduresPage.jsx",
+        "src/styles/app.css"
+      ],
+      "acceptance_criteria": "Accessible responsive pages, estimate/no discount claim, pending provider and acceptance UX, no public DEL subsidy, no patient input of price, no lab cart/checkout coupling.",
+      "evidence": "Owner requested full removal on 2026-12-27. Source routes, UI, API, schema/seed definitions and the planned migration file have been removed. No database was inspected or changed; actual migration/table state remains unknown."
+    },
+    {
+      "id": "EYE-FE-LEAD-01",
+      "title": "Lead review of eye workflow frontend scope",
+      "department": "07 Frontend",
+      "assigned_agent": "frontend-director",
+      "reviewing_agent": "website-cto",
+      "status": "CANCELLED — owner removed feature",
+      "acceptance_criteria": "Accessible/responsive UI guardrails; no lab booking/payment/sample coupling, no subsidy exposure, no implied provider booking.",
+      "evidence": "Owner requested full removal on 2026-12-27. Source routes, UI, API, schema/seed definitions and the planned migration file have been removed. No database was inspected or changed; actual migration/table state remains unknown."
+    },
+    {
+      "id": "EYE-FE-REVIEW-01",
+      "title": "Independent review of eye frontend",
+      "department": "07 Frontend",
+      "assigned_agent": "frontend-code-reviewer",
+      "reviewing_agent": "website-cto",
+      "status": "CANCELLED — owner removed feature",
+      "evidence": "Owner requested full removal on 2026-12-27. Source routes, UI, API, schema/seed definitions and the planned migration file have been removed. No database was inspected or changed; actual migration/table state remains unknown."
+    },
+    {
+      "id": "EYE-SEC-REVIEW-01",
+      "title": "Independent eye API security/privacy review",
+      "department": "23 Security",
+      "assigned_agent": "secure-code-reviewer",
+      "reviewing_agent": "website-cto",
+      "status": "CANCELLED — owner removed feature",
+      "evidence": "Owner requested full removal on 2026-12-27. Source routes, UI, API, schema/seed definitions and the planned migration file have been removed. No database was inspected or changed; actual migration/table state remains unknown."
+    },
+    {
+      "id": "EXT-CAROUSEL-01",
+      "title": "Replace homepage external-link disclaimer with neutral looping logo/link carousel",
+      "department": "03 Creative + 08 Motion + 07 Frontend",
+      "assigned_agent": "website-cto",
+      "reviewing_agent": "motion-performance-reviewer",
+      "status": "COMPLETED — SOURCE, BUILD, INTERACTION VERIFIED",
+      "dependencies": [],
+      "files": [
+        "src/pages/public/HomePage.jsx",
+        "src/styles/app.css"
+      ],
+      "acceptance_criteria": "Neutral external websites section; disclaimer removed; no partner claim; local Suburban logo + text labels for other destinations; loop pauses via button/hover/focus; reduced-motion and coarse-pointer static horizontal scroll fallback; duplicate links excluded from accessibility/tab order.",
+      "evidence": "Parent implementation + independent motion review. Build and diff checks pass. Browser snapshot confirms neutral External websites heading, three external links, no disclaimer, approved brand phone; Pause carousel click changes label/aria-pressed and animation-play-state=paused. Screenshot capture for carousel element returned blank due browser capture behavior; DOM/accessibility snapshot is verified. Mobile/reduced-motion branches inspected in CSS but not device-emulated."
+    },
+    {
+      "id": "BRAND-PHONE-GLOBAL-01",
+      "title": "Replace obsolete public phone across site, tests, and current guidance",
+      "department": "03 Creative + 07 Frontend + 22 QA",
+      "assigned_agent": "website-cto",
+      "reviewing_agent": "website-cto",
+      "status": "COMPLETED — RUNTIME DB MIGRATION NOT RUN",
+      "files": [
+        "src/pages/public/HomePage.jsx",
+        "src/pages/public/ContactPage.jsx",
+        "src/pages/admin/AdminSettingsPage.jsx",
+        "database/migrations/2026_12_26_013_faq_content.sql",
+        "tests/qa/browser-e2e.mjs",
+        "QA_TEST_CASES.md",
+        "docs/qa/booking-profile-error/QA_REPORT.md",
+        "docs/qa/booking-profile-error/code-review.md"
+      ],
+      "acceptance_criteria": "All current pages and QA expectations use the owner-approved 7447441116; no obsolete phone remains in active frontend/test/current guidance; historical captured snapshots are preserved; no live DB migration/deploy without separate authorization.",
+      "evidence": "Source/test search found no outdated number outside historical snapshots and legacy replacement migration. Browser verified /contact displays 7447441116; homepage source now pins the approved constant. `node --check tests/qa/browser-e2e.mjs`, npm run build, and git diff --check pass. Contact migration 015 not run."
+    },
+    {
+      "id": "EXT-LOGO-CAROUSEL-02",
+      "title": "Polish external website carousel and add official company logos",
+      "department": "07 Frontend + 08 Motion + 19 Media",
+      "assigned_agent": "website-cto",
+      "reviewing_agent": "motion-performance-reviewer; asset-licensing-reviewer",
+      "status": "IMPLEMENTED — build and browser verified; not deployed",
+      "files": [
+        "src/pages/public/HomePage.jsx",
+        "src/styles/app.css",
+        "public/images/partners/suburban-diagnostics-official.webp",
+        "public/images/partners/dr-agarwals-eye-hospital.svg",
+        "public/images/partners/avc-dhanam.jpg",
+        "public/images/partners/avc-dhanam-cropped.jpg",
+        "public/images/partners/README.md"
+      ],
+      "acceptance_criteria": "Balanced logo cards, aligned logos/captions, smoother 46-second loop, usable focus/pause, mobile/reduced-motion static scroll fallback, identical duplicated loop and no overflow, neutral external-site wording. Assets sourced from official site pages; do not call them partners or imply endorsement.",
+      "evidence": "Owner authorized partner identification; heading is “Our partners”; no pause control. Browser verifies all three logos load, partner links are correct, no horizontal document overflow, and there are zero console errors. `/eye-care` returns the app 404 page. `npm run build`, `git diff --check`, all backend PHP lint, and workflow JSON validation pass. Built dist grep shows no eye-feature strings. No DB access/change or deployment; DB state unknown. Asset-specific logo reuse terms remain unverified."
     }
   ]
 }

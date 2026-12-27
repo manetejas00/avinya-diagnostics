@@ -1,18 +1,144 @@
 {
   "schema_version": 1,
-  "file_ownership": {},
+  "file_ownership": {
+    "PROJECT_AUDIT_REPORT.md": "website-cto (single editor); factual-accuracy-reviewer read-only",
+    "EXISTING_ARCHITECTURE.md": "website-cto (single editor); factual-accuracy-reviewer read-only",
+    "DATABASE_AUDIT_REPORT.md": "website-cto (single editor); factual-accuracy-reviewer read-only",
+    "PARTNER_INTEGRATION_AUDIT.md": "website-cto (single editor); factual-accuracy-reviewer and industry-research-director read-only",
+    "AVINYA_HEALTHCARE_IMPLEMENTATION_PLAN.md": "website-cto (single editor); reviewers read-only",
+    "IMPLEMENTATION_PLAN.md": "website-cto (single editor); reviewers read-only",
+    "backend/routes/api.php": "website-cto — removed eye-only API route registrations; preserve remaining routes",
+    "database/schema.sql": "website-cto — removed eye-only schema definitions; preserve all other schema",
+    "database/seeders.sql": "website-cto — removed eye-only seed rows/permissions; preserve all other seed data",
+    "src/App.jsx": "frontend-integration-engineer — sole editor",
+    "src/layouts/PublicLayout.jsx": "frontend-integration-engineer",
+    "src/layouts/PatientLayout.jsx": "frontend-integration-engineer",
+    "src/layouts/AdminLayout.jsx": "frontend-integration-engineer",
+    "src/styles/app.css": "website-cto — homepage partner carousel styles only",
+    "src/pages/public/HomePage.jsx": "website-cto — homepage partner carousel only"
+  },
   "active_assignments": [
     {
       "task_id": "SEO-AEO-GEO-03",
-      "role": "C \u2014 Reviewer",
+      "role": "C — Reviewer",
       "status": "ASSIGNED",
       "assigned_at": "2026-12-25T20:06:44Z"
     },
     {
       "task_id": "SEO-AEO-GEO-04",
-      "role": "D \u2014 Tester",
+      "role": "D — Tester",
       "status": "ASSIGNED",
       "assigned_at": "2026-12-25T20:06:44Z"
+    },
+    {
+      "task_id": "EYE-DB-DESIGN-01",
+      "agent": "database-architect",
+      "role": "A — Data model researcher",
+      "status": "CANCELLED — owner removed feature; no database access",
+      "assigned_at": "2026-12-27"
+    },
+    {
+      "task_id": "EYE-API-LEAD-01",
+      "agent": "backend-director",
+      "role": "E — Backend lead review",
+      "status": "CANCELLED — owner removed feature; no database access",
+      "assigned_at": "2026-12-27"
+    },
+    {
+      "task_id": "EYE-QA-PLAN-01",
+      "agent": "qa-director",
+      "role": "D — QA planning",
+      "status": "CANCELLED — owner removed feature; no database access",
+      "assigned_at": "2026-12-27"
+    },
+    {
+      "task_id": "EYE-API-IMPL-01",
+      "agent": "api-engineer",
+      "role": "B — Backend implementer",
+      "status": "CANCELLED — owner removed feature; no database access",
+      "assigned_at": "2026-12-27",
+      "files": [
+        "backend/routes/api.php",
+        "backend/controllers/EyeProcedureController.php",
+        "backend/services/EyeProcedureService.php",
+        "database/migrations/2026_12_27_016_eye_procedure_requests.sql",
+        "database/schema.sql",
+        "database/seeders.sql"
+      ]
+    },
+    {
+      "task_id": "EYE-FE-IMPL-01",
+      "agent": "frontend-integration-engineer",
+      "role": "B — Frontend implementer",
+      "status": "CANCELLED — owner removed feature; no database access",
+      "assigned_at": "2026-12-27",
+      "files": [
+        "src/App.jsx",
+        "src/layouts/PublicLayout.jsx",
+        "src/layouts/PatientLayout.jsx",
+        "src/layouts/AdminLayout.jsx",
+        "src/pages/public/EyeCarePage.jsx",
+        "src/pages/patient/PatientEyeProcedureRequestsPage.jsx",
+        "src/pages/admin/AdminEyeProcedureRequestsPage.jsx",
+        "src/pages/admin/AdminEyeProceduresPage.jsx",
+        "src/styles/app.css"
+      ]
+    },
+    {
+      "task_id": "EYE-FE-LEAD-01",
+      "agent": "frontend-director",
+      "role": "E — Frontend lead review",
+      "status": "CANCELLED — owner removed feature; no database access",
+      "assigned_at": "2026-12-27"
+    },
+    {
+      "task_id": "EYE-RUNTIME-QA-01",
+      "agent": "website-cto",
+      "role": "D — Parent verification",
+      "status": "CANCELLED — owner removed feature; no database access",
+      "assigned_at": "2026-12-27",
+      "notes": "Static PHP lint/build/diff checks pass; public route rendered, catalogue API 500 due unavailable schema. Do not run migration without explicit user authorization."
+    },
+    {
+      "task_id": "EXT-CAROUSEL-01",
+      "agent": "website-cto",
+      "role": "A/B/D — parent inspect, implement, test",
+      "status": "COMPLETED",
+      "assigned_at": "2026-12-27",
+      "files": [
+        "src/pages/public/HomePage.jsx",
+        "src/styles/app.css"
+      ]
+    },
+    {
+      "task_id": "EXT-CAROUSEL-REVIEW-01",
+      "agent": "motion-performance-reviewer",
+      "role": "C — independent motion/accessibility review",
+      "status": "COMPLETED",
+      "assigned_at": "2026-12-27",
+      "files": [
+        "src/pages/public/HomePage.jsx",
+        "src/styles/app.css"
+      ]
+    },
+    {
+      "task_id": "BRAND-PHONE-GLOBAL-01",
+      "agent": "website-cto",
+      "role": "A/B/C/D/E — parent verification",
+      "status": "COMPLETED — migration pending explicit approval",
+      "assigned_at": "2026-12-27"
+    },
+    {
+      "task_id": "EXT-LOGO-CAROUSEL-02",
+      "agent": "website-cto",
+      "role": "Parent — implementation and verification",
+      "status": "IMPLEMENTED — build/browser verified; not deployed",
+      "assigned_at": "2026-12-27",
+      "files": [
+        "src/pages/public/HomePage.jsx",
+        "src/styles/app.css",
+        "public/images/partners/*"
+      ]
     }
   ],
   "completed_assignments": [
@@ -74,11 +200,115 @@
     },
     {
       "task_id": "SEO-AEO-GEO-01",
-      "role": "A \u2014 Researcher",
+      "role": "A — Researcher",
       "agent": "explore sub-agent",
       "status": "COMPLETED",
       "completed_at": "2026-12-25T20:06:44Z",
       "summary": "Audited metadata, headings, schema, robots/sitemap/llms, FAQ flow, deploy/.htaccess constraints."
+    },
+    {
+      "task_id": "PLAT-PHONE-01",
+      "role": "B — Brand/contact implementation (parent)",
+      "agent": "website-cto",
+      "status": "IMPLEMENTED — REVIEW PENDING",
+      "completed_at": "2026-12-27",
+      "summary": "Canonical source and current docs updated to owner-approved 7447441116; additive contact migration authored but not executed; hosted deployment unchanged."
+    },
+    {
+      "task_id": "PLAT-NEUTRAL-REVIEW-01",
+      "role": "C — Independent frontend/brand review",
+      "agent": "frontend-code-reviewer",
+      "status": "COMPLETED",
+      "completed_at": "2026-12-27",
+      "summary": "Approved neutral links, link safety, focus and migration logic. Identified the temporary SEO fallback; parent fixed it; follow-up review confirmed resolution."
+    },
+    {
+      "task_id": "SEO-FALLBACK-01",
+      "role": "C — Independent reviewer",
+      "agent": "frontend-code-reviewer",
+      "status": "COMPLETED",
+      "completed_at": "2026-12-27",
+      "summary": "Confirmed canonical fallback source fix. Build artifact validation was performed by parent, not reviewer."
+    },
+    {
+      "task_id": "EYE-FE-LEAD-01",
+      "role": "Department review/research",
+      "agent": "frontend-director",
+      "status": "COMPLETED",
+      "completed_at": "2026-12-27",
+      "summary": "Dedicated provider-pending flow endorsed; specified accessible OD/OS, pending/acceptance, estimate/no payment and no-affiliation guardrails."
+    },
+    {
+      "task_id": "EYE-DB-DESIGN-01",
+      "role": "Department review/research",
+      "agent": "database-architect",
+      "status": "COMPLETED",
+      "completed_at": "2026-12-27",
+      "summary": "Separate additive eye catalog/request/events model, snapshots and ownership; parent resolved eye/price/confirmation choices."
+    },
+    {
+      "task_id": "EYE-API-LEAD-01",
+      "role": "Department review/research",
+      "agent": "backend-director",
+      "status": "COMPLETED",
+      "completed_at": "2026-12-27",
+      "summary": "Separate API/status path to avoid lab appointment/sample/payment side effects."
+    },
+    {
+      "task_id": "EYE-QA-PLAN-01",
+      "role": "Department review/research",
+      "agent": "qa-director",
+      "status": "COMPLETED",
+      "completed_at": "2026-12-27",
+      "summary": "QA matrix drafted; full harness writes DB and is deferred until isolated QA DB."
+    },
+    {
+      "task_id": "EYE-FE-REVIEW-01",
+      "role": "Independent review",
+      "agent": "frontend-code-reviewer",
+      "status": "COMPLETED",
+      "completed_at": "2026-12-27",
+      "summary": "Source review found medium form label/incomplete confirmation/date issues and low empty state; implementer addressed; browser backend is unavailable."
+    },
+    {
+      "task_id": "EYE-SEC-REVIEW-01",
+      "role": "Independent review",
+      "agent": "secure-code-reviewer",
+      "status": "COMPLETED",
+      "completed_at": "2026-12-27",
+      "summary": "Source review found medium idempotency replay/deactivation and low malformed route IDs; API implementer fixed and linted."
+    },
+    {
+      "task_id": "EXT-CAROUSEL-REVIEW-01",
+      "role": "Independent motion review",
+      "agent": "motion-performance-reviewer",
+      "status": "COMPLETED",
+      "completed_at": "2026-12-27",
+      "summary": "Found missing explicit pause and touch scrolling. Parent added pause button, reduced-motion/coarse-pointer scrollable fallback; loop structure and duplicate link semantics looked sound in source review."
+    },
+    {
+      "task_id": "EXT-LOGO-RESEARCH-01",
+      "role": "Independent research/review",
+      "agent": "image-research-specialist",
+      "status": "COMPLETED",
+      "completed_at": "2026-12-27",
+      "summary": "Official logo sources identified for all three external destinations; reuse permissions unverified."
+    },
+    {
+      "task_id": "EXT-LOGO-LICENSE-01",
+      "role": "Independent research/review",
+      "agent": "asset-licensing-reviewer",
+      "status": "COMPLETED",
+      "completed_at": "2026-12-27",
+      "summary": "Official URL provenance documented; no legal permission established. Marks retain owner rights; no partnership language. Keep clearance as publication risk. Owner subsequently authorized public partner identification; asset-specific logo reuse terms remain separately unverified."
+    },
+    {
+      "task_id": "EYE-REMOVE-OWNER-REQUEST-01",
+      "agent": "website-cto",
+      "role": "Parent — removal and verification",
+      "status": "IMPLEMENTED — SOURCE/BUILD/BROWSER VERIFIED; DB UNTOUCHED",
+      "completed_at": "2026-12-27",
+      "summary": "All requested eye-procedure feature source removed; partner carousel retained and relabelled. npm build, backend PHP lint, diff check and workflow JSON pass; no source/build matches; /eye-care returns 404. No DB check/change; actual DB state unknown."
     }
   ]
 }
