@@ -13,6 +13,14 @@ $router->get('/health', [PublicController::class, 'health']);
 // Public website & authentication
 // ---------------------------------------------------------------------------
 $router->get('/public/home', [PublicController::class, 'home']);
+
+// ---------------------------------------------------------------------------
+// Versioned server-to-server integration API (Avinya Care Foundation)
+// Authenticated with X-Integration-Key; read-only sanitized public catalogue.
+// ---------------------------------------------------------------------------
+$router->get('/v1/integration/health', [IntegrationController::class, 'health']);
+$router->get('/v1/integration/tests', [IntegrationController::class, 'tests']);
+$router->get('/v1/integration/packages', [IntegrationController::class, 'packages']);
 $router->get('/public/categories', [PublicController::class, 'categories']);
 $router->get('/public/tests', [PublicController::class, 'tests']);
 $router->get('/public/tests/{id}', [PublicController::class, 'test']);
