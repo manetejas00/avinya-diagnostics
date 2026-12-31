@@ -5,6 +5,16 @@ export const BRAND = {
   phone: '7447441116',
   instagram: 'https://www.instagram.com/avinya.diagnostics/',
   facebook: 'https://www.facebook.com/share/1FSycvCcWF/?mibextid=wwXIfr',
+  foundationUrl: 'https://avinyacarefoundation.org',
+  foundation: {
+    home: 'https://avinyacarefoundation.org/',
+    assistance: 'https://avinyacarefoundation.org/assistance',
+    awareness: 'https://avinyacarefoundation.org/services',
+    camps: 'https://avinyacarefoundation.org/events',
+    donate: 'https://avinyacarefoundation.org/donate',
+    crowdfunding: 'https://avinyacarefoundation.org/crowdfunding',
+    stories: 'https://avinyacarefoundation.org/stories',
+  },
 };
 
 export const STAFF_ROLES = [

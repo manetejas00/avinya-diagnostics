@@ -16,6 +16,7 @@ const navItems = [
   { to: '/track', label: 'Track' },
   { to: '/faqs', label: 'FAQs' },
   { to: '/contact', label: 'Contact' },
+  { to: '/ngo-support', label: 'NGO Support' },
 ];
 
 function Header() {
@@ -235,6 +236,7 @@ function Footer() {
               <li><Link to="/services">Our Services</Link></li>
               <li><Link to="/packages">Test Packages</Link></li>
               <li><Link to="/contact">Contact Us</Link></li>
+              <li><Link to="/ngo-support">Avinya Care Foundation ↗</Link></li>
             </ul>
           </div>
           <div>
@@ -245,6 +247,8 @@ function Footer() {
               <li><Link to="/track">Appointment Tracking</Link></li>
               <li><Link to="/home-collection">Home Sample Collection</Link></li>
               <li><Link to="/faqs">FAQs</Link></li>
+              <li><a href={BRAND.foundation.assistance} target="_blank" rel="noopener noreferrer">Patient Financial Assistance ↗</a></li>
+              <li><a href={BRAND.foundation.donate} target="_blank" rel="noopener noreferrer">Donate to Foundation ↗</a></li>
             </ul>
           </div>
           <div>

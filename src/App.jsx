@@ -24,6 +24,7 @@ import LoginPage from './pages/public/LoginPage';
 import RegisterPage from './pages/public/RegisterPage';
 import BootstrapSuperAdminPage from './pages/public/BootstrapSuperAdminPage';
 import NotFoundPage from './pages/public/NotFoundPage';
+import NgoSupportPage from './pages/public/NgoSupportPage';
 
 // Patient pages
 import PatientOverviewPage from './pages/patient/PatientOverviewPage';
@@ -112,6 +113,7 @@ export default function App() {
         <Route path="/home-collection" element={<HomeCollectionPage />} />
         <Route path="/cart" element={<CartPage />} />
         <Route path="/contact" element={<ContactPage />} />
+        <Route path="/ngo-support" element={<NgoSupportPage />} />
         <Route path="/faqs" element={<FaqsPage />} />
         <Route path="/track" element={<TrackPage />} />
         <Route path="/login" element={<LoginPage />} />
