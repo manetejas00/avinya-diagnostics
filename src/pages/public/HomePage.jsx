@@ -155,57 +155,112 @@ export default function HomePage() {
           }),
         ]}
       />
-      <section className="hero-v2" aria-labelledby="hero-title">
-        <div className="container hero-v2-grid">
-          <div className="hero-v2-copy">
-            <span className="hero-v2-eyebrow">
-              <span className="hero-v2-dot" aria-hidden="true" /> Pathology &amp; Diagnostic Laboratory
-            </span>
-            <h1 id="hero-title" className="hero-v2-title">
-              Quality Diagnostics. <span className="hero-v2-title-accent">Right at Your Doorstep.</span>
-            </h1>
-            <p className="hero-v2-lead">
-              Book your diagnostic tests online and let our trained professionals collect your samples
-              from the comfort of your home.
-            </p>
-            <div className="hero-v2-ctas">
-              <Link to="/book" className="hero-v2-btn hero-v2-btn-primary">
-                Book a Test <ArrowRight size={17} />
-              </Link>
-              <Link to="/tests" className="hero-v2-btn hero-v2-btn-secondary">
-                Explore Tests
-              </Link>
-            </div>
-            <div className="hero-v2-service">
-              <span className="hero-v2-service-icon" aria-hidden="true"><Home size={18} /></span>
-              <span className="hero-v2-service-copy">
-                <strong>Convenient Home Sample Collection</strong>
-                <small>Trained sample collection staff visit you at your booked time slot.</small>
+      <section className="hero-lab" aria-labelledby="hero-title">
+        <div className="container">
+          <div className="hero-lab-grid">
+            <div className="hero-lab-copy">
+              <span className="hero-lab-eyebrow">
+                <span className="hero-lab-dot" aria-hidden="true" /> Pathology &amp; Diagnostic Laboratory
               </span>
+              <h1 id="hero-title" className="hero-lab-title">
+                Precision in <span className="hero-lab-title-accent">Every Diagnosis.</span>
+              </h1>
+              <p className="hero-lab-lead">
+                Book pathology lab tests and health checkup packages online with Avinya Diagnostics.
+                Choose home sample collection where available and access your reports from your account.
+              </p>
+              <div className="hero-lab-ctas">
+                <Link to="/book" className="hero-lab-btn hero-lab-btn-primary">
+                  Book a Test <ArrowRight size={17} />
+                </Link>
+                <Link to="/tests" className="hero-lab-btn hero-lab-btn-outline">
+                  Explore Tests
+                </Link>
+              </div>
+
+              <ul className="hero-lab-checks" aria-label="What you can do online">
+                <li className="hero-lab-check">
+                  <span className="hero-lab-check-icon" aria-hidden="true"><FlaskConical size={17} /></span>
+                  <span>
+                    <strong>Lab tests &amp; health packages</strong>
+                    <small>Browse the catalogue and choose what you need</small>
+                  </span>
+                </li>
+                <li className="hero-lab-check">
+                  <span className="hero-lab-check-icon" aria-hidden="true"><Home size={17} /></span>
+                  <span>
+                    <strong>Home sample collection</strong>
+                    <small>Where available, choose your preferred slot online</small>
+                  </span>
+                </li>
+                <li className="hero-lab-check">
+                  <span className="hero-lab-check-icon" aria-hidden="true"><FileText size={17} /></span>
+                  <span>
+                    <strong>Reports in your account</strong>
+                    <small>Sign in to view reports and booking details</small>
+                  </span>
+                </li>
+              </ul>
+
+              <a className="hero-lab-contact" href={`tel:${phone.replace(/\s+/g, '')}`}>
+                <span className="hero-lab-contact-icon" aria-hidden="true"><Phone size={15} /></span>
+                Need help choosing a test? <strong>{BRAND.phone}</strong>
+              </a>
+            </div>
+
+            <div className="hero-lab-visual">
+              <div className="hero-lab-frame-accent" aria-hidden="true" />
+              <div className="hero-lab-frame-ring" aria-hidden="true" />
+              <figure className="hero-lab-image-frame">
+                <img
+                  className="hero-lab-image"
+                  src="/images/hero/home-sample-collection-hero.jpg"
+                  alt="Illustrative image: a trained phlebotomist in scrubs and gloves collecting a blood sample from a seated patient at home."
+                  width="1145"
+                  height="827"
+                  loading="eager"
+                  decoding="async"
+                  fetchpriority="high"
+                />
+                <figcaption className="hero-lab-visual-tag">Illustrative visual</figcaption>
+              </figure>
+
+              <div className="hero-lab-float hero-lab-float-top">
+                <span className="hero-lab-float-icon hero-lab-float-icon-orange" aria-hidden="true">
+                  <CalendarCheck size={18} />
+                </span>
+                <div>
+                  <strong>Book online, collect at home</strong>
+                  <small>Pick a date &amp; time slot where home collection is available</small>
+                </div>
+              </div>
+
+              <div className="hero-lab-float hero-lab-float-bottom">
+                <span className="hero-lab-float-icon hero-lab-float-icon-blue" aria-hidden="true">
+                  <ShieldCheck size={18} />
+                </span>
+                <div>
+                  <strong>Start with a test or package</strong>
+                  <small>Lab tests, health checkups and home collection</small>
+                </div>
+                <Link to="/packages" className="hero-lab-mini-link">
+                  Packages <ArrowRight size={14} />
+                </Link>
+              </div>
             </div>
           </div>
 
-          <div className="hero-v2-visual">
-            <figure className="hero-v2-image-frame">
-              <img
-                className="hero-v2-image"
-                src="/images/hero/home-sample-collection-hero.jpg"
-                alt="Illustrative image: a trained phlebotomist in scrubs and gloves collecting a blood sample from a seated patient at home."
-                width="1145"
-                height="827"
-                loading="eager"
-                decoding="async"
-                fetchpriority="high"
-              />
-            </figure>
-            <div className="hero-v2-float-card">
-              <span className="hero-v2-float-icon" aria-hidden="true"><CalendarCheck size={19} /></span>
-              <div>
-                <strong>Book online, collect at home</strong>
-                <small>Choose a date &amp; time slot — follow every step in your account</small>
-              </div>
+          <div className="hero-lab-rail" aria-label="Quick actions">
+            <span className="hero-lab-rail-label">Explore Avinya</span>
+            <div className="hero-lab-rail-links">
+              <Link to="/tests"><Microscope size={15} aria-hidden="true" /> Lab tests</Link>
+              <Link to="/packages"><ClipboardList size={15} aria-hidden="true" /> Health packages</Link>
+              <Link to="/home-collection"><Home size={15} aria-hidden="true" /> Home collection</Link>
+              <Link to="/book"><CalendarCheck size={15} aria-hidden="true" /> Book a test</Link>
             </div>
-            <p className="hero-v2-note">Illustrative visual</p>
+            <a className="hero-lab-rail-call" href={`tel:${phone.replace(/\s+/g, '')}`}>
+              <Phone size={15} aria-hidden="true" /> {BRAND.phone}
+            </a>
           </div>
         </div>
       </section>
