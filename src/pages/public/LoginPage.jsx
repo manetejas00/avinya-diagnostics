@@ -93,8 +93,9 @@ export default function LoginPage() {
                   onChange={onChange}
                   autoComplete="email"
                   aria-invalid={Boolean(errors.email)}
+                  aria-describedby={errors.email ? 'login-email-error' : undefined}
                 />
-                {errors.email && <span className="field-error">{errors.email}</span>}
+                {errors.email && <span id="login-email-error" className="field-error">{errors.email}</span>}
               </div>
               <div className="field">
                 <label htmlFor="login-password">Password</label>
@@ -108,18 +109,18 @@ export default function LoginPage() {
                     onChange={onChange}
                     autoComplete="current-password"
                     aria-invalid={Boolean(errors.password)}
+                    aria-describedby={errors.password ? 'login-password-error' : undefined}
                     style={{ paddingRight: '4.5rem' }}
                   />
                   <button
                     type="button"
-                    className="link-btn"
-                    style={{ position: 'absolute', right: 10, top: '50%', transform: 'translateY(-50%)', fontSize: '0.78rem' }}
+                    className="link-btn password-visibility-toggle"
                     onClick={() => setShowPassword((v) => !v)}
                   >
                     {showPassword ? 'Hide' : 'Show'}
                   </button>
                 </div>
-                {errors.password && <span className="field-error">{errors.password}</span>}
+                {errors.password && <span id="login-password-error" className="field-error">{errors.password}</span>}
               </div>
               <button type="submit" className="btn btn-primary btn-block" disabled={submitting}>
                 <LogIn size={16} /> {submitting ? 'Signing in…' : 'Sign in'}

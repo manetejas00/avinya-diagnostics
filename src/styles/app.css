@@ -221,6 +221,16 @@ ul {
   text-decoration: underline;
 }
 
+.password-visibility-toggle {
+  position: absolute;
+  right: 2px;
+  top: 50%;
+  transform: translateY(-50%);
+  min-width: 44px;
+  min-height: 44px;
+  font-size: 0.78rem;
+}
+
 /* ---------- Forms ---------- */
 .form-grid {
   display: grid;
@@ -2379,13 +2389,14 @@ ul {
 }
 
 @media (pointer: coarse) {
-  .dashboard-content .input,
-  .dashboard-content .select,
-  .dashboard-content .textarea,
-  .modal .input,
-  .modal .select,
-  .modal .textarea {
+  .input,
+  .select,
+  .textarea {
     font-size: 16px;
+  }
+
+  .btn-sm {
+    min-height: 44px;
   }
 }
 
