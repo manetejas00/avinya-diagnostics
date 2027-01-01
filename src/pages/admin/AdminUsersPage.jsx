@@ -237,7 +237,7 @@ export default function AdminUsersPage() {
           {data.items.length === 0 ? (
             <EmptyState title="No users found" message="Adjust the filters or create a new staff user." />
           ) : (
-            <div className="table-wrap">
+            <div className="table-wrap mobile-card-table" role="region" aria-label="Staff users table" tabIndex={0}>
               <table className="data-table">
                 <thead>
                   <tr>
@@ -254,27 +254,27 @@ export default function AdminUsersPage() {
                 <tbody>
                   {data.items.map((u) => (
                     <tr key={u.id}>
-                      <td>
+                      <td data-label="User">
                         <span className="cell-strong">{u.name}</span>
                         <div className="cell-sub">User #{u.id}{u.is_demo ? ' · demo' : ''}</div>
                       </td>
-                      <td>{u.email}</td>
-                      <td>{u.phone || '—'}</td>
-                      <td><span className="badge badge-teal">{u.role_label}</span></td>
-                      <td><StatusBadge status={u.status} /></td>
-                      <td>
+                      <td data-label="Email">{u.email}</td>
+                      <td data-label="Phone">{u.phone || '—'}</td>
+                      <td data-label="Role"><span className="badge badge-teal">{u.role_label}</span></td>
+                      <td data-label="Status"><StatusBadge status={u.status} /></td>
+                      <td data-label="Collection profile">
                         {u.collection_staff_id ? (
                           <span className="badge badge-info">Staff #{u.collection_staff_id} · {u.collection_staff_status}</span>
                         ) : '—'}
                       </td>
-                      <td>{u.last_login_at ? formatDateTime(u.last_login_at) : 'Never'}</td>
-                      <td>
+                      <td data-label="Last login">{u.last_login_at ? formatDateTime(u.last_login_at) : 'Never'}</td>
+                      <td data-label="Actions">
                         {canManage && (
                           <div className="table-actions">
                             <button type="button" className="btn btn-secondary btn-sm" onClick={() => openEdit(u)}><Pencil size={13} /> Edit</button>
                             <button type="button" className="btn btn-ghost btn-sm" onClick={() => openReset(u)}><KeyRound size={13} /> Reset</button>
                             {u.id !== currentUser?.id && (
-                              <button type="button" className="btn btn-danger btn-sm" onClick={() => { setDeleteError(''); setDeleteTarget(u); }}><Trash2 size={13} /></button>
+                              <button type="button" className="btn btn-danger btn-sm" aria-label={`Delete ${u.name}`} onClick={() => { setDeleteError(''); setDeleteTarget(u); }}><Trash2 size={13} /></button>
                             )}
                           </div>
                         )}

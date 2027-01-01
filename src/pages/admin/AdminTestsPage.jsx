@@ -257,7 +257,7 @@ export default function AdminTestsPage() {
           {data.items.length === 0 ? (
             <EmptyState title="No tests found" message="Adjust your search or add a new test to the catalogue." action={canManage ? <button type="button" className="btn btn-primary btn-sm" onClick={openNew}><Plus size={14} /> New test</button> : null} />
           ) : (
-            <div className="table-wrap">
+            <div className="table-wrap mobile-card-table" role="region" aria-label="Lab tests table" tabIndex={0}>
               <table className="data-table">
                 <thead>
                   <tr>
@@ -277,32 +277,32 @@ export default function AdminTestsPage() {
                 <tbody>
                   {data.items.map((t) => (
                     <tr key={t.id}>
-                      <td>
+                      <td data-label="Test">
                         <span className="cell-strong">{t.name}</span>
                         <div className="cell-sub">{t.code}{Number(t.is_popular) === 1 ? ' · Popular' : ''}</div>
                       </td>
-                      <td>{t.category_name}</td>
-                      <td>{t.sample_type}</td>
-                      <td style={{ textAlign: 'right' }}>
+                      <td data-label="Category">{t.category_name}</td>
+                      <td data-label="Sample type">{t.sample_type}</td>
+                      <td data-label="Standard price" style={{ textAlign: 'right' }}>
                         {t.standard_amount !== null && t.standard_amount !== undefined ? formatCurrency(t.standard_amount) : '—'}
                       </td>
-                      <td style={{ textAlign: 'right', fontWeight: 700 }}>{formatCurrency(t.price)}</td>
+                      <td data-label="Selling price" style={{ textAlign: 'right', fontWeight: 700 }}>{formatCurrency(t.price)}</td>
                       {canPrice && (
-                        <td style={{ textAlign: 'right' }}>
+                        <td data-label="Margin" style={{ textAlign: 'right' }}>
                           {t.profit_margin_percent !== null && t.profit_margin_percent !== undefined ? `${Number(t.profit_margin_percent).toFixed(2)}%` : '—'}
                         </td>
                       )}
                       {canPrice && (
-                        <td>
+                        <td data-label="Pricing">
                           <span className={`pricing-pill pricing-pill-${t.pricing_status === 'valid' ? 'valid' : t.pricing_status === 'below_minimum_margin' ? 'danger' : 'warn'}`}>
                             {t.pricing_status_label}
                           </span>
                         </td>
                       )}
-                      <td>~{t.report_turnaround_hours}h</td>
-                      <td><StatusBadge status={Number(t.home_collection_available) === 1 ? 'active' : 'inactive'} label={Number(t.home_collection_available) === 1 ? 'Available' : 'Home visit unavailable'} /></td>
-                      <td><StatusBadge status={t.status} /></td>
-                      <td>
+                      <td data-label="Turnaround">~{t.report_turnaround_hours}h</td>
+                      <td data-label="Home collection"><StatusBadge status={Number(t.home_collection_available) === 1 ? 'active' : 'inactive'} label={Number(t.home_collection_available) === 1 ? 'Available' : 'Home visit unavailable'} /></td>
+                      <td data-label="Status"><StatusBadge status={t.status} /></td>
+                      <td data-label="Actions">
                         {canManage && (
                           <div className="table-actions">
                             <button type="button" className="btn btn-secondary btn-sm" onClick={() => openEdit(t)}><Pencil size={13} /> Edit</button>

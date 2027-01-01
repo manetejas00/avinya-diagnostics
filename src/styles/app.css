@@ -1411,6 +1411,7 @@ ul {
 .dashboard-shell {
   display: flex;
   min-height: 100vh;
+  min-height: 100dvh;
   background: var(--bg);
 }
 
@@ -1424,6 +1425,7 @@ ul {
   position: sticky;
   top: 0;
   height: 100vh;
+  height: 100dvh;
   overflow-y: auto;
   z-index: 70;
 }
@@ -1480,6 +1482,7 @@ ul {
   flex-direction: column;
   gap: 0.12rem;
   flex: 1;
+  min-height: 0;
 }
 
 .sidebar-section-title {
@@ -1555,12 +1558,17 @@ ul {
   display: flex;
   align-items: center;
   gap: 0.7rem;
+  min-width: 0;
 }
 
 .dash-topbar-title {
   font-size: 0.92rem;
   font-weight: 700;
   color: var(--ink);
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .dash-topbar-right {
@@ -1581,8 +1589,18 @@ ul {
 .dashboard-content {
   padding: 1.5rem;
   display: grid;
+  min-width: 0;
   gap: 1.2rem;
   align-content: start;
+}
+
+/* A wide child must scroll inside its own panel, not enlarge the dashboard grid. */
+.dashboard-content > *,
+.dashboard-content .panel,
+.dashboard-content .panel-body,
+.dashboard-content .field,
+.dashboard-content .chart-grid > * {
+  min-width: 0;
 }
 
 .sidebar-backdrop {
@@ -1750,7 +1768,10 @@ ul {
 /* Tables */
 .table-wrap {
   width: 100%;
+  min-width: 0;
+  max-width: 100%;
   overflow-x: auto;
+  overscroll-behavior-inline: contain;
   background: #fff;
   border: 1px solid var(--line-soft);
   border-radius: var(--radius);
@@ -1802,6 +1823,10 @@ ul {
   margin-top: 0.1rem;
 }
 
+.data-table td {
+  overflow-wrap: anywhere;
+}
+
 .table-actions {
   display: flex;
   gap: 0.35rem;
@@ -1846,6 +1871,9 @@ ul {
   display: flex;
   gap: 0.35rem;
   align-items: center;
+  max-width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
 }
 
 .page-btn {
@@ -2177,6 +2205,7 @@ ul {
   align-items: flex-start;
   justify-content: center;
   padding: 2.2rem 1rem;
+  padding-bottom: calc(2.2rem + env(safe-area-inset-bottom, 0px));
   overflow-y: auto;
   z-index: 200;
   backdrop-filter: blur(2px);
@@ -2186,6 +2215,7 @@ ul {
   background: #fff;
   border-radius: 16px;
   width: min(560px, 100%);
+  flex: none;
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.28);
   overflow: hidden;
   animation: modalIn 0.16s ease-out;
@@ -2236,7 +2266,127 @@ ul {
 .modal-body {
   padding: 1.2rem;
   max-height: calc(100vh - 220px);
+  max-height: calc(100dvh - 220px);
   overflow-y: auto;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 640px) {
+  .dashboard-content .filters-row > *,
+  .dashboard-content .filters-row .field,
+  .dashboard-content .filters-row .search-box {
+    flex: 1 1 100% !important;
+    min-width: 0;
+  }
+
+  .mobile-card-table {
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+    overflow: visible;
+  }
+
+  .mobile-card-table .data-table {
+    min-width: 0;
+    display: block;
+  }
+
+  .mobile-card-table thead {
+    /* Keep column headers available to assistive technology. */
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .mobile-card-table tbody {
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  .mobile-card-table tbody tr {
+    display: grid;
+    min-width: 0;
+    padding: 0.65rem 0.85rem;
+    background: #fff;
+    border: 1px solid var(--line-soft);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .mobile-card-table .data-table td {
+    display: grid;
+    grid-template-columns: minmax(5.75rem, 38%) minmax(0, 1fr);
+    align-items: start;
+    gap: 0.4rem;
+    min-width: 0;
+    padding: 0.55rem 0;
+    text-align: left !important;
+    border-bottom: 1px solid var(--line-soft);
+    white-space: normal;
+  }
+
+  .mobile-card-table .data-table td:last-child {
+    border-bottom: 0;
+  }
+
+  .mobile-card-table .data-table td::before {
+    content: attr(data-label);
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--muted);
+  }
+
+  .mobile-card-table .data-table td .cell-sub {
+    grid-column: 2;
+    margin-top: -0.25rem;
+  }
+
+  .mobile-card-table .table-actions {
+    min-width: 0;
+  }
+
+  .mobile-card-table .table-actions .btn {
+    min-height: 44px;
+  }
+
+  .pagination-btns .page-btn {
+    min-width: 44px;
+    height: 44px;
+    flex: none;
+  }
+
+  .modal-overlay {
+    padding: 0.65rem;
+    padding-bottom: calc(0.65rem + env(safe-area-inset-bottom, 0px));
+  }
+
+  .modal-body {
+    max-height: calc(100dvh - 160px - env(safe-area-inset-bottom, 0px));
+  }
+
+  .modal-foot .btn,
+  .modal-close {
+    min-height: 44px;
+    min-width: 44px;
+  }
+
+  .modal-foot .btn {
+    flex: 1 1 auto;
+  }
+}
+
+@media (pointer: coarse) {
+  .dashboard-content .input,
+  .dashboard-content .select,
+  .dashboard-content .textarea,
+  .modal .input,
+  .modal .select,
+  .modal .textarea {
+    font-size: 16px;
+  }
 }
 
 .modal-foot {
@@ -2366,6 +2516,7 @@ ul {
     position: fixed;
     left: 0;
     top: 0;
+    max-width: calc(100vw - 3rem);
     transform: translateX(-105%);
     transition: transform 0.2s ease;
     box-shadow: 12px 0 40px rgba(0, 0, 0, 0.3);
@@ -2377,10 +2528,18 @@ ul {
 
   .sidebar-close {
     display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
   }
 
   .menu-toggle-btn {
     display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
   }
 
   .sidebar-backdrop.show {
@@ -2482,7 +2641,7 @@ ul {
   }
 
   .modal-body {
-    max-height: calc(100vh - 180px);
+    max-height: calc(100dvh - 180px);
   }
 
   .cta-band {
