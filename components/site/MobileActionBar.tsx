@@ -43,7 +43,7 @@ export function MobileActionBar() {
             href={href}
             data-enquiry-channel={channel}
             {...(channel === 'whatsapp' ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-            aria-label={channel === 'whatsapp' ? 'Chat on WhatsApp (opens in a new tab)' : 'Call the team'}
+            aria-label={channel === 'whatsapp' ? 'Enquire on WhatsApp (opens in a new tab)' : 'Call to enquire'}
             className={`${ITEM} bg-teal-700 text-white`}
           >
             {channel === 'whatsapp' ? (

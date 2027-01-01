@@ -1,5 +1,7 @@
 # QA Test Cases
 
+> **Historical document — superseded by the Next.js public redesign (January 2027).** The API/DB cases below record legacy Vite-era browser and backend QA on an earlier build; public `/login`, `/register`, `/book`, `/cart`, `/track`, `/account`, `/packages`, `/home-collection` and contact-form flows are no longer part of the public site. The PHP backend itself is unchanged. Current local public-site checks are `npm.cmd run test:unit`, `npm.cmd run test:contract`, `npx tsc --noEmit` and `npm.cmd run build`; see `README.md` and `EXISTING_ARCHITECTURE.md`.
+
 > Historical evidence note (27 December 2026): existing BRW-09/BRW-10 output strings and browser snapshots reflect the previous phone number. The owner later approved **7447441116**; BRW-26 is marked pending re-run. Prior QA results are not evidence that the newly approved number or updated homepage links passed browser checks.
 
 **Project:** Avinya Diagnostics  

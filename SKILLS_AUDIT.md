@@ -1,5 +1,7 @@
 # SKILLS AUDIT — Avinya Diagnostics
 
+> **Historical audit (25 December 2026).** It records skills used during the earlier Vite-era audit and is preserved for the audit trail. It does not describe the current Next.js public redesign or the currently installed skills; see `AGENTS.md` for the current agent/skill organization and `README.md` for current commands.
+
 **Date:** 25 December 2026 (audit refresh)
 **Purpose:** Inventory installed skills, record which were actually used for this audit, and state gaps against the brief honestly.
 **Previous version archived:** `docs/archive/SKILLS_AUDIT-2026-12-25-pre-live-data-audit.md`

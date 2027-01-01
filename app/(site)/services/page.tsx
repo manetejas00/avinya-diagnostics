@@ -78,12 +78,20 @@ export default function ServicesPage() {
             <p className="mt-2 max-w-[64ch] text-[0.94rem] leading-relaxed text-muted">{IMAGING.intro}</p>
             <div className="mt-4 flex flex-wrap gap-2.5">
               {IMAGING.items.map((item) => (
-                <EnquiryButton
-                  key={item.name}
-                  context={{ kind: 'imaging', scan: item.name }}
-                  label={`${IMAGING.ctaLabel} — ${item.name}`}
-                  variant="outline"
-                />
+                <div key={item.name} className="flex flex-wrap items-center gap-2">
+                  <EnquiryButton
+                    context={{ kind: 'imaging', scan: item.name }}
+                    label={`${IMAGING.ctaLabel} — ${item.name}`}
+                    variant="outline"
+                    size="sm"
+                  />
+                  <Link
+                    href={item.slug}
+                    className="inline-flex items-center gap-1 text-[0.86rem] font-bold text-blue-700 hover:text-teal-700"
+                  >
+                    {item.name} details <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  </Link>
+                </div>
               ))}
             </div>
           </div>

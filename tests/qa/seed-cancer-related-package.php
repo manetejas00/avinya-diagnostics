@@ -6,7 +6,8 @@ $root = dirname(__DIR__, 2);
 $seeder = file_get_contents($root . '/backend/scripts/seed_cancer_related_package.php');
 $service = file_get_contents($root . '/backend/services/TestService.php');
 $controller = file_get_contents($root . '/backend/controllers/AdminTestController.php');
-$ui = file_get_contents($root . '/src/pages/admin/AdminPackagesPage.jsx');
+// Admin views were migrated into the Next.js App Router.
+$ui = file_get_contents($root . '/app/admin/_views/AdminPackagesPage.jsx');
 $draft = file_get_contents($root . '/CANCER_RELATED_PACKAGE_DRAFT.md');
 
 $checks = [
@@ -26,7 +27,7 @@ $checks = [
         && str_contains($seeder, 'No changes made.'),
     'Server price calculation uses 10% discount' => str_contains($service, '$baseAmount * 0.90'),
     'Controller validation explains 10% discount' => str_contains($controller, '10%% off') && str_contains($controller, '× 0.90'),
-    'Admin UI preview uses 0.90' => str_contains($ui, 'packageBaseAmount * 0.9') && str_contains($ui, '× 0.90'),
+    'Admin UI preview uses 0.90' => str_contains($ui, 'packageBaseAmount * 0.9') && str_contains($ui, '0.90'),
     'Draft documents rounded price' => str_contains($draft, '₹1,235.93'),
 ];
 

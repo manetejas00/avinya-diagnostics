@@ -1,5 +1,7 @@
 # Avinya Diagnostics — Next.js migration & redesign report (2027-01-01)
 
+> **Current follow-up (2 January 2027, `feature/avinya-complete-website-redesign`):** adds dedicated `/mri-scan` and `/ct-scan` Coming Soon pages, aligns desktop/mobile navigation labels with master brief §10, removes conflicting Vite-era `public/robots.txt`, `public/sitemap.xml` and unused `scripts/generate-seo.mjs`, updates `public/llms.txt`, adds 301 redirects for removed public URLs in `deploy/hostinger-public-htaccess`, and rewrites `tests/qa/responsive-contract.test.mjs` for the Next.js frontend. The body below is the original migration report preserved as a historical record.
+
 Branch: `feature/healthcare-ui-ux-redesign` (base commit `6efb95e` on `fix/responsive-audit-2027-01-01`). No production deploy was performed.
 
 ## Major change: frontend migrated from React 18 + Vite SPA to Next.js App Router

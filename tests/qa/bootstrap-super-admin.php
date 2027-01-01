@@ -9,11 +9,11 @@ declare(strict_types=1);
  * connect to a database, or submit a bootstrap request/payload.
  */
 $root = dirname(__DIR__, 2);
+// Vite-era public bootstrap UI (/setup/super-admin) was removed in the Next.js
+// redesign; only the protected backend bootstrap API remains.
 $files = [
     'api' => $root . '/backend/routes/api.php',
     'auth' => $root . '/backend/controllers/AuthController.php',
-    'app' => $root . '/src/App.jsx',
-    'ui' => $root . '/src/pages/public/BootstrapSuperAdminPage.jsx',
 ];
 $source = [];
 $failures = [];
@@ -60,14 +60,8 @@ $checks = [
         str_contains($source['auth'], "Response::created(['user' => \$user]")
         && !str_contains(substr($source['auth'], strpos($source['auth'], 'public function bootstrapSuperAdmin'), strpos($source['auth'], 'private static function userPayload') - strpos($source['auth'], 'public function bootstrapSuperAdmin')), 'session_token')
         && !str_contains(substr($source['auth'], strpos($source['auth'], 'public function bootstrapSuperAdmin'), strpos($source['auth'], 'private static function userPayload') - strpos($source['auth'], 'public function bootstrapSuperAdmin')), 'token'),
-    'UI route and bootstrap screen exist' => static fn (): bool =>
-        str_contains($source['app'], 'path="/setup/super-admin"')
-        && str_contains($source['app'], '<BootstrapSuperAdminPage />')
-        && str_contains($source['ui'], "api.post('/auth/bootstrap-super-admin'"),
-    'UI does not persist the secret and clears it after completion/failure' => static fn (): bool =>
-        !preg_match('/\b(localStorage|sessionStorage|document\.cookie)\b/', $source['ui'])
-        && str_contains($source['ui'], 'setForm(initialForm)')
-        && str_contains($source['ui'], 'bootstrap_secret: \'\''),
+    'no public bootstrap UI route exists in the Next.js public app' => static fn (): bool =>
+        !is_dir($root . '/app/(site)/setup'),
 ];
 
 foreach ($checks as $name => $check) {

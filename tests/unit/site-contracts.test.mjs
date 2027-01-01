@@ -114,7 +114,7 @@ test('static export contains the expected public + admin pages', async () => {
     assert.ok(true, 'static export not built yet — run npm run build first (skipped)');
     return;
   }
-  for (const page of ['index.html', 'tests.html', 'health-packages.html', 'cancer-screening.html', 'eye-care.html', 'insurance.html', 'consultation.html', 'service-areas.html', 'about.html', 'faqs.html', 'contact.html', 'ngo-support.html', 'services.html', 'admin/login.html']) {
+  for (const page of ['index.html', 'tests.html', 'health-packages.html', 'cancer-screening.html', 'eye-care.html', 'insurance.html', 'consultation.html', 'service-areas.html', 'mri-scan.html', 'ct-scan.html', 'about.html', 'faqs.html', 'contact.html', 'ngo-support.html', 'services.html', 'robots.txt', 'sitemap.xml', 'admin/login.html']) {
     assert.equal(await exists(`out/${page}`), true, `out/${page} should exist`);
   }
   const home = await read('out/index.html');
@@ -122,4 +122,24 @@ test('static export contains the expected public + admin pages', async () => {
   assert.match(home, /Avinya Diagnostics/);
   const cancer = await read('out/cancer-screening.html');
   assert.match(cancer, /Tumour marker tests alone cannot diagnose or rule out cancer/);
+  for (const [slug, name] of [['mri-scan', 'MRI Scan'], ['ct-scan', 'CT Scan']]) {
+    const page = await read(`out/${slug}.html`);
+    assert.match(page, /Coming Soon/);
+    assert.match(page, new RegExp(name));
+    assert.match(page, /No launch date, price or booking availability is published yet/);
+  }
+});
+
+test('navigation labels follow brief §10 and primary CTA stays channel-honest', async () => {
+  const site = await read('content/site.ts');
+  const header = await read('components/site/SiteHeader.tsx');
+  const button = await read('components/site/EnquiryButton.tsx');
+  for (const label of ['Home', 'Diagnostic Tests', 'Cancer Screening', 'Health Packages', 'Eye Care', 'Insurance & Assistance', 'About Us']) {
+    assert.ok(site.includes(`label: '${label}'`), `missing navigation label ${label}`);
+  }
+  assert.match(header, /NAV_LINKS\.map/);
+  assert.match(header, /MOBILE_NAV_LINKS\.map/);
+  assert.match(button, /channel === 'whatsapp' \? 'Enquire on WhatsApp' : 'Call to enquire'/);
+  const brand = await read('lib/brand.js');
+  assert.doesNotMatch(brand, /avinyacarefoundation\.org\/events|foundation\.camps/);
 });

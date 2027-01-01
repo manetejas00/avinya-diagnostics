@@ -390,8 +390,14 @@ export default function HomePage() {
                 <span className="rounded-full border border-line bg-paper-100 px-3 py-1 text-[0.72rem] font-bold text-navy-900">{item.status}</span>
               </div>
               <p className="mt-2 flex-1 text-[0.88rem] text-muted">{item.note}</p>
-              <div className="mt-4">
-                <EnquiryButton context={{ kind: 'imaging', scan: item.name }} label={IMAGING.ctaLabel} variant="outline" />
+              <div className="mt-4 flex flex-wrap items-center gap-3">
+                <EnquiryButton context={{ kind: 'imaging', scan: item.name }} label={IMAGING.ctaLabel} variant="outline" size="sm" />
+                <Link
+                  href={item.slug}
+                  className="inline-flex items-center gap-1 text-[0.86rem] font-bold text-blue-700 hover:text-teal-700"
+                >
+                  Learn more <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </Link>
               </div>
             </li>
           ))}

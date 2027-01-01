@@ -34,6 +34,10 @@ RewriteRule .* - [E=HTTP_AUTHORIZATION:%1]
 # Let the PHP API directory handle /api/* requests
 RewriteRule ^api(/.*)?$ - [L]
 
+# Permanent redirects for public routes removed in the Next.js redesign.
+# Admin routes (/admin/*) and the PHP API are unaffected.
+RewriteRule ^(?:login|register|book|cart|track|account)(?:/.*|\.html)?$ / [R=301,L,NE,NC]
+
 # Block source/tooling/docs folders if they ever land in the web root
 RewriteRule ^(?:app|components|content|lib|hooks|context|styles|scripts|tests|config|controllers|database|helpers|middleware|models|repositories|routes|services|validators|docs|node_modules|\.git|\.github|\.opencode|\.commandcode)(?:/|$) - [F,L,NC]
 RewriteRule ^(?:README\.md|AGENTS\.md|package\.json|package-lock\.json|tsconfig\.json|next\.config\.ts|postcss\.config\.mjs|eslint\.config\.[A-Za-z]+|\.gitignore|\.env(?:\..*)?)$ - [F,L,NC]

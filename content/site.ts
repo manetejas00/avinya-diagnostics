@@ -31,29 +31,26 @@ export const FOUNDATION = {
   stories: 'https://avinyacarefoundation.org/stories',
 } as const;
 
+/** Primary navigation labels follow the master brief §10. */
 export const NAV_LINKS = [
   { label: 'Home', href: '/' },
-  { label: 'Tests', href: '/tests' },
-  { label: 'Health Packages', href: '/health-packages' },
+  { label: 'Diagnostic Tests', href: '/tests' },
   { label: 'Cancer Screening', href: '/cancer-screening' },
+  { label: 'Health Packages', href: '/health-packages' },
   { label: 'Eye Care', href: '/eye-care' },
-  { label: 'Insurance', href: '/insurance' },
-  { label: 'Consultation', href: '/consultation' },
-  { label: 'Service Areas', href: '/service-areas' },
-  { label: 'About', href: '/about' },
-  { label: 'Contact', href: '/contact' },
+  { label: 'Insurance & Assistance', href: '/insurance' },
+  { label: 'About Us', href: '/about' },
 ] as const;
 
+/** Mobile menu starts with the same §10 labels, followed by secondary links. */
 export const MOBILE_NAV_LINKS = [
   { label: 'Home', href: '/' },
-  { label: 'Search Tests', href: '/tests' },
-  { label: 'Health Packages', href: '/health-packages' },
+  { label: 'Diagnostic Tests', href: '/tests' },
   { label: 'Cancer Screening', href: '/cancer-screening' },
+  { label: 'Health Packages', href: '/health-packages' },
   { label: 'Eye Care', href: '/eye-care' },
-  { label: 'Insurance Guidance', href: '/insurance' },
-  { label: 'Free Consultation', href: '/consultation' },
-  { label: 'Service Areas', href: '/service-areas' },
-  { label: 'About Avinya Diagnostics', href: '/about' },
+  { label: 'Insurance & Assistance', href: '/insurance' },
+  { label: 'About Us', href: '/about' },
   { label: 'FAQs', href: '/faqs' },
   { label: 'Contact', href: '/contact' },
   { label: 'Avinya Care Foundation', href: '/ngo-support' },
@@ -236,9 +233,90 @@ export const IMAGING = {
   eyebrow: 'Imaging services',
   title: 'MRI and CT Scan — Coming Soon',
   intro: 'MRI and CT scan services are not currently available through Avinya Diagnostics unless confirmed by the team.',
+  status: 'Coming Soon',
   items: [
-    { name: 'MRI Scan', status: 'Coming Soon', enquiry: 'imaging' as const, note: 'Availability, pricing and booking are not yet confirmed.' },
-    { name: 'CT Scan', status: 'Coming Soon', enquiry: 'imaging' as const, note: 'Availability, pricing and booking are not yet confirmed.' },
+    {
+      name: 'MRI Scan',
+      slug: '/mri-scan',
+      status: 'Coming Soon',
+      enquiry: 'imaging' as const,
+      note: 'Availability, pricing and booking are not yet confirmed.',
+      summary:
+        'Magnetic Resonance Imaging (MRI) is a non-invasive imaging method that uses a magnetic field and radio waves to create detailed images of organs, soft tissues, bones and the nervous system. It does not use ionising radiation.',
+      educational: [
+        {
+          title: 'What MRI is used for',
+          text: 'A clinician may recommend MRI to assess soft tissues, joints, the brain and spinal cord, or certain abdominal and pelvic conditions. The right imaging test depends on symptoms, clinical history and examination.',
+        },
+        {
+          title: 'Safety and eligibility',
+          text: 'MRI is not suitable for everyone. Pacemakers, certain implants and metal fragments can affect safety, so eligibility must be assessed by a qualified clinician and the imaging centre before any scan.',
+        },
+        {
+          title: 'Preparation and reports',
+          text: 'Preparation requirements, scan duration and reporting times vary by examination and centre. These details are confirmed by the team only once availability is established — none are published here yet.',
+        },
+      ],
+      faqs: [
+        {
+          question: 'Is MRI Scan available at Avinya Diagnostics?',
+          answer: 'MRI Scan is marked Coming Soon and is not currently available through Avinya Diagnostics unless confirmed by the team. Please enquire before planning a visit.',
+        },
+        {
+          question: 'When will MRI Scan services start?',
+          answer: 'No launch date has been announced. Availability will be published on this page once it is confirmed.',
+        },
+        {
+          question: 'Does MRI use radiation?',
+          answer: 'MRI uses a magnetic field and radio waves and does not use ionising radiation. A qualified clinician decides whether MRI is appropriate for your symptoms.',
+        },
+        {
+          question: 'Can I book an MRI Scan here?',
+          answer: 'No. Online booking is not offered for this coming-soon service. You can ask the team about current availability.',
+        },
+      ],
+    },
+    {
+      name: 'CT Scan',
+      slug: '/ct-scan',
+      status: 'Coming Soon',
+      enquiry: 'imaging' as const,
+      note: 'Availability, pricing and booking are not yet confirmed.',
+      summary:
+        'Computed Tomography (CT) is an imaging method that uses X-rays and computer processing to create cross-sectional images of the body. It is commonly used to assess injuries, chest and abdominal conditions, and certain suspected or known diseases.',
+      educational: [
+        {
+          title: 'What CT is used for',
+          text: 'A clinician may recommend a CT scan to evaluate trauma, internal bleeding, lung conditions, abdominal pain, or to help investigate and monitor certain cancers. The choice of imaging depends on clinical assessment.',
+        },
+        {
+          title: 'Radiation and eligibility',
+          text: 'CT involves ionising radiation. A qualified clinician weighs the benefits and risks, and may consider alternatives or special precautions for children and pregnant patients.',
+        },
+        {
+          title: 'Preparation and reports',
+          text: 'Fasting, contrast requirements, scan duration and reporting times depend on the specific examination and centre. These details are not published here because the service is not yet confirmed.',
+        },
+      ],
+      faqs: [
+        {
+          question: 'Is CT Scan available at Avinya Diagnostics?',
+          answer: 'CT Scan is marked Coming Soon and is not currently available through Avinya Diagnostics unless confirmed by the team. Please enquire before planning a visit.',
+        },
+        {
+          question: 'When will CT Scan services start?',
+          answer: 'No launch date has been announced. Availability will be published on this page once it is confirmed.',
+        },
+        {
+          question: 'Does a CT Scan use radiation?',
+          answer: 'Yes. CT uses X-rays (ionising radiation). Your clinician decides whether a CT scan is appropriate and whether another imaging method may be suitable.',
+        },
+        {
+          question: 'Can I book a CT Scan here?',
+          answer: 'No. Online booking is not offered for this coming-soon service. You can ask the team about current availability.',
+        },
+      ],
+    },
   ],
   ctaLabel: 'Enquire About Availability',
 } as const;
@@ -261,7 +339,7 @@ export const WHY_CHOOSE = {
   points: [
     { title: 'Full information upfront', text: 'Test details, preparation instructions, sample type and pricing are shown on each test page where verified.' },
     { title: 'Cancer-focused diagnostics', text: 'Cancer screening guidance, tumour marker tests and preventive health packages.' },
-    { title: 'Simple WhatsApp enquiries', text: 'Ask about any test, package or service with one tap — no forms, no login.' },
+    { title: 'Simple direct enquiries', text: 'Ask about any test, package or service with one tap — no forms, no login. Opens WhatsApp once the verified number is confirmed; otherwise calls the team directly.' },
     { title: 'Honest status', text: 'Coming-soon services and pending pricing are labelled clearly. We never publish invented counts, ratings or accuracy claims.' },
   ],
 } as const;

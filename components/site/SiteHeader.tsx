@@ -31,7 +31,7 @@ export function SiteHeader({ tests }: { tests: SearchIndexEntry[] }) {
         </Link>
 
         <nav aria-label="Main navigation" className="hidden items-center gap-0.5 2xl:flex">
-          {NAV_LINKS.filter((l) => l.href !== '/contact').map((link) => (
+          {NAV_LINKS.map((link) => (
             <Link
               key={link.href}
               href={link.href}
@@ -40,9 +40,6 @@ export function SiteHeader({ tests }: { tests: SearchIndexEntry[] }) {
               {link.label}
             </Link>
           ))}
-          <Link href="/contact" className="rounded-lg px-2.5 py-2 text-[0.82rem] font-semibold text-[#24314a] transition-colors hover:bg-teal-50 hover:text-navy-900">
-            Contact
-          </Link>
         </nav>
 
         <div className="flex items-center gap-2">

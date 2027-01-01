@@ -1,6 +1,6 @@
 # Hostinger Deployment Guide — Avinya Diagnostics
 
-This application is built for **Hostinger shared hosting (Apache + PHP 8.2+ + MySQL)**. React is compiled into static assets and the API is plain PHP — **no Node.js process, Docker, Redis, Composer, or VPS is required in production**.
+This application is built for **Hostinger shared hosting (Apache + PHP 8.2+ + MySQL)**. The Next.js public frontend is exported as static HTML/assets and the API is plain PHP — **no Node.js process, Docker, Redis, Composer, or VPS is required in production**. See `README.md` and `EXISTING_ARCHITECTURE.md` for the current architecture; historical Vite/SPA instructions have been removed.
 
 ---
 
@@ -17,11 +17,12 @@ hostinger-release/
 ├── storage/                  # PRIVATE uploads (outside public_html)
 │   ├── reports/
 │   └── tmp/
-└── public_html/              # <- upload the CONTENTS of this folder into public_html/
-    ├── index.html            # React production entry
-    ├── assets/               # compiled CSS/JS chunks (Vite)
-    ├── favicon.svg, robots.txt
-    ├── .htaccess             # SPA fallback + /api passthrough
+└── public_html/              # <- upload the CONTENTS of this folder into the Diagnostics document root
+    ├── index.html            # Next.js static export entry (out/)
+    ├── _next/                # compiled Next.js assets
+    ├── *.html                # prerendered public + admin routes
+    ├── robots.txt, sitemap.xml, llms.txt  # generated SEO files (app/robots.ts, app/sitemap.ts, public/llms.txt)
+    ├── .htaccess             # clean URLs, removed-route 301s, /api passthrough
     └── api/                  # Core PHP REST API
         ├── index.php         # front controller
         ├── .htaccess         # API rewrite + protection of sensitive folders/files
@@ -37,14 +38,14 @@ npm install
 bash deploy/build-hostinger.sh
 ```
 
-This runs `npm run build` and assembles `hostinger-release/`. You can also upload `dist/` contents manually if you prefer.
+This runs `npm.cmd run build` (or `npm run build`) and assembles `hostinger-release/` from `out/`, the PHP API runtime and `deploy/hostinger-public-htaccess`. The legacy `dist/` Vite output is not used.
 
 ## 3. Create the MySQL database
 
 1. Hostinger hPanel → **Databases → MySQL Databases** → create a database and MySQL user (note: DB name, DB user, password, host — usually `localhost` or the value shown in hPanel).
 2. Open **phpMyAdmin** for the database.
 3. Import `schema.sql` (from the release folder).
-4. **Demo/QA only:** import `seeders.sql` to populate fictional demo data, accounts and CRM demo leads. Before any real production use, remove/replace demo accounts and records; never publish demo credentials.
+4. **Demo/QA only:** `seeders.sql` contains fictional demo data and accounts for isolated QA databases. **Never import it into production and never publish demo credentials**; `schema.sql` includes `DROP TABLE` statements, so never run it on a populated database.
 
 5. Generate the dummy report files for seeded reports (optional for unseeded production):
    - If you have SSH/terminal access: upload `backend/scripts/generate_demo_pdfs.php` temporarily or run it locally against the same DB and copy the resulting PDFs into `storage/reports/`.
@@ -91,15 +92,15 @@ An existing email is eligible only if it is an active, non-demo, non-deleted adm
 
 ### One-time web bootstrap for the first Super Admin
 
-The application also provides a narrowly scoped setup screen at `/setup/super-admin` and API endpoint `POST /api/auth/bootstrap-super-admin`. This is **not** a general database editor or password-recovery bypass. It only creates a new Super Admin when no active, non-demo, non-deleted Super Admin exists; it refuses all email collisions and never updates existing users. It requires the `ADMIN_BOOTSTRAP_SECRET` environment variable to be set to a high-entropy value of at least 32 characters in the private `.env` outside `public_html`. Never put this secret in `VITE_*`, source control, a URL, or a public page. Use HTTPS only.
+The backend also exposes the narrowly scoped API endpoint `POST /api/auth/bootstrap-super-admin` (the legacy public `/setup/super-admin` screen was removed in the Next.js redesign; there is no public bootstrap UI). This is **not** a general database editor or password-recovery bypass. It only creates a new Super Admin when no active, non-demo, non-deleted Super Admin exists; it refuses all email collisions and never updates existing users. It requires the `ADMIN_BOOTSTRAP_SECRET` environment variable to be set to a high-entropy value of at least 32 characters in the private `.env` outside `public_html`. Never put this secret in `VITE_*`, source control, a URL, or a public page. Use HTTPS only.
 
-After the first Super Admin is created, remove/blank `ADMIN_BOOTSTRAP_SECRET` from the private environment immediately. The endpoint also closes itself once an eligible Super Admin exists. If an active Super Admin already exists but its credentials are forgotten, this setup route will refuse creation; use the reviewed CLI seeder with the exact existing admin email and explicit password rotation, or an authorized hosting recovery process. Do not add an unauthenticated reset or generic SQL route. Bootstrap and Hostinger execution require a verified private server/CLI setup and are not authorized by this documentation alone.
+After the first Super Admin is created, remove/blank `ADMIN_BOOTSTRAP_SECRET` from the private environment immediately. The endpoint also closes itself once an eligible Super Admin exists. If an active Super Admin already exists but its credentials are forgotten, this endpoint will refuse creation; use the reviewed CLI seeder with the exact existing admin email and explicit password rotation, or an authorized hosting recovery process. Do not add an unauthenticated reset or generic SQL route. Bootstrap and Hostinger execution require a verified private server/CLI setup and are not authorized by this documentation alone.
 
 ## 4. Upload files
 
 Using Hostinger **File Manager** or SFTP:
 
-1. Upload the **contents of `public_html/`** into your Hostinger `public_html/` directory (`public_html/index.html`, `public_html/assets/`, `public_html/.htaccess`, `public_html/api/`).
+1. Upload the **contents of `public_html/`** from the release folder into the **Diagnostics-only** document root (verify the exact path before uploading; never overwrite the Foundation site's parent `public_html`). Expect `index.html`, `_next/`, prerendered `*.html` routes, `robots.txt`, `sitemap.xml`, `llms.txt`, `.htaccess` and `api/`.
 2. Create a `storage` folder **one level above `public_html`** (e.g., `/home/uXXXXXXX/storage`) with subfolders `storage/reports/` and `storage/tmp/`. Upload the release's `storage/` contents there, OR simply rely on the config default (see step 5).
 3. Copy `.env.example` to `.env` **one level above `public_html`** (e.g., `/home/uXXXXXXX/.env`) and edit it. Do **not** place `.env` inside `public_html/`.
 
@@ -149,11 +150,12 @@ When `STORAGE_PATH` is blank and the API is located at `<account>/public_html/ap
 
 ## 7. Apache rewrite configuration
 
-### `public_html/.htaccess`
+### `public_html/.htaccess` (template: `deploy/hostinger-public-htaccess`)
 - Serves `/api/*` through the PHP API directory.
-- Serves existing static files/directories directly.
-- Falls back all other requests to `index.html` so React Router deep links (`/tests`, `/admin/appointments/12`, `/account/reports`) work on refresh.
-- Denies dot-files.
+- Permanently redirects removed public URLs (`/login`, `/register`, `/book`, `/cart`, `/track`, `/account/*`) to `/` with `301`; admin routes are unaffected.
+- Maps clean URLs to exported `*.html` files (`/tests` → `/tests.html`, `/mri-scan` → `/mri-scan.html`, `/admin/login` → `/admin/login.html`).
+- Redirects `.html` requests to clean URLs and serves `404.html` for unknown paths.
+- Sets security headers, admin `noindex`, and denies dot-files and source/tooling folders.
 
 ### `public_html/api/.htaccess`
 - Routes non-file requests to `index.php` (front controller).
@@ -169,17 +171,15 @@ When `STORAGE_PATH` is blank and the API is located at `<account>/public_html/ap
 
 ## 9. Post-deployment verification checklist
 
-1. Open `https://yourdomain.com/` — homepage loads with tests/packages from MySQL.
-2. Refresh a deep link such as `/tests`, `/track`, `/admin` — SPA fallback works (no Apache 404).
-3. `https://yourdomain.com/api/health` → `{ "success": true, ... }`.
-4. Public pages: Tests, Packages, FAQs, Contact (submit a message), Track Appointment.
-5. Register a patient → login → book an appointment → see it in patient dashboard.
-6. Admin login → Dashboard stats and charts update from MySQL; appointments, samples, reports, payments, tests, staff, settings screens work.
-7. Upload a small PDF report, verify, publish; log in as the patient and download it.
-8. Confirm the uploaded file is **not** publicly reachable (e.g. `https://yourdomain.com/api/storage/reports/...` must be 403/404).
-9. Settings → change daily capacity or slot label and save.
-10. Check `public_html/api/logs/` for errors; confirm no stack traces are shown to visitors.
-11. Do **not** use demo credentials on production.
+1. Open `https://yourdomain.com/` — homepage loads with the public service navigation (Home, Diagnostic Tests, Cancer Screening, Health Packages, Eye Care, Insurance & Assistance, About Us) and no login/register/booking UI.
+2. Refresh deep links such as `/tests`, `/mri-scan`, `/ct-scan`, `/services`, `/admin/login` — clean URL rewrite works (no Apache 404).
+3. Request a removed public URL such as `/login` or `/book` — returns `301` to `/`.
+4. `https://yourdomain.com/api/health` → `{ "success": true, ... }`; `/robots.txt` and `/sitemap.xml` are the generated files from `app/robots.ts` and `app/sitemap.ts`.
+5. Public pages: Diagnostic Tests, Cancer Screening, Health Packages, Eye Care, Insurance & Assistance, Consultation, Service Areas, MRI Scan (Coming Soon), CT Scan (Coming Soon), FAQs, Contact, About Us, Avinya Care Foundation. Verify enquiry buttons are labelled `Call to enquire` (or `Enquire on WhatsApp` only if the verified Diagnostics number is configured).
+6. Staff admin login (`/admin/login`) → authorized staff can reach `/admin`; unauthorized users are redirected to the staff sign-in; no public patient registration or account routes exist.
+7. Confirm private report storage is **not** publicly reachable (e.g. `https://yourdomain.com/api/storage/reports/...` must be 403/404).
+8. Check `public_html/api/logs/` for errors; confirm no stack traces are shown to visitors.
+9. Do **not** import demo seed data or use demo credentials on production.
 
 ## 10. Updating the application later
 
@@ -200,11 +200,12 @@ When `STORAGE_PATH` is blank and the API is located at `<account>/public_html/ap
 | `/api/health` returns 404 | Confirm `public_html/api/index.php` and both `.htaccess` files uploaded; `mod_rewrite` enabled; `AllowOverride` allows rewrite |
 | 500 + "Database connection failed" | DB credentials/host in `.env`; MySQL user has privileges on the DB; `pdo_mysql` extension enabled |
 | API calls return HTML/404 under `/api` | Root `.htaccess` missing or its `RewriteRule ^api(/.*)?$ - [L]` line removed; API `.htaccess` missing |
-| Refreshing `/tests` or `/admin` shows Apache 404 | Root `.htaccess` SPA fallback missing |
+| Refreshing `/tests`, `/mri-scan` or `/admin/login` shows Apache 404 | Root `.htaccess` clean-URL rule missing or exported `*.html` files not uploaded |
+| `/login`, `/book`, `/cart` return 200 instead of redirecting | Root `.htaccess` 301 rules for removed public URLs missing |
 | Report upload fails | PHP upload limits (`upload_max_filesize`, `post_max_size` ≥ 5 MB), `storage/reports` writable, `fileinfo` extension enabled |
 | Report uploads succeed but download 404 | Files missing in `STORAGE_PATH/reports`; check `STORAGE_PATH` value and permissions |
-| Login loops / 401 after deploy | Token storage is browser localStorage; confirm site is HTTPS and API same origin; check `APP_ENV=production` cookies not relevant |
-| CSS/JS stale after update | Hostinger static cache; purge cache; assets are content-hashed by Vite |
+| Staff admin 401 after deploy | Confirm HTTPS, same-origin API and valid staff bearer token; public login routes are intentionally removed |
+| CSS/JS stale after update | Hostinger static cache; purge cache; Next.js assets are content-hashed under `_next/static` |
 | Emails not sent | This build uses in-app notifications only; no email/SMS service is configured |
 
 ## 13. Hosting requirements summary
@@ -241,7 +242,7 @@ export DB_PASS="<staging-db-password>"
 bash deploy/deploy-hostinger-staging.sh
 ```
 
-The script builds `hostinger-release/`, uploads it over SSH/SCP, creates the remote `.env` once (preserved on later deploys unless `STAGING_FORCE_ENV=true`), and on an empty database imports `schema.sql` + fictional `seeders.sql` (disable with `STAGING_SEED_DEMO=false` before creating the DB if you want an empty staging instance). On later deploys it applies the idempotent CRM migration. It swaps `public_html` with a previous-release rollback copy, adds `noindex` for staging (disable with `STAGING_NOINDEX=false`), smoke-tests `/api/health`, `/`, and `/api/public/meta`, and rolls back `public_html` if health fails.
+The script builds `hostinger-release/`, uploads it over SSH/SCP, creates the remote `.env` once (preserved on later deploys unless `STAGING_FORCE_ENV=true`), and on an empty **isolated staging** database imports `schema.sql` + fictional `seeders.sql` (disable with `STAGING_SEED_DEMO=false` before creating the DB if you want an empty staging instance; never run against production). On later deploys it applies the idempotent CRM migration. It swaps `public_html` with a previous-release rollback copy, adds `noindex` for staging (disable with `STAGING_NOINDEX=false`), smoke-tests `/api/health`, `/`, and `/api/public/meta`, and rolls back `public_html` if health fails.
 
 ### 14.3 Git auto-deploy (GitHub Actions)
 
@@ -259,6 +260,6 @@ The script builds `hostinger-release/`, uploads it over SSH/SCP, creates the rem
 | `STAGING_DB_USER` | Staging MySQL user |
 | `STAGING_DB_PASS` | Staging MySQL password |
 
-Then add the repository **Variable** `STAGING_ENABLED` = `true` (Settings → Secrets and variables → Actions → Variables). Until it is set to `true`, the workflow is skipped so pushes never produce failing checks. Staging uses the fictional demo accounts/records (password `Demo@1234`) and is marked `noindex`; never promote staging credentials to production.
+Then add the repository **Variable** `STAGING_ENABLED` = `true` (Settings → Secrets and variables → Actions → Variables). Until it is set to `true`, the workflow is skipped so pushes never produce failing checks. Staging may import fictional seed data and is marked `noindex`; never promote staging/demo accounts, credentials or records to production, and do not publish demo passwords in documentation.
 
 Set the repository **About → Website** field (GitHub repo homepage) to the staging `STAGING_URL` so reviewers can open the live staging build directly from the repository page.

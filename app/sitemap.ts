@@ -6,7 +6,7 @@ export const dynamic = 'force-static';
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const now = new Date();
-  const staticRoutes = ['/', '/tests', '/health-packages', '/cancer-screening', '/eye-care', '/insurance', '/consultation', '/service-areas', '/about', '/faqs', '/contact', '/ngo-support', '/services'];
+  const staticRoutes = ['/', '/tests', '/health-packages', '/cancer-screening', '/eye-care', '/insurance', '/consultation', '/service-areas', '/mri-scan', '/ct-scan', '/about', '/faqs', '/contact', '/ngo-support', '/services'];
   return [
     ...staticRoutes.map((path) => ({
       url: canonical(path),

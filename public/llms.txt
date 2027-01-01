@@ -1,22 +1,24 @@
 # Avinya Diagnostics
 
-> Precision in Every Diagnosis. Book pathology lab tests, choose home sample collection where available, and access reports from a secure patient account.
+> Precision in Every Diagnosis.
 
 ## What this site is
 
-Avinya Diagnostics is a diagnostic laboratory website for booking lab tests and health checkup packages, scheduling sample collection (home sample collection where available), and viewing reports in a patient account. Content on the site is for appointment and general information only and is not a medical diagnosis or medical advice.
+Avinya Diagnostics is an accessible diagnostic healthcare platform serving Maharashtra and Goa, focused on cancer-related diagnostics and preventive healthcare. Test information, listed prices and preparation guidance are published publicly — no patient account, login, form or booking is required to read them. Content is for awareness and enquiry guidance only and is not a medical diagnosis or medical advice.
 
 ## Main pages
 
-- [Home](https://diagnostics.avinyacarefoundation.org/): Book lab tests and health checkup packages; browse popular tests.
-- [Individual lab tests](https://diagnostics.avinyacarefoundation.org/tests): Searchable catalogue of lab tests with sample type, preparation instructions, test details and pricing.
-- [Test packages](https://diagnostics.avinyacarefoundation.org/packages): Health checkup packages that combine multiple tests.
-- [Home sample collection](https://diagnostics.avinyacarefoundation.org/home-collection): How home sample collection works and tests available for collection at home.
-- [Our services](https://diagnostics.avinyacarefoundation.org/services): Overview of booking, home collection, reports and laboratory workflows.
-- [FAQs](https://diagnostics.avinyacarefoundation.org/faqs): Answers about booking, home collection, reports, payments and accounts.
-- [About](https://diagnostics.avinyacarefoundation.org/about): About Avinya Diagnostics.
-- [Contact](https://diagnostics.avinyacarefoundation.org/contact): Contact form and confirmed contact channels.
-- [Appointment tracking](https://diagnostics.avinyacarefoundation.org/track): Currently showing a "Tracking System Coming Soon" notice.
+- [Home](https://diagnostics.avinyacarefoundation.org/): Search tests and explore services directly.
+- [Diagnostic Tests](https://diagnostics.avinyacarefoundation.org/tests): Searchable catalogue of lab tests with verified sample type, preparation guidance, reporting time and listed pricing.
+- [Cancer Screening](https://diagnostics.avinyacarefoundation.org/cancer-screening): Awareness, screening, diagnosis and monitoring explained; tumour marker disclaimer.
+- [Health Packages](https://diagnostics.avinyacarefoundation.org/health-packages): Preventive health packages with included tests and listed pricing.
+- [Eye Care](https://diagnostics.avinyacarefoundation.org/eye-care): Eye health awareness, vision screening and eye check-up guidance.
+- [Insurance & Assistance](https://diagnostics.avinyacarefoundation.org/insurance): General insurance and government healthcare scheme guidance (no approval or eligibility guaranteed).
+- [Consultation & Guidance](https://diagnostics.avinyacarefoundation.org/consultation): General guidance on tests, preventive healthcare and healthcare schemes.
+- [Service Areas](https://diagnostics.avinyacarefoundation.org/service-areas): Maharashtra and Goa coverage; city availability confirmed by enquiry.
+- [MRI Scan — Coming Soon](https://diagnostics.avinyacarefoundation.org/mri-scan): General educational information; availability, pricing and booking not yet confirmed.
+- [CT Scan — Coming Soon](https://diagnostics.avinyacarefoundation.org/ct-scan): General educational information; availability, pricing and booking not yet confirmed.
+- [Services](https://diagnostics.avinyacarefoundation.org/services), [FAQs](https://diagnostics.avinyacarefoundation.org/faqs), [About Us](https://diagnostics.avinyacarefoundation.org/about), [Contact](https://diagnostics.avinyacarefoundation.org/contact), [Avinya Care Foundation](https://diagnostics.avinyacarefoundation.org/ngo-support).
 
 ## Key facts (confirmed)
 
@@ -25,11 +27,11 @@ Avinya Diagnostics is a diagnostic laboratory website for booking lab tests and 
 - Phone: 7447441116
 - Instagram: https://www.instagram.com/avinya.diagnostics/
 - Facebook: https://www.facebook.com/share/1FSycvCcWF/?mibextid=wwXIfr
-- Appointment reference format: TPL-YYYY-000001
-- Reports are published to the patient account as PDF files after processing and verification.
-- Appointment progress tracking (public tracking page and patient appointment progress view) is currently showing a Coming Soon notice while the tracking experience is being upgraded.
-- Payment options are shown during checkout and on the patient invoice.
+- Coverage: Maharashtra and Goa only; city-level availability confirmed by enquiry.
+- Enquiries: direct phone call until a verified Diagnostics WhatsApp number is confirmed; no public forms.
+- Tumour marker tests alone cannot diagnose or rule out cancer. Appropriate screening and diagnostic tests should be recommended and interpreted by qualified healthcare professionals.
 
-## Optional
+## Machine-readable files
 
-- [Sitemap](https://diagnostics.avinyacarefoundation.org/sitemap.xml)
+- [Sitemap](https://diagnostics.avinyacarefoundation.org/sitemap.xml) (generated by `app/sitemap.ts`)
+- [Robots](https://diagnostics.avinyacarefoundation.org/robots.txt) (generated by `app/robots.ts`)

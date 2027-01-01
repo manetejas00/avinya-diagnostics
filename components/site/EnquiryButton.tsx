@@ -43,14 +43,7 @@ export function EnquiryButton({
 }: EnquiryButtonProps) {
   const { href, channel } = enquiryLink(context);
   const resolvedLabel =
-    label ??
-    (channel === 'whatsapp'
-      ? context.kind === 'test' || context.kind === 'package'
-        ? 'Enquire on WhatsApp'
-        : 'Chat on WhatsApp'
-      : context.kind === 'test' || context.kind === 'package'
-        ? 'Call to enquire'
-        : 'Call the team');
+    label ?? (channel === 'whatsapp' ? 'Enquire on WhatsApp' : 'Call to enquire');
 
   return (
     <a

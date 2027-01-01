@@ -38,7 +38,9 @@ Executed with `npm.cmd` (PowerShell execution policy blocks `npm.ps1`):
 
 - `npm.cmd run build`: passed; Next generated 234 static pages. The catalogue snapshot's `generatedAt` timestamp was rewritten by the build, then restored to the original tracked value (the only snapshot diff).
 - `npm.cmd run test:unit`: 14 passed, 0 failed, including the export-page assertion.
-- `npm.cmd run test:contract`: cannot run successfully in this checkout; `tests/qa/responsive-contract.test.mjs` still reads removed Vite-era `src/styles/app.css` and exits `ENOENT` before assertions. This is pre-existing test drift after the Next.js migration, not an HTML deletion regression.
+- `npm.cmd run test:contract`: originally failed with `ENOENT` because `tests/qa/responsive-contract.test.mjs` read deleted Vite-era `src/styles/app.css`. The test was subsequently rewritten for the Next.js frontend (navigation labels, honest enquiry CTA, focus/reduced-motion CSS, 301 redirects, admin auth guard) and now passes 4/4.
 - `git diff --check`: passed.
+
+Follow-up (2 January 2027): Vite-era `public/robots.txt`, `public/sitemap.xml` and unused `scripts/generate-seo.mjs` were removed because `app/robots.ts` and `app/sitemap.ts` generate the authoritative SEO files in `out/`. `public/llms.txt` was refreshed for the current routes.
 
 No release, push, or deployment was performed.

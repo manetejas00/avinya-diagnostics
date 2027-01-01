@@ -1,5 +1,7 @@
 # Diagnostics responsive QA — 1 January 2027
 
+> **Historical Vite-era report — superseded by the Next.js redesign (January 2027).** Route counts, `/login`, `/book`, `/account`, `/packages`, `/track` findings and Vite build notes below describe the earlier React 18/Vite SPA and are preserved only as an audit record. They are **not** current instructions or evidence for the Next.js public site. `tests/qa/responsive-contract.test.mjs` has been rewritten for the Next.js frontend (4/4 checks pass); see `README.md`, `EXISTING_ARCHITECTURE.md` and `docs/REDESIGN_REPORT_2027.md` for the current architecture and QA commands.
+
 ## Scope and evidence
 
 This report covers **Avinya Diagnostics only** on branch `fix/diagnostics-responsive-admin-qa`. The app is React 18/Vite, React Router and plain CSS (not Next.js/Tailwind). Repository `AGENTS.md`, the master project knowledge base, and relevant local Git, brand, UI/UX, mobile and Playwright guidance were read. No additional agents or skills were installed in this branch. The working tree was clean on `main` at `e0ffae7` before branching.

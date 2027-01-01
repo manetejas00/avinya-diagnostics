@@ -11,6 +11,8 @@ const TESTS_LINKS = [
   { label: 'Insurance guidance', href: '/insurance' },
   { label: 'Free consultation', href: '/consultation' },
   { label: 'Service areas', href: '/service-areas' },
+  { label: 'MRI Scan — Coming Soon', href: '/mri-scan' },
+  { label: 'CT Scan — Coming Soon', href: '/ct-scan' },
 ];
 
 const COMPANY_LINKS = [
