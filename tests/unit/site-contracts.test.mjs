@@ -1,0 +1,125 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile, access } from 'node:fs/promises';
+
+const read = (rel) => readFile(new URL(`../../${rel}`, import.meta.url), 'utf8');
+const exists = async (rel) => {
+  try {
+    await access(new URL(`../../${rel}`, import.meta.url));
+    return true;
+  } catch {
+    return false;
+  }
+};
+
+test('public enquiries are WhatsApp/call — no login, registration or booking UI', async () => {
+  const header = await read('components/site/SiteHeader.tsx');
+  assert.doesNotMatch(header, /\/login|\/register|\/book|Book Appointment|My Account/);
+  assert.match(header, /EnquiryButton/);
+  const home = await read('app/(site)/page.tsx');
+  assert.doesNotMatch(home, /\/login|\/register|Create a patient account/);
+  for (const removed of ['app/(site)/login', 'app/(site)/register', 'app/(site)/book', 'app/(site)/cart', 'app/(site)/track', 'app/(site)/account']) {
+    assert.equal(await exists(removed), false, `${removed} should no longer exist`);
+  }
+  const contact = await read('app/(site)/contact/page.tsx');
+  assert.doesNotMatch(contact, /<form/);
+  assert.match(contact, /EnquiryButton/);
+});
+
+test('WhatsApp configuration stays gated until the Diagnostics number is confirmed', async () => {
+  const lib = await read('lib/whatsapp.ts');
+  assert.match(lib, /WHATSAPP_NUMBER/);
+  assert.match(lib, /NEXT_PUBLIC_WHATSAPP_NUMBER/);
+  assert.match(lib, /Hello Avinya Diagnostics,/);
+  assert.match(lib, /Test: \$\{context\.name\}/);
+  assert.match(lib, /Listed Price: \$\{context\.price/);
+  assert.match(lib, /Category: \$\{context\.category/);
+  assert.match(lib, /return \{ href: SITE\.phoneTel, channel: 'phone' \};/);
+  const button = await read('components/site/EnquiryButton.tsx');
+  assert.match(button, /never labelled "WhatsApp"/);
+  assert.doesNotMatch(button, /wa\.me\/917447441116/);
+});
+
+test('medical disclaimer is published verbatim on cancer screening content', async () => {
+  const site = await read('content/site.ts');
+  assert.match(
+    site,
+    /Tumour marker tests alone cannot diagnose or rule out cancer\. Appropriate screening and diagnostic tests should be recommended and interpreted by qualified healthcare professionals\./,
+  );
+  const page = await read('app/(site)/cancer-screening/page.tsx');
+  assert.match(page, /CANCER_SCREENING\.disclaimer/);
+  assert.match(page, /CANCER_MARKER_INITIATIVE/);
+  assert.doesNotMatch(site, /₹300/);
+  assert.match(site, /enabled: false/);
+});
+
+test('coming-soon MRI/CT, no fake statistics and no nationwide claims', async () => {
+  const site = await read('content/site.ts');
+  assert.match(site, /MRI Scan/);
+  assert.match(site, /CT Scan/);
+  assert.match(site, /Coming Soon/);
+  assert.match(site, /not currently available/);
+  assert.doesNotMatch(site, /across India|nationwide|all over India/i);
+  assert.doesNotMatch(site, /\b\d+\+?\s*(patients|doctors|labs|laboratories|reviews|rating|accuracy)\b/i);
+  // No counter/animation components
+  assert.equal(await exists('components/common/Counter.jsx'), false);
+});
+
+test('insurance and consultation pages carry disclaimers and do not promise outcomes', async () => {
+  const site = await read('content/site.ts');
+  assert.match(site, /does not guarantee insurance approval, coverage, claim settlement or scheme eligibility/);
+  assert.match(site, /Avinya Diagnostics is not an insurance provider or intermediary/);
+  assert.match(site, /Free doctor consultations are not advertised unless a qualified healthcare professional is available/);
+  assert.match(site, /Ayushman Bharat PM-JAY/);
+  assert.match(site, /Mahatma Jyotirao Phule Jan Arogya Yojana/);
+  assert.match(site, /Contact us to confirm service availability in your area/);
+});
+
+test('foundation leadership is labelled as Foundation leadership, not Diagnostics staff', async () => {
+  const site = await read('content/site.ts');
+  const home = await read('app/(site)/page.tsx');
+  const ngo = await read('app/(site)/ngo-support/page.tsx');
+  assert.match(home + ngo, /not Avinya Diagnostics doctors or laboratory professionals/);
+  assert.match(site, /Chandresh Pandey/);
+  assert.match(site, /avinyacarefoundation\.org/);
+});
+
+test('admin console is preserved behind staff auth with RBAC wrappers', async () => {
+  const layout = await read('app/admin/layout.jsx');
+  assert.match(layout, /RequireAuth roles=\{STAFF_ROLES\}/);
+  assert.match(layout, /isLogin/);
+  const routes = [
+    ['app/admin/appointments/page.jsx', 'appointments.view'],
+    ['app/admin/appointments/view/page.jsx', 'appointments.view'],
+    ['app/admin/appointments/new/page.jsx', 'appointments.create'],
+    ['app/admin/tests/page.jsx', 'tests.view'],
+    ['app/admin/pricing/page.jsx', 'pricing.view'],
+    ['app/admin/users/page.jsx', 'users.view'],
+    ['app/admin/seeders/page.jsx', "roles={['super_admin']}"],
+    ['app/admin/audit-logs/page.jsx', 'audit.view'],
+  ];
+  for (const [file, needle] of routes) {
+    const src = await read(file);
+    assert.ok(src.includes(needle), `${file} should wrap view with ${needle}`);
+  }
+  const login = await read('app/admin/login/page.jsx');
+  assert.match(login, /Staff sign in/);
+  assert.doesNotMatch(login, /Create a patient account/);
+  // Public app must not expose admin bootstrap
+  assert.equal(await exists('app/(site)/setup'), false);
+});
+
+test('static export contains the expected public + admin pages', async () => {
+  if (!(await exists('out/index.html'))) {
+    assert.ok(true, 'static export not built yet — run npm run build first (skipped)');
+    return;
+  }
+  for (const page of ['index.html', 'tests.html', 'health-packages.html', 'cancer-screening.html', 'eye-care.html', 'insurance.html', 'consultation.html', 'service-areas.html', 'about.html', 'faqs.html', 'contact.html', 'ngo-support.html', 'services.html', 'admin/login.html']) {
+    assert.equal(await exists(`out/${page}`), true, `out/${page} should exist`);
+  }
+  const home = await read('out/index.html');
+  assert.doesNotMatch(home, /Create a patient account|Book Appointment/);
+  assert.match(home, /Avinya Diagnostics/);
+  const cancer = await read('out/cancer-screening.html');
+  assert.match(cancer, /Tumour marker tests alone cannot diagnose or rule out cancer/);
+});

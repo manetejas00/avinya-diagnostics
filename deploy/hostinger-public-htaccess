@@ -1,43 +1,65 @@
 # ---------------------------------------------------------------------------
-# public_html/.htaccess — Hostinger production rewrite rules
+# public_html/.htaccess — Hostinger production rules (Next.js static export + PHP API)
 # ---------------------------------------------------------------------------
 Options -Indexes
+DirectoryIndex index.html
+ErrorDocument 404 /404.html
 RewriteEngine On
-
-# Always revalidate the SPA entry point after releases. Hashed assets can be
-# cached independently, but index.html must not strand visitors on an old page.
-<IfModule mod_headers.c>
-  <Files "index.html">
-    Header always set Cache-Control "no-cache, must-revalidate"
-  </Files>
-</IfModule>
-
-# Hashed build assets are immutable: cache them for one year.
-<IfModule mod_headers.c>
-  <FilesMatch "\.assets[/\\].*\.(js|css)$">
-    Header always set Cache-Control "public, max-age=31536000, immutable"
-  </FilesMatch>
-</IfModule>
 
 # Security and transport headers
 <IfModule mod_headers.c>
   Header always set X-Content-Type-Options "nosniff"
   Header always set Referrer-Policy "strict-origin-when-cross-origin"
   Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
-  Header always set Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'"
+  Header always set Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'"
   Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains"
+  <FilesMatch "\.(html)$">
+    Header always set Cache-Control "no-cache, must-revalidate"
+  </FilesMatch>
+  <FilesMatch "\.(js|css|woff2?|png|jpg|jpeg|webp|avif|svg|ico)$">
+    Header always set Cache-Control "public, max-age=31536000, immutable"
+  </FilesMatch>
 </IfModule>
+
+# Force HTTPS
+RewriteCond %{HTTPS} off
+RewriteCond %{HTTP_HOST} !^localhost [NC]
+RewriteCond %{HTTP_HOST} !^127\.0\.0\.1 [NC]
+RewriteRule ^(.*)$ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+# Pass HTTP Authorization header to PHP
+RewriteCond %{HTTP:Authorization} ^(.*)
+RewriteRule .* - [E=HTTP_AUTHORIZATION:%1]
 
 # Let the PHP API directory handle /api/* requests
 RewriteRule ^api(/.*)?$ - [L]
 
-# Serve existing files and directories directly
-RewriteCond %{REQUEST_FILENAME} -f [OR]
-RewriteCond %{REQUEST_FILENAME} -d
-RewriteRule ^ - [L]
+# Block source/tooling/docs folders if they ever land in the web root
+RewriteRule ^(?:app|components|content|lib|hooks|context|styles|scripts|tests|config|controllers|database|helpers|middleware|models|repositories|routes|services|validators|docs|node_modules|\.git|\.github|\.opencode|\.commandcode)(?:/|$) - [F,L,NC]
+RewriteRule ^(?:README\.md|AGENTS\.md|package\.json|package-lock\.json|tsconfig\.json|next\.config\.ts|postcss\.config\.mjs|eslint\.config\.[A-Za-z]+|\.gitignore|\.env(?:\..*)?)$ - [F,L,NC]
+RewriteRule \.(?:tsx?|mjs|cjs|md|lock|map)$ - [F,L,NC]
 
-# React SPA fallback routing (BrowserRouter deep links)
-RewriteRule ^ index.html [L]
+# Admin console: never indexed, client-auth gated (PHP API enforces bearer + RBAC)
+<IfModule mod_headers.c>
+  <FilesMatch "^admin(/.*)?\.html$">
+    Header always set X-Robots-Tag "noindex, nofollow"
+  </FilesMatch>
+</IfModule>
+
+# Redirect .html requests to clean URLs
+RewriteCond %{THE_REQUEST} \s/+(.+?)\.html[\s?] [NC]
+RewriteRule ^ /%1 [R=301,L,NE]
+
+# Static export clean URLs: /tests -> /tests.html (and nested /admin/pricing -> /admin/pricing.html)
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteCond %{DOCUMENT_ROOT}/$1.html -f
+RewriteRule ^(.+?)/?$ $1.html [L]
+
+# Unknown paths that are not static files fall back to the exported 404 page
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^ 404.html [L]
 
 # Protect environment / dot files if any end up in the web root
 <FilesMatch "^\.">

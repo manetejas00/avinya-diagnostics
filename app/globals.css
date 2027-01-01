@@ -1,0 +1,166 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: var(--font-inter), "Inter", "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-display: var(--font-inter), "Inter", "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+
+  /* Clinical blue — primary brand surfaces and headings */
+  --color-navy-950: #0b1c3f;
+  --color-navy-900: #0e2547;
+  --color-navy-800: #143264;
+  --color-navy-700: #1a4286;
+  --color-navy-600: #2257a5;
+  --color-navy-500: #2f74d0;
+  --color-navy-200: #c3d2e8;
+  --color-navy-100: #dde7f4;
+  --color-navy-50: #f2f6fc;
+
+  --color-blue-800: #083a7a;
+  --color-blue-700: #0b4ea2;
+  --color-blue-600: #0f5cc0;
+  --color-blue-500: #2f74d0;
+  --color-blue-100: #e8f0fb;
+  --color-blue-50: #f3f8ff;
+
+  --color-teal-700: #0e7c86;
+  --color-teal-600: #12929e;
+  --color-teal-100: #dff4f6;
+  --color-teal-50: #f0fafb;
+
+  --color-orange-800: #983b09;
+  --color-orange-700: #c2520a;
+  --color-orange-600: #d95d06;
+  --color-orange-500: #f26b0f;
+  --color-orange-100: #ffe9d6;
+  --color-orange-50: #fff4ea;
+
+  --color-green-800: #1f6b42;
+  --color-green-700: #26784b;
+  --color-green-600: #2f8f5b;
+  --color-green-100: #e8f5ee;
+  --color-green-50: #f2faf6;
+
+  /* Cool clinical neutrals */
+  --color-paper-50: #f7fafd;
+  --color-paper-100: #eef3f9;
+  --color-paper-200: #e2e9f1;
+  --color-paper-300: #d3dce7;
+
+  --color-ink: #111c36;
+  --color-muted: #5c6678;
+  --color-line: #dfe6ee;
+
+  --radius-card: 0.75rem;
+
+  --shadow-soft: 0 2px 6px rgba(11, 28, 63, 0.07);
+  --shadow-lift: 0 10px 30px rgba(11, 28, 63, 0.09);
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+
+  body {
+    background-color: var(--color-paper-50);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: clip;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-blue-700);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+    text-wrap: balance;
+  }
+
+  input,
+  select,
+  textarea {
+    font-size: 1rem;
+  }
+}
+
+@layer components {
+  .container-site {
+    width: 100%;
+    max-width: 76rem;
+    margin-inline: auto;
+    padding-inline: 1.25rem;
+  }
+
+  @media (min-width: 768px) {
+    .container-site {
+      padding-inline: 2rem;
+    }
+  }
+
+  .section-space {
+    padding-block: clamp(3.2rem, 5.5vw, 4.6rem);
+  }
+
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--color-teal-700);
+  }
+
+  .display-title {
+    font-family: var(--font-display);
+    font-weight: 800;
+    letter-spacing: -0.025em;
+    line-height: 1.12;
+    color: var(--color-navy-900);
+  }
+
+  .field-input {
+    width: 100%;
+    border-radius: 10px;
+    border: 1px solid var(--color-line);
+    background: #ffffff;
+    padding: 0.66rem 0.8rem;
+    font-size: 0.95rem;
+    color: var(--color-ink);
+  }
+
+  .field-input:focus {
+    border-color: var(--color-blue-600);
+    box-shadow: 0 0 0 3px rgba(15, 92, 192, 0.16);
+    outline: none;
+  }
+
+  .price-num {
+    font-variant-numeric: tabular-nums;
+  }
+}

@@ -1,0 +1,38 @@
+# Avinya Diagnostics — Next.js migration & redesign report (2027-01-01)
+
+Branch: `feature/healthcare-ui-ux-redesign` (base commit `6efb95e` on `fix/responsive-audit-2027-01-01`). No production deploy was performed.
+
+## Major change: frontend migrated from React 18 + Vite SPA to Next.js App Router
+- Stack: Next.js 16 static export (`output: 'export'`), React 19, TypeScript (public site), Tailwind CSS v4 (public site), lucide-react. Existing Core PHP API (`backend/`) and MySQL database are untouched.
+- Catalogue snapshot: `scripts/snapshot-catalogue.mjs` pulls verified public data (read-only `/public/tests`, `/public/categories`, `/public/packages` + details) into `content/catalogue.snapshot.json` — 60 tests, 7 categories, 5 packages. Detail fields not published by the API are shown as “confirm via enquiry” (no invented content).
+- Static detail routes: `/tests/[slug]` and `/health-packages/[slug]` generated via `generateStaticParams` (slug, numeric id and test code all resolve). Unknown tests fall back to client-rendered `/tests/view?id=...` with an honest “not in this build” state.
+- Admin console preserved: the 25 existing admin pages were migrated verbatim into `app/admin/_views/*` and wired through `lib/router-compat.tsx` (Link/NavLink/useNavigate/useLocation/useParams/useSearchParams/Navigate/Outlet shims over next/navigation), `app/admin/layout.jsx` (AuthProvider + staff RequireAuth + AdminShell + Toaster), per-route RBAC wrappers matching the original router table, and `/admin/login` (staff-only staff sign-in). Dynamic detail routes became static-export-safe `view?id=` routes (`/admin/appointments/view?id=`, `/admin/crm/leads/view?id=`) and all internal admin links were rewritten accordingly. Admin CSS (`styles/app.css`, `styles/extra.css`) is loaded only under `/admin`; Tailwind is scoped to the public `(site)` layout.
+- Removed from the public product: `/login`, `/register`, `/book`, `/cart`, `/track`, `/account/*`, `/setup/super-admin` (public bootstrap removed), customer registration and all public enquiry/appointment/booking forms. Backend auth, patient and admin endpoints are unchanged; staff RBAC and bearer tokens remain enforced by PHP.
+
+## Public site (search-first, light clinical design)
+- Routes: `/`, `/tests`, `/tests/[slug]`, `/tests/view`, `/health-packages`, `/health-packages/[slug]`, `/cancer-screening`, `/eye-care`, `/insurance`, `/consultation`, `/service-areas`, `/services`, `/about`, `/faqs`, `/contact`, `/ngo-support`, `not-found`, `sitemap.xml`, `robots.txt`.
+- Homepage follows the requested section order (hero → search → cancer screening → popular tests → categories → packages → affordable initiatives → eye care → insurance → free consultation → MRI/CT coming soon → Maharashtra & Goa coverage → how to enquire → why choose → Foundation → Foundation leadership → partners → FAQs → contact).
+- **Smart search:** `lib/fuzzy.ts` + `components/search/TestSearch.tsx` — instant client-side autocomplete over the snapshot, case-insensitive partial matching, typo tolerance (e.g. “thyriod” returns thyroid tests), abbreviation/synonym map (CBC, TFT, LFT, KFT, HbA1c, PSA, CA-125, cancer marker…), ARIA combobox with keyboard navigation, clear button, empty-state recommendations. No query leaves the browser. `components/catalogue/CatalogueBrowser.tsx` adds category filters, sort, pagination and search on `/tests`.
+- **WhatsApp enquiries:** central `lib/whatsapp.ts` + `components/site/EnquiryButton.tsx` with automatic test context (Test name / Listed Price / Category). **The verified Diagnostics WhatsApp number is still unconfirmed**, so `NEXT_PUBLIC_WHATSAPP_NUMBER` is intentionally blank: buttons fall back to the official Diagnostics phone number (`tel:`) and are named “Call to enquire” — never labelled WhatsApp and never using the Foundation number. Setting the env variable switches every button to WhatsApp automatically.
+- Content: cancer screening awareness (breast/cervical/oral/prostate/colorectal, risk factors, warning signs, tumour markers, awareness vs screening vs diagnosis vs monitoring) with the mandatory disclaimer verbatim; affordable cancer-marker initiative gated (`enabled: false`, no ₹300 or per-test prices published until confirmed); MRI & CT “Coming Soon” with availability enquiries; eye care (available vs educational), insurance guidance (PM-JAY, MJPJAY, explicit no-guarantee disclaimers), free consultation guidance (no free-doctor claims), service areas Maharashtra & Goa with “Contact us to confirm service availability in your area”.
+- Foundation section with Foundation logo/name, approved Foundation leadership (clearly labelled Foundation leadership, not Diagnostics staff), verification that Diagnostics is a separate organisation, and cross-links to avinyacarefoundation.org pages. Foundation website links updated to the new Diagnostics routes.
+- No fabricated statistics: verified catalogue counts are computed from the snapshot; no ratings/reviews/fake counters. Chart/SEO helpers exist without rating structured data.
+- SEO: per-page metadata/canonical/OG, breadcrumbs, FAQPage JSON-LD, `MedicalBusiness` + `MedicalTest` JSON-LD (verified fields only), sitemap covering all static + 60 tests + 5 packages, robots disallowing `/admin`.
+- Security/deploy: updated `deploy/hostinger-public-htaccess` (clean URLs for static export, API passthrough, security headers, source-folder blocking, admin noindex) and `deploy/build-hostinger.sh` (copies `out/` instead of `dist/`). `.env.example` updated for `NEXT_PUBLIC_*` variables. No secrets echoed.
+
+## Verification (measured)
+- `npx tsc --noEmit`: clean.
+- `npm run build`: succeeds — 60 test pages (+ id/code aliases), 5 package pages, all public pages and 26 admin routes prerendered.
+- `node --test tests/unit`: **14 pass, 0 fail** (`tests/unit/fuzzy-search.test.mjs`, `tests/unit/site-contracts.test.mjs`) — catalogue snapshot privacy, search queries (Thymus… no: thyroid/vitamin d/PSA/CA 125/HbA1c/Liver/Kidney/Cancer), typo “thyriod”, synonym mapping, no login/register UI, WhatsApp gating, disclaimer, coming-soon, insurance/consultation disclaimers, foundation labelling, admin RBAC wrappers, static export pages.
+- Playwright QA against `out/` (1440 + 390): 37 page checks + 404 case, **0 failures, 0 console errors, 0 horizontal overflow**. Search interaction: “thyroid” → thyroid suggestions; typo “thyriod” → thyroid suggestions; ArrowDown+Enter → `/tests/anti-thyroid-antibody-atab-panel-cb063`; no login/register text; enquiry buttons all `data-enquiry-channel="phone"`, 0 `wa.me` links while the number is unset. `/admin` redirects to `/admin/login?from=%2Fadmin`. Screenshots are stored in the Foundation repo path `docs/qa/screenshots/redesign/` (shared QA output) — 13 PNGs at 1440 and 390.
+- Not run in this session: Lighthouse, live-database API QA suites (`tests/qa/run-all.mjs` needs local PHP+MySQL), production deploys.
+
+## Owner confirmations still required
+1. Verified Diagnostics WhatsApp number → set `NEXT_PUBLIC_WHATSAPP_NUMBER` and rebuild.
+2. Confirmed cancer-marker test list, per-test prices and eligibility for the affordable cancer marker initiative.
+3. Confirmed Maharashtra city list and Goa availability.
+4. Eye-care partner service scope and whether the partner name/logo may be published.
+5. Status of free consultation (general guidance vs qualified professional consultation).
+
+## Rollback
+All work is on `feature/healthcare-ui-ux-redesign`; previous state `fix/responsive-audit-2027-01-01` (`6efb95e`) contains the Vite SPA source. Production was not modified. Deploying this release requires the PHP backend copied alongside `out/` per `deploy/build-hostinger.sh`.

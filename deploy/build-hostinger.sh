@@ -17,7 +17,7 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 OUT="$ROOT/hostinger-release"
 
-echo "==> Building React production bundle"
+echo "==> Building Next.js static export (out/)"
 cd "$ROOT"
 SITE_URL="${SITE_URL:-${STAGING_URL:-}}" npm run build
 
@@ -25,8 +25,8 @@ echo "==> Assembling $OUT"
 rm -rf "$OUT"
 mkdir -p "$OUT/public_html/api" "$OUT/storage/reports" "$OUT/storage/tmp"
 
-# Frontend static assets
-cp -R "$ROOT/dist/." "$OUT/public_html/"
+# Frontend static export (Next.js App Router, output: 'export')
+cp -R "$ROOT/out/." "$OUT/public_html/"
 cp "$ROOT/deploy/hostinger-public-htaccess" "$OUT/public_html/.htaccess"
 
 # Backend API (runtime files only; scripts/logs/storage are excluded)
