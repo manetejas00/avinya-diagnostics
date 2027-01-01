@@ -36,3 +36,17 @@ backups/
 tests/qa/artifacts/
 tests/qa/results/
 
+
+# Local-only / not used by the live project
+.opencode/skills/
+.env.local
+.env.*.local
+*.sqlite
+*.sqlite-*
+*.log
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
