@@ -34,6 +34,10 @@ jobs:
         run: npm ci
 
       - name: Build release
+        env:
+          # Public client-side value; configure as a GitHub Actions variable once the
+          # Diagnostics WhatsApp number is verified. It is intentionally not a secret.
+          NEXT_PUBLIC_WHATSAPP_NUMBER: ${{ vars.NEXT_PUBLIC_WHATSAPP_NUMBER }}
         run: bash deploy/build-hostinger.sh
 
       - name: Configure SSH

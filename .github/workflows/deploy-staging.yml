@@ -55,4 +55,5 @@ jobs:
           DB_PASS: ${{ secrets.STAGING_DB_PASS }}
           STAGING_SEED_DEMO: 'true'
           STAGING_NOINDEX: 'true'
+          NEXT_PUBLIC_WHATSAPP_NUMBER: ${{ vars.NEXT_PUBLIC_WHATSAPP_NUMBER }}
         run: bash deploy/deploy-hostinger-staging.sh
