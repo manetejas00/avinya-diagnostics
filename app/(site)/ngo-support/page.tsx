@@ -111,9 +111,20 @@ export default function NgoSupportPage() {
           </p>
           <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {FOUNDATION_LEADERSHIP.map((person) => (
-              <li key={person.name} className="rounded-[12px] border border-line bg-white p-4">
-                <p className="text-[1rem] font-extrabold text-navy-900">{person.name}</p>
-                <p className="mt-0.5 text-[0.85rem] font-semibold text-teal-700">{person.role} · Avinya Care Foundation</p>
+              <li key={person.name} className="overflow-hidden rounded-[12px] border border-line bg-white">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={person.image}
+                  alt={person.imageAlt}
+                  width={400}
+                  height={400}
+                  loading="lazy"
+                  className="aspect-square w-full object-cover"
+                />
+                <div className="p-4">
+                  <p className="text-[1rem] font-extrabold text-navy-900">{person.name}</p>
+                  <p className="mt-0.5 text-[0.85rem] font-semibold text-teal-700">{person.role} · Avinya Care Foundation</p>
+                </div>
               </li>
             ))}
           </ul>

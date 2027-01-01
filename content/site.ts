@@ -382,12 +382,42 @@ export const FOUNDATION_SECTION = {
 
 /** Foundation leadership (approved names and designations from the Foundation). */
 export const FOUNDATION_LEADERSHIP = [
-  { name: 'Chandresh Pandey', role: 'Chairman' },
-  { name: 'Sagar Warekar', role: 'Treasurer' },
-  { name: 'Tejas Mane', role: 'Secretary' },
-  { name: 'Chirag Shah', role: 'Honorary Advisor' },
-  { name: 'Ajay Pandey', role: 'Finance Advisor' },
-  { name: 'Ranjeet Mane', role: 'NGO Advisor' },
+  {
+    name: 'Chandresh Pandey',
+    role: 'Chairman',
+    image: '/images/foundation-team/chandresh-pandey.webp',
+    imageAlt: 'Portrait of Chandresh Pandey, Chairman of Avinya Care Foundation',
+  },
+  {
+    name: 'Sagar Warekar',
+    role: 'Treasurer',
+    image: '/images/foundation-team/sagar-warekar.webp',
+    imageAlt: 'Portrait of Sagar Warekar, Treasurer of Avinya Care Foundation',
+  },
+  {
+    name: 'Tejas Mane',
+    role: 'Secretary',
+    image: '/images/foundation-team/tejas-mane.webp',
+    imageAlt: 'Portrait of Tejas Mane, Secretary of Avinya Care Foundation',
+  },
+  {
+    name: 'Chirag Shah',
+    role: 'Honorary Advisor',
+    image: '/images/foundation-team/chirag-shah.webp',
+    imageAlt: 'Portrait of Chirag Shah, Honorary Advisor to Avinya Care Foundation',
+  },
+  {
+    name: 'Ajay Pandey',
+    role: 'Finance Advisor',
+    image: '/images/foundation-team/ajay-pandey.webp',
+    imageAlt: 'Portrait of Ajay Pandey, Finance Advisor to Avinya Care Foundation',
+  },
+  {
+    name: 'Ranjeet Mane',
+    role: 'NGO Advisor',
+    image: '/images/foundation-team/ranjeet-mane.webp',
+    imageAlt: 'Portrait of Ranjeet Mane, NGO Advisor to Avinya Care Foundation',
+  },
 ] as const;
 
 export const PARTNERS = [

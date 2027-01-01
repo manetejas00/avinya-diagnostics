@@ -27,13 +27,30 @@ export default function CancerScreeningPage() {
         }}
       />
       <section className="border-b border-line bg-paper-50">
-        <div className="container-site py-10 md:py-14">
-          <p className="eyebrow">{CANCER_SCREENING.eyebrow}</p>
-          <h1 className="display-title mt-3 max-w-3xl text-[clamp(1.9rem,3.6vw,2.8rem)]">Cancer awareness &amp; screening information</h1>
-          <p className="mt-4 max-w-[64ch] text-[1.02rem] leading-relaxed text-muted">{CANCER_SCREENING.intro}</p>
-          <div className="mt-6 rounded-[12px] border border-orange-200 bg-orange-50 p-5" role="note">
-            <p className="text-[0.95rem] font-bold leading-relaxed text-orange-900">{CANCER_SCREENING.disclaimer}</p>
+        <div className="container-site grid items-center gap-8 py-10 md:py-14 lg:grid-cols-[1.08fr_0.92fr]">
+          <div>
+            <p className="eyebrow">{CANCER_SCREENING.eyebrow}</p>
+            <h1 className="display-title mt-3 max-w-3xl text-[clamp(1.9rem,3.6vw,2.8rem)]">Cancer awareness &amp; screening information</h1>
+            <p className="mt-4 max-w-[64ch] text-[1.02rem] leading-relaxed text-muted">{CANCER_SCREENING.intro}</p>
+            <div className="mt-6 rounded-[12px] border border-orange-200 bg-orange-50 p-5" role="note">
+              <p className="text-[0.95rem] font-bold leading-relaxed text-orange-900">{CANCER_SCREENING.disclaimer}</p>
+            </div>
           </div>
+          <figure className="overflow-hidden rounded-[16px] border border-line bg-white shadow-soft">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/images/diagnostics/sample-collection-tube.jpg"
+              alt="Labelled diagnostic sample tubes prepared in a pathology laboratory"
+              width={900}
+              height={650}
+              className="aspect-[4/3] w-full object-cover"
+              fetchPriority="high"
+            />
+            <figcaption className="border-t border-line px-4 py-3 text-[0.78rem] leading-relaxed text-muted">
+              Illustrative diagnostic sample image. It supports general laboratory education and is not an image of a
+              specific patient, cancer diagnosis or test result.
+            </figcaption>
+          </figure>
         </div>
       </section>
 
