@@ -103,7 +103,7 @@ This pass used the connected Chrome browser against the local Vite frontend (no 
 | Diagnostics route sample | 11 portrait/desktop widths | Four landscape widths | Functional evidence | Overall |
 |---|---|---|---|---|
 | `/`, `/services`, `/tests`, `/tests/invalid-qa-id`, `/packages`, `/packages/invalid-qa-id`, `/home-collection`, `/faqs` | PASS shell/width | PASS shell/width | BLOCKED: API returned 500 locally without PHP service | BLOCKED |
-| `/about`, `/cart`, `/contact`, `/ngo-support`, `/track`, `/login`, `/register`, `/no-such-route-qa` | PASS shell/width | PASS shell/width | PARTIAL: navigation and empty login validation only; no writes | NOT TESTED end-to-end |
+| `/about`, `/cart`, `/contact`, `/ngo-support`, `/track`, `/login`, `/register`, `/no-such-route-qa` | PASS shell/width | PASS shell/width | NOT TESTED end-to-end; navigation and empty login validation checked without writes | NOT TESTED |
 | `/book`, 8 `/account` patterns, 26 `/admin` patterns | BLOCKED | BLOCKED | No isolated patient/staff sessions or data | BLOCKED |
 | `/setup/super-admin` | NOT TESTED | NOT TESTED | Setup path intentionally not exercised | NOT TESTED |
 
