@@ -682,19 +682,19 @@ export async function runAdminSuite() {
     expectStatus(wrongPrice, 422, 'reject package price that does not match markup formula');
     expect(wrongPrice.body.errors?.price, 'formula validation should be returned on price field');
     const pkg = await post('/admin/packages', {
-      name: `QA Package ${RUN_ID}`, description: 'QA package', price: 270, report_turnaround_hours: 36,
+      name: `QA Package ${RUN_ID}`, description: 'QA package', price: 162, report_turnaround_hours: 36,
       home_collection_available: 1, is_popular: 0, status: 'active', test_ids: [testId],
     }, { token: admin });
     expectStatus(pkg, 201, 'create package');
     const pkgId = Number(pkg.body.data.id);
     created.packages.push(pkgId);
-    expect(Number(pkg.body.data.price) === 270, 'package price should be test price 180 × 1.5');
+    expect(Number(pkg.body.data.price) === 162, 'package price should be test price 180 × 0.90 (10% off)');
     const activePricedTests = pageItems(await get('/admin/tests?per_page=100', { token: admin }))
       .filter((test) => test.status === 'active' && Number(test.price) > 0);
     const additionalTest = activePricedTests.find((test) => Number(test.id) !== testId);
     if (additionalTest) {
       const combinedIds = [testId, Number(additionalTest.id)];
-      const combinedPrice = Math.round((180 + Number(additionalTest.price)) * 1.5 * 100) / 100;
+      const combinedPrice = Math.round((180 + Number(additionalTest.price)) * 0.90 * 100) / 100;
       const combined = await post('/admin/packages', {
         name: `QA Combined Formula ${RUN_ID}`, price: combinedPrice, report_turnaround_hours: 36,
         home_collection_available: 0, is_popular: 0, status: 'active', test_ids: combinedIds,
@@ -710,12 +710,12 @@ export async function runAdminSuite() {
     expectStatus(delBlocked, 409, 'delete test in package');
     const wrongUpdate = await put(`/admin/packages/${pkgId}`, { name: `QA Package Bad Price ${RUN_ID}`, price: 549.5 }, { token: admin });
     expectStatus(wrongUpdate, 422, 'reject incorrect package price update');
-    const upd = await put(`/admin/packages/${pkgId}`, { name: `QA Package Updated ${RUN_ID}`, price: 270 }, { token: admin });
+    const upd = await put(`/admin/packages/${pkgId}`, { name: `QA Package Updated ${RUN_ID}`, price: 162 }, { token: admin });
     expectStatus(upd, 200, 'update package');
     expect(upd.body.data.name === `QA Package Updated ${RUN_ID}`, 'package name not updated');
     const partialUpdate = await put(`/admin/packages/${pkgId}`, { description: 'Formula retained on partial update.' }, { token: admin });
     expectStatus(partialUpdate, 200, 'partial package metadata update');
-    expect(Number(partialUpdate.body.data.price) === 270, 'partial update should preserve/recalculate formula price');
+    expect(Number(partialUpdate.body.data.price) === 162, 'partial update should preserve/recalculate formula price');
     const delPkg = await del(`/admin/packages/${pkgId}`, { token: admin });
     expectStatus(delPkg, 200, 'delete package');
     expect(sqlInt(`SELECT COUNT(*) FROM test_packages WHERE id=${pkgId} AND deleted_at IS NOT NULL`) === 1, 'package not soft deleted');
@@ -726,7 +726,7 @@ export async function runAdminSuite() {
     expect(sqlInt(`SELECT COUNT(*) FROM tests WHERE id=${testId} AND deleted_at IS NOT NULL`) === 1, 'test not soft deleted');
     const delCat = await del(`/admin/categories/${ctx.qaTest.categoryId}`, { token: admin });
     expectStatus(delCat, 200, 'delete category after test removed');
-    return { actual: `formula mismatch create/update=422; package ${pkgId} price=180×1.5=270; public item; delete guards and cleanup passed` };
+    return { actual: `formula mismatch create/update=422; package ${pkgId} price=180×0.90=162; public item; delete guards and cleanup passed` };
   });
 
   await tc({
@@ -741,7 +741,7 @@ export async function runAdminSuite() {
     const pricedTest = availableTests.find((test) => test.status === 'active' && Number(test.price) > 0);
     expect(pricedTest, 'an active priced test is required for package activation formula test');
     const testId = Number(pricedTest.id);
-    const expectedPrice = Math.round(Number(pricedTest.price) * 1.5 * 100) / 100;
+    const expectedPrice = Math.round(Number(pricedTest.price) * 0.90 * 100) / 100;
     const draft = await post('/admin/packages', {
       name: `QA Draft Package ${RUN_ID}`, description: 'Internal QA draft only.',
       price: null, report_turnaround_hours: null,
@@ -767,7 +767,7 @@ export async function runAdminSuite() {
       status: 'active', price: expectedPrice, report_turnaround_hours: 48,
     }, { token: admin });
     expectStatus(activated, 200, 'activate draft with explicit terms');
-    expect(Number(activated.body.data.price) === expectedPrice, 'activation did not use included-test price × 1.5');
+    expect(Number(activated.body.data.price) === expectedPrice, 'activation did not use included-test price × 0.90 (10% off)');
     expectStatus(await get(`/public/packages/${packageId}`), 200, 'activated package should be public');
     expectStatus(await del(`/admin/packages/${packageId}`, { token: admin }), 200, 'clean up draft package');
     return { actual: `draft ${packageId} had null price/turnaround and public 404; after explicit activation public 200; cleaned up` };

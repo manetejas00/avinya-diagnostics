@@ -312,7 +312,7 @@ export function sql(query) {
 
 export function sqlJson(query) {
   // No -N here: the header row is required to map column names.
-  const out = execFileSync('mysql', ['-uroot', '-B', DB_NAME, '-e', query], { encoding: 'utf8' }).trim();
+  const out = execFileSync('mysql', ['-uroot', '-B', DB_NAME, '-e', query], { encoding: 'utf8' }).replace(/\r/g, '').trim();
   if (!out) return [];
   const lines = out.split('\n');
   const cols = lines.shift().split('\t');

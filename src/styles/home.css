@@ -14,12 +14,16 @@
   display: flex;
   align-items: center;
   gap: 0.7rem;
+  min-width: 0;
   padding: 1.1rem 1rem;
   text-decoration: none;
   color: #0b1c3f;
   border-left: 1px solid rgba(11, 28, 63, 0.08);
   transition: background-color 0.18s ease;
 }
+.home-stat > span:not(.home-stat-icon) { min-width: 0; }
+.home-stat strong,
+.home-stat small { overflow-wrap: anywhere; }
 .home-stat:first-child { border-left: 0; padding-left: 0; }
 .home-stat:hover { background: #f6f9ff; }
 .home-stat-icon {
