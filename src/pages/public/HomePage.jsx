@@ -289,21 +289,41 @@ export default function HomePage() {
 
       {data && (
         <>
-          <section className="section">
+          <section className="home-stat-strip" aria-label="What you can do online">
             <div className="container">
-              <div className="section-head">
+              <div className="home-stat-grid">
+                {[
+                  { icon: FlaskConical, title: 'Lab tests & health packages', text: 'Browse the catalogue and choose what you need', to: '/tests' },
+                  { icon: Home, title: 'Home sample collection', text: 'Where available, choose your preferred slot online', to: '/home-collection' },
+                  { icon: Microscope, title: 'Sample processing stages', text: 'Follow collection, lab receipt and testing progress', to: '/track' },
+                  { icon: FileText, title: 'Reports in your account', text: 'Verified reports as downloadable PDFs', to: '/faqs' },
+                ].map(({ icon: Icon, title, text, to }) => (
+                  <Link className="home-stat" to={to} key={title}>
+                    <span className="home-stat-icon" aria-hidden="true"><Icon size={19} /></span>
+                    <span>
+                      <strong>{title}</strong>
+                      <small>{text}</small>
+                    </span>
+                    <ArrowRight className="home-stat-arrow" size={15} aria-hidden="true" />
+                  </Link>
+                ))}
+              </div>
+            </div>
+          </section>
+
+          <section className="home-section home-catalogue" aria-labelledby="popular-tests-title">
+            <div className="container">
+              <div className="home-head">
                 <div>
                   <span className="section-eyebrow">Popular Investigations</span>
-                  <h2 className="section-title">Popular lab tests</h2>
+                  <h2 className="section-title" id="popular-tests-title">Popular lab tests</h2>
                   <p className="section-sub">Frequently booked pathology tests. View preparation instructions and book a slot that suits you.</p>
                 </div>
                 <Link to="/tests" className="btn btn-secondary btn-sm">View all tests <ArrowRight size={14} /></Link>
               </div>
               {data.popular_tests.length > 0 ? (
-                <div className="grid-3">
-                  {data.popular_tests.slice(0, 6).map((test) => (
-                    <TestCard key={test.id} test={test} />
-                  ))}
+                <div className="grid-3 home-grid">
+                  {data.popular_tests.slice(0, 6).map((test) => <TestCard key={test.id} test={test} />)}
                 </div>
               ) : (
                 <SkeletonCards count={3} />
@@ -311,21 +331,19 @@ export default function HomePage() {
             </div>
           </section>
 
-          <section className="section alt">
+          <section className="home-section alt home-packages-band" aria-labelledby="packages-title">
             <div className="container">
-              <div className="section-head">
+              <div className="home-head">
                 <div>
                   <span className="section-eyebrow">Health Checkup Packages</span>
-                  <h2 className="section-title">Packages that cover more at once</h2>
+                  <h2 className="section-title" id="packages-title">Packages that cover more at once</h2>
                   <p className="section-sub">Combine commonly requested investigations into a single appointment.</p>
                 </div>
                 <Link to="/packages" className="btn btn-secondary btn-sm">All packages <ArrowRight size={14} /></Link>
               </div>
               {data.packages.length > 0 ? (
-                <div className="grid-3">
-                  {data.packages.slice(0, 3).map((pkg) => (
-                    <PackageCard key={pkg.id} pkg={pkg} />
-                  ))}
+                <div className="grid-3 home-grid">
+                  {data.packages.slice(0, 3).map((pkg) => <PackageCard key={pkg.id} pkg={pkg} />)}
                 </div>
               ) : (
                 <div className="state-box">No packages are published yet.</div>
@@ -333,181 +351,147 @@ export default function HomePage() {
             </div>
           </section>
 
-          <section className="section">
+          <section className="home-steps-band" aria-labelledby="how-it-works-title">
             <div className="container">
-              <div className="section-head">
+              <div className="home-head home-head-dark">
                 <div>
-                  <span className="section-eyebrow">Why Avinya Diagnostics</span>
-                  <h2 className="section-title">Built around laboratory workflows</h2>
-                  <p className="section-sub">Every booking, sample and report is tracked as part of one clear process.</p>
+                  <span className="section-eyebrow">How It Works</span>
+                  <h2 className="section-title" id="how-it-works-title">Four simple steps</h2>
+                  <p className="section-sub">Every appointment follows one clear process — from selecting a test to receiving your report.</p>
                 </div>
+                <Link to="/book" className="btn btn-primary btn-sm">Start booking <ArrowRight size={14} /></Link>
               </div>
-              <div className="grid-4">
+              <div className="home-step-grid">
                 {[
-                  { icon: ClipboardList, title: 'Transparent tracking', text: 'Follow each appointment stage with timestamps from booking to report delivery.' },
-                  { icon: Home, title: 'Home sample collection', text: 'Choose home collection where available and enter your address during booking.' },
-                  { icon: FileText, title: 'Digital reports', text: 'Verified reports are published to your patient account as downloadable PDFs.' },
-                  { icon: ShieldCheck, title: 'Controlled access', text: 'Role-based access ensures patients only see their own records and reports.' },
-                ].map(({ icon: Icon, title, text }) => (
-                  <div className="feature-card" key={title}>
-                    <span className="feature-icon"><Icon size={20} /></span>
-                    <h3 className="card-title">{title}</h3>
-                    <p className="card-desc">{text}</p>
-                  </div>
+                  { icon: FlaskConical, title: 'Select tests', text: 'Browse individual tests or packages and choose what you need.' },
+                  { icon: CalendarCheck, title: 'Book a slot', text: 'Pick a date, available time slot and collection method.' },
+                  { icon: Microscope, title: 'Sample processing', text: 'Track collection, laboratory receipt and testing progress.' },
+                  { icon: FileText, title: 'Report delivery', text: 'Verified reports appear in your account for PDF download.' },
+                ].map(({ icon: Icon, title, text }, index) => (
+                  <article className="home-step" key={title}>
+                    <span className="home-step-top">
+                      <span className="home-step-icon" aria-hidden="true"><Icon size={19} /></span>
+                      <span className="home-step-number">0{index + 1}</span>
+                    </span>
+                    <h3>{title}</h3>
+                    <p>{text}</p>
+                  </article>
                 ))}
               </div>
             </div>
           </section>
 
-          <section className="section alt">
-            <div className="container grid-2" style={{ alignItems: 'center', gap: '2rem' }}>
-              <div>
-                <span className="section-eyebrow">Home Sample Collection</span>
-                <h2 className="section-title">Sample collection from your doorstep</h2>
-                <p className="section-sub">
-                  Select a test or package marked for home collection, choose a convenient
-                  time slot and share your collection address. A sample collection agent can be
-                  assigned to your appointment.
-                </p>
-                <div className="form-actions" style={{ marginTop: '1.1rem' }}>
-                  <Link to="/home-collection" className="btn btn-secondary">Home collection details</Link>
-                  <Link to="/book" className="btn btn-primary">Book with home collection</Link>
-                </div>
-              </div>
-              <div className="stack">
+          <section className="home-section home-collection-band" aria-labelledby="home-collection-title">
+            <div className="container home-collection-grid">
+              <div className="home-collection-visual">
                 <IllustrativeImage
                   src="/images/diagnostics/sample-collection-prep.jpg"
                   alt="Illustrative scene: a laboratory professional preparing a seated patient for blood sample collection."
                   caption="Illustrative scene — sample collection preparation. Not a photograph of an actual Avinya Diagnostics facility."
                 />
-                <div className="panel">
-                  <div className="panel-head"><h3>What to expect</h3></div>
-                  <div className="panel-body">
-                    <div className="timeline">
-                      {[
-                        ['Choose tests', 'Pick tests or a package that supports home collection.'],
-                        ['Pick date & time slot', 'Available slots are shown for your selected date.'],
-                        ['Share your address', 'Enter the address and any instructions for the collector.'],
-                        ['Track sample status', 'Follow collection, lab receipt and report progress online.'],
-                      ].map(([title, meta]) => (
-                        <div className="timeline-item" key={title}>
-                          <span className="timeline-dot" />
-                          <div className="timeline-title">{title}</div>
-                          <div className="timeline-meta">{meta}</div>
-                        </div>
-                      ))}
+                <div className="home-collection-steps">
+                  {[
+                    ['Choose tests', 'Pick tests or a package that supports home collection.'],
+                    ['Pick date & time slot', 'Available slots are shown for your selected date.'],
+                    ['Share your address', 'Enter the address and any instructions for the collector.'],
+                    ['Track sample status', 'Follow collection, lab receipt and report progress online.'],
+                  ].map(([title, text], index) => (
+                    <div className="home-collection-step" key={title}>
+                      <span className="home-collection-num" aria-hidden="true">{index + 1}</span>
+                      <div>
+                        <strong>{title}</strong>
+                        <small>{text}</small>
+                      </div>
                     </div>
-                  </div>
+                  ))}
+                </div>
+              </div>
+              <div className="home-collection-copy">
+                <span className="section-eyebrow">Home Sample Collection</span>
+                <h2 className="section-title" id="home-collection-title">Sample collection from your doorstep</h2>
+                <p className="section-sub">Select a test or package marked for home collection, choose a convenient time slot and share your collection address. A sample collection agent can be assigned to your appointment.</p>
+                <ul className="home-collection-points">
+                  {[
+                    'Choose an eligible test or package online',
+                    'Pick your preferred date and available slot',
+                    'Share your address and collection instructions',
+                    'Follow every stage from collection to report',
+                  ].map((item) => (
+                    <li key={item}><CheckCircle2 size={16} aria-hidden="true" />{item}</li>
+                  ))}
+                </ul>
+                <div className="form-actions" style={{ marginTop: '1.4rem' }}>
+                  <Link to="/book" className="btn btn-primary">Book with home collection</Link>
+                  <Link to="/home-collection" className="btn btn-secondary">Home collection details</Link>
                 </div>
               </div>
             </div>
           </section>
 
-          <section className="section">
+          <section className="home-section alt home-trust-band" aria-labelledby="quality-title">
             <div className="container">
-              <div className="section-head">
-                <div>
-                  <span className="section-eyebrow">How It Works</span>
-                  <h2 className="section-title">Four simple steps</h2>
-                </div>
-              </div>
-              <div className="grid-4">
-                {[
-                  { icon: FlaskConical, title: '1. Select tests', text: 'Browse individual tests or packages and choose what you need.' },
-                  { icon: CalendarCheck, title: '2. Book a slot', text: 'Pick a date, available time slot and collection method.' },
-                  { icon: Microscope, title: '3. Sample processing', text: 'Track collection, laboratory receipt and testing progress.' },
-                  { icon: FileText, title: '4. Report delivery', text: 'Verified reports appear in your account for PDF download.' },
-                ].map(({ icon: Icon, title, text }) => (
-                  <div className="step-card" key={title}>
-                    <span className="feature-icon"><Icon size={20} /></span>
-                    <h3 className="card-title">{title}</h3>
-                    <p className="card-desc">{text}</p>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </section>
-
-          <section className="section alt">
-            <div className="container grid-2" style={{ alignItems: 'center', gap: '2rem' }}>
-              <div className="panel">
-                <div className="panel-head"><h3>Quality &amp; reliability in our workflow</h3></div>
-                <div className="panel-body">
-                  <ul className="info-list">
+              <div className="home-trust-grid">
+                <div className="home-trust-card">
+                  <span className="section-eyebrow">Why Avinya Diagnostics</span>
+                  <h2 className="section-title" id="quality-title">Built around laboratory workflows</h2>
+                  <p className="section-sub">Every booking, sample and report is tracked as part of one clear process.</p>
+                  <ul className="home-trust-list">
                     {[
                       'Every appointment has a unique reference number (TPL-YYYY-000001) for tracking.',
                       'Sample collection status is recorded separately from laboratory processing status.',
                       'A quality check stage is completed before a report is published to the patient account.',
                       'Report files are stored privately and downloads are authorised per patient account.',
                     ].map((line) => (
-                      <li key={line} style={{ display: 'flex', gap: '0.55rem', fontSize: '0.88rem', alignItems: 'flex-start' }}>
-                        <CheckCircle2 size={16} color="#2f8f28" style={{ marginTop: 2, flex: 'none' }} />
-                        <span>{line}</span>
-                      </li>
+                      <li key={line}><CheckCircle2 size={17} aria-hidden="true" /><span>{line}</span></li>
                     ))}
                   </ul>
-                  <Link to="/about" className="btn btn-secondary btn-sm" style={{ marginTop: '1rem' }}>
-                    About Avinya Diagnostics
-                  </Link>
+                  <Link to="/about" className="btn btn-secondary btn-sm" style={{ marginTop: '1.1rem' }}>About Avinya Diagnostics</Link>
                 </div>
-              </div>
-              <div>
-                <span className="section-eyebrow">Contact Information</span>
-                <h2 className="section-title">Questions before booking?</h2>
-                <p className="section-sub">
-                  Reach the laboratory team using the confirmed contact details below. You can
-                  also send an enquiry through the contact page.
-                </p>
-                <div className="contact-strip" style={{ marginTop: '1.1rem', gridTemplateColumns: '1fr' }}>
-                  <div className="contact-tile">
-                    <span className="feature-icon"><Phone size={18} /></span>
-                    <div>
-                      <h3>Phone</h3>
-                      <p><a href={`tel:${phone.replace(/\s+/g, '')}`}>{phone}</a></p>
+
+                <div className="home-trust-card home-trust-contact">
+                  <span className="section-eyebrow">Contact Information</span>
+                  <h2 className="section-title">Questions before booking?</h2>
+                  <p className="section-sub">Reach the laboratory team using the confirmed contact details below. You can also send an enquiry through the contact page.</p>
+                  <div className="contact-strip" style={{ marginTop: '1.1rem', gridTemplateColumns: '1fr' }}>
+                    <div className="contact-tile">
+                      <span className="feature-icon"><Phone size={18} /></span>
+                      <div><h3>Phone</h3><p><a href={`tel:${phone.replace(/\s+/g, '')}`}>{phone}</a></p></div>
                     </div>
-                  </div>
-                  <div className="contact-tile">
-                    <span className="feature-icon"><Instagram size={18} /></span>
-                    <div>
-                      <h3>Instagram</h3>
-                      <p><a href={BRAND.instagram} target="_blank" rel="noopener noreferrer">@avinya.diagnostics</a></p>
+                    <div className="contact-tile">
+                      <span className="feature-icon"><Instagram size={18} /></span>
+                      <div><h3>Instagram</h3><p><a href={BRAND.instagram} target="_blank" rel="noopener noreferrer">@avinya.diagnostics</a></p></div>
                     </div>
-                  </div>
-                  <div className="contact-tile">
-                    <span className="feature-icon"><Facebook size={18} /></span>
-                    <div>
-                      <h3>Facebook</h3>
-                      <p><a href={BRAND.facebook} target="_blank" rel="noopener noreferrer">Avinya Diagnostics</a></p>
+                    <div className="contact-tile">
+                      <span className="feature-icon"><Facebook size={18} /></span>
+                      <div><h3>Facebook</h3><p><a href={BRAND.facebook} target="_blank" rel="noopener noreferrer">Avinya Diagnostics</a></p></div>
                     </div>
                   </div>
                 </div>
               </div>
+
+              {data.faqs.length > 0 && (
+                <div className="home-faq">
+                  <div className="home-head">
+                    <div>
+                      <span className="section-eyebrow">FAQs</span>
+                      <h2 className="section-title">Common questions</h2>
+                    </div>
+                    <Link to="/faqs" className="btn btn-secondary btn-sm">All FAQs</Link>
+                  </div>
+                  <div className="faq-list">
+                    {data.faqs.slice(0, 5).map((faq) => (
+                      <details className="faq-item" key={faq.id}>
+                        <summary className="faq-q">{faq.question}</summary>
+                        <div className="faq-a">{faq.answer}</div>
+                      </details>
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
           </section>
 
-          {data.faqs.length > 0 && (
-            <section className="section">
-              <div className="container narrow">
-                <div className="section-head">
-                  <div>
-                    <span className="section-eyebrow">FAQs</span>
-                    <h2 className="section-title">Common questions</h2>
-                  </div>
-                  <Link to="/faqs" className="btn btn-secondary btn-sm">All FAQs</Link>
-                </div>
-                <div className="faq-list">
-                  {data.faqs.slice(0, 5).map((faq) => (
-                    <details className="faq-item" key={faq.id}>
-                      <summary className="faq-q">{faq.question}</summary>
-                      <div className="faq-a">{faq.answer}</div>
-                    </details>
-                  ))}
-                </div>
-              </div>
-            </section>
-          )}
-
-          <section className="section tight">
+          <section className="home-section tight home-cta-section">
             <div className="container">
               <div className="cta-band">
                 <div>
@@ -528,11 +512,7 @@ export default function HomePage() {
               <div className="partners-carousel">
                 <div className="partners-carousel-track">
                   {[0, 1].map((copy) => (
-                    <div
-                      className="partners-carousel-group"
-                      key={copy}
-                      aria-hidden={copy === 1 ? 'true' : undefined}
-                    >
+                    <div className="partners-carousel-group" key={copy} aria-hidden={copy === 1 ? 'true' : undefined}>
                       {partnerSites.map((site) => (
                         <a
                           className="partner-card"
@@ -544,14 +524,7 @@ export default function HomePage() {
                           key={site.name}
                         >
                           <span className="partner-logo-frame">
-                            <img
-                              src={site.logo}
-                              alt=""
-                              width={site.width}
-                              height={site.height}
-                              loading={copy === 0 ? 'eager' : 'lazy'}
-                              decoding="async"
-                            />
+                            <img src={site.logo} alt="" width={site.width} height={site.height} loading={copy === 0 ? 'eager' : 'lazy'} decoding="async" />
                           </span>
                           <span className="partner-name">{site.name}</span>
                           <span className="partner-arrow" aria-hidden="true">↗</span>

@@ -8,6 +8,7 @@ import { CartProvider } from './context/CartContext';
 import './styles/app.css';
 import './styles/extra.css';
 import './styles/hero.css';
+import './styles/home.css';
 
 // ---------------------------------------------------------------------------
 // Scroll position persistence (kept per history entry so Back returns to the
