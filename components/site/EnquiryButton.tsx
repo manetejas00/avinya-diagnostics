@@ -2,9 +2,10 @@
 
 import * as React from 'react';
 import { usePathname } from 'next/navigation';
-import { MessageCircle, Phone } from 'lucide-react';
+import { Phone } from 'lucide-react';
 import { cn } from '@/lib/cn';
 import { SITE } from '@/content/site';
+import { WhatsAppIcon } from '@/components/icons/WhatsAppIcon';
 import { enquiryLink, type EnquiryContext } from '@/lib/whatsapp';
 
 interface EnquiryButtonProps {
@@ -64,7 +65,7 @@ export function EnquiryButton({
     >
       {showIcon ? (
         channel === 'whatsapp' ? (
-          <MessageCircle className="h-[18px] w-[18px]" aria-hidden="true" />
+          <WhatsAppIcon className="h-[18px] w-[18px]" />
         ) : (
           <Phone className="h-[18px] w-[18px]" aria-hidden="true" />
         )

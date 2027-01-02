@@ -2,8 +2,9 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Home, FlaskConical, Package, MessageCircle, Menu, Phone } from 'lucide-react';
+import { Home, FlaskConical, Package, Menu, Phone } from 'lucide-react';
 import { SITE } from '@/content/site';
+import { WhatsAppIcon } from '@/components/icons/WhatsAppIcon';
 import { enquiryLink } from '@/lib/whatsapp';
 import { cn } from '@/lib/cn';
 
@@ -20,7 +21,7 @@ const TABS: Tab[] = [
   { key: 'home', label: 'Home', href: '/', icon: Home, active: (p) => p === '/' },
   { key: 'tests', label: 'Tests', href: '/tests', icon: FlaskConical, active: (p) => p === '/tests' || p.startsWith('/tests/') },
   { key: 'packages', label: 'Packages', href: '/health-packages', icon: Package, active: (p) => p.startsWith('/health-packages') },
-  { key: 'enquire', label: 'Enquire', icon: MessageCircle, action: 'enquire' },
+  { key: 'enquire', label: 'Enquire', icon: WhatsAppIcon, action: 'enquire' },
   { key: 'more', label: 'More', icon: Menu, action: 'more' },
 ];
 
@@ -61,7 +62,7 @@ export function MobileActionBar() {
                   className={cn(ITEM, 'text-orange-700')}
                 >
                   <span className="flex h-8 w-12 items-center justify-center rounded-full bg-orange-700 text-white shadow-[0_6px_14px_rgba(194,82,10,.3)] transition-transform group-active:scale-95">
-                    {channel === 'whatsapp' ? <MessageCircle className="h-[18px] w-[18px]" aria-hidden="true" /> : <Phone className="h-[18px] w-[18px]" aria-hidden="true" />}
+                    {channel === 'whatsapp' ? <WhatsAppIcon className="h-[18px] w-[18px]" /> : <Phone className="h-[18px] w-[18px]" aria-hidden="true" />}
                   </span>
                   <span>{tab.label}</span>
                 </a>
