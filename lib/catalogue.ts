@@ -86,7 +86,7 @@ export function getPackageBySlug(slugOrId: string): CataloguePackage | undefined
 export function formatRupees(value: number | null | undefined): string | null {
   if (value === null || value === undefined || Number.isNaN(Number(value))) return null;
   const num = Number(value);
-  return `₹${num.toLocaleString('en-IN', { minimumFractionDigits: Number.isInteger(num) ? 0 : 2, maximumFractionDigits: 2 })} + GST, if applicable`;
+  return `₹${num.toLocaleString('en-IN', { minimumFractionDigits: Number.isInteger(num) ? 0 : 2, maximumFractionDigits: 2 })}`;
 }
 
 export function formatTurnaround(hours: number | null | undefined): string | null {

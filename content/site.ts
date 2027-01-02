@@ -440,7 +440,7 @@ export const FAQS = [
   {
     category: 'Tests & reports',
     question: 'Are test prices final?',
-    answer: 'Listed prices are shown with “+ GST, if applicable”. This does not mean every test is taxable. The team confirms any applicable tax, additional charges and the final amount before an appointment. Where a price is not listed, please enquire.',
+    answer: 'Listed prices are shown as displayed. Diagnostic tests have no GST. The team confirms availability and any additional service charges before an appointment. Where a price is not listed, please enquire.',
   },
   {
     category: 'Tests & reports',
