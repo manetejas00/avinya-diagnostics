@@ -35,6 +35,7 @@ import {
 } from '@/content/site';
 import { allCategories, allPackages, formatRupees, formatTurnaround, allTests, popularTests, searchIndex } from '@/lib/catalogue';
 import { Price } from '@/components/site/Price';
+import { HelpingHands } from '@/components/site/HelpingHands';
 import { faqJsonLd, breadcrumbJsonLd, organizationJsonLd, pageMeta } from '@/lib/meta';
 import { TestSearch, PopularSearchChips } from '@/components/search/TestSearch';
 import { EnquiryButton } from '@/components/site/EnquiryButton';
@@ -513,6 +514,8 @@ export default function HomePage() {
           ))}
         </ul>
       </Section>
+
+      <HelpingHands />
 
       {/* 18. Healthcare partners */}
       <Section className="bg-paper-50" labelledBy="home-partners-title">

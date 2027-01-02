@@ -4,6 +4,7 @@ import { ArrowRight } from 'lucide-react';
 import { ABOUT, SITE, FOUNDATION_SECTION, FOUNDATION_LEADERSHIP, PARTNERS } from '@/content/site';
 import { breadcrumbJsonLd, pageMeta, organizationJsonLd } from '@/lib/meta';
 import { EnquiryButton } from '@/components/site/EnquiryButton';
+import { HelpingHands } from '@/components/site/HelpingHands';
 
 export const metadata: Metadata = {
   ...pageMeta({
@@ -91,6 +92,8 @@ export default function AboutPage() {
           </ul>
         </div>
       </section>
+
+      <HelpingHands />
 
       <section className="section-space bg-white">
         <div className="container-site">
