@@ -285,7 +285,12 @@ export default function HomePage() {
                   View package
                 </Link>
                 <EnquiryButton
-                  context={{ kind: 'package', name: p.name, price: formatRupees(p.price), category: 'Health Package' }}
+                  context={{
+                    kind: 'package',
+                    name: p.name,
+                    category: 'Health Package',
+                    includedTests: p.tests.map((test) => test.name).filter((name): name is string => Boolean(name)),
+                  }}
                   size="sm"
                   variant="outline"
                   label="Enquire"

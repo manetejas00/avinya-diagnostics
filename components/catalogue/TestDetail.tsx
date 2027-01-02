@@ -72,7 +72,7 @@ export function TestDetail({ test }: { test: CatalogueTest }) {
           </div>
           <div className="mt-6 flex flex-wrap gap-2.5">
             <EnquiryButton
-              context={{ kind: 'test', name: test.name, price, category: test.category_name }}
+              context={{ kind: 'test', name: test.name, category: test.category_name }}
               label="Enquire about this test"
               size="lg"
             />
@@ -168,7 +168,7 @@ export function TestDetail({ test }: { test: CatalogueTest }) {
               </p>
               <div className="mt-4 space-y-2.5">
                 <EnquiryButton
-                  context={{ kind: 'test', name: test.name, price, category: test.category_name }}
+                  context={{ kind: 'test', name: test.name, category: test.category_name }}
                   label="Ask about this test"
                   variant="outline"
                   className="w-full"

@@ -39,7 +39,7 @@ function TestViewInner() {
         confirm details, availability and pricing for this test.
       </p>
       <div className="mt-6 flex flex-wrap gap-2.5">
-        <EnquiryButton context={{ kind: 'test', name: slug || 'Diagnostic test enquiry', price: null, category: null }} label="Enquire about this test" />
+        <EnquiryButton context={{ kind: 'test', name: slug || 'Diagnostic test enquiry', category: null }} label="Enquire about this test" />
         <Link href="/tests" className="inline-flex h-11 items-center rounded-[10px] border border-line px-5 text-[0.9rem] font-bold text-navy-900 hover:border-teal-600">
           Search all tests
         </Link>

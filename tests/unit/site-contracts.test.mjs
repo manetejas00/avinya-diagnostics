@@ -26,18 +26,33 @@ test('public enquiries are WhatsApp/call — no login, registration or booking U
   assert.match(contact, /EnquiryButton/);
 });
 
-test('WhatsApp configuration stays gated until the Diagnostics number is confirmed', async () => {
+test('WhatsApp enquiries use the standard editable template without prices', async () => {
   const lib = await read('lib/whatsapp.ts');
   assert.match(lib, /WHATSAPP_NUMBER/);
   assert.match(lib, /NEXT_PUBLIC_WHATSAPP_NUMBER/);
-  assert.match(lib, /Hello Avinya Diagnostics,/);
-  assert.match(lib, /Test: \$\{context\.name\}/);
-  assert.match(lib, /Listed Price: \$\{context\.price/);
-  assert.match(lib, /Category: \$\{context\.category/);
-  assert.match(lib, /return \{ href: SITE\.phoneTel, channel: 'phone' \};/);
+  assert.match(lib, /Hello, I would like to enquire about the following:/);
+  assert.match(lib, /Enquiry Details \(Automatically Filled\)/);
+  assert.match(lib, /\* Test\/Package\/Service Name:/);
+  assert.match(lib, /\* Included Tests:/);
+  assert.match(lib, /\* Service Category:/);
+  assert.match(lib, /\* Website Page Link:/);
+  assert.match(lib, /Patient Details \(User Can Fill\)/);
+  assert.match(lib, /\* Home Collection Required:/);
+  assert.match(lib, /Please share availability and further details\./);
+  assert.doesNotMatch(lib, /Listed Price:|₹\$\{|context\.price|price\s*\}/);
+  assert.match(lib, /return \{ href: SITE\.phoneTel, channel: 'phone', message \};/);
+
   const button = await read('components/site/EnquiryButton.tsx');
-  assert.match(button, /never labelled "WhatsApp"/);
-  assert.doesNotMatch(button, /wa\.me\/917447441116/);
+  assert.match(button, /enquiryLink\(context, pageUrl\)/);
+  assert.match(button, /window\.location\.href/);
+
+  const catalogue = await read('components/catalogue/CatalogueBrowser.tsx');
+  assert.match(catalogue, /Select for WhatsApp enquiry/);
+  assert.match(catalogue, /kind: 'tests'/);
+  assert.match(catalogue, /Enquire \$\{selectedTests\.length\} selected/);
+
+  const packageDetail = await read('app/(site)/health-packages/[slug]/page.tsx');
+  assert.match(packageDetail, /includedTests: pkg\.tests/);
 });
 
 test('medical disclaimer is published verbatim on cancer screening content', async () => {

@@ -46,7 +46,7 @@ export default function HealthPackagesPage() {
                 Ask the team about currently available health checkup packages, prices and preparation instructions.
               </p>
               <div className="mt-4 flex justify-center">
-                <EnquiryButton context={{ kind: 'package', name: 'Health package enquiry', price: null, category: 'Health Package' }} label="Ask about packages" />
+                <EnquiryButton context={{ kind: 'service', name: 'Health package enquiry', category: 'Health Packages' }} label="Ask about packages" />
               </div>
             </div>
           ) : (
@@ -67,7 +67,12 @@ export default function HealthPackagesPage() {
                       View package <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                     </Link>
                     <EnquiryButton
-                      context={{ kind: 'package', name: p.name, price: formatRupees(p.price), category: 'Health Package' }}
+                      context={{
+                        kind: 'package',
+                        name: p.name,
+                        category: 'Health Package',
+                        includedTests: p.tests.map((test) => test.name).filter((name): name is string => Boolean(name)),
+                      }}
                       label="Enquire"
                       size="sm"
                       variant="outline"

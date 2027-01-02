@@ -34,6 +34,7 @@ export function CatalogueBrowser({ tests, categories, turnarounds, homeCollectio
   const [category, setCategory] = React.useState(initialCategory);
   const [sort, setSort] = React.useState<SortKey>('relevance');
   const [visible, setVisible] = React.useState(pageSize);
+  const [selected, setSelected] = React.useState<Record<number, SearchIndexEntry>>({});
 
   React.useEffect(() => {
     setQuery(searchParams.get('q') || '');
@@ -66,6 +67,16 @@ export function CatalogueBrowser({ tests, categories, turnarounds, homeCollectio
 
   const shown = filtered.slice(0, visible);
   const hasFilters = Boolean(query.trim() || category);
+  const selectedTests = Object.values(selected);
+
+  const toggleTestSelection = (test: SearchIndexEntry) => {
+    setSelected((current) => {
+      const next = { ...current };
+      if (next[test.id]) delete next[test.id];
+      else next[test.id] = test;
+      return next;
+    });
+  };
 
   return (
     <div>
@@ -160,6 +171,39 @@ export function CatalogueBrowser({ tests, categories, turnarounds, homeCollectio
         ) : null}
       </div>
 
+      {selectedTests.length > 0 ? (
+        <div
+          className="sticky bottom-24 z-30 mb-5 flex flex-col gap-3 rounded-[14px] border border-teal-200 bg-white/95 p-4 shadow-lift backdrop-blur md:bottom-5 md:flex-row md:items-center md:justify-between"
+          role="region"
+          aria-label="Selected tests enquiry"
+        >
+          <div>
+            <p className="text-[0.92rem] font-extrabold text-navy-900">
+              {selectedTests.length} {selectedTests.length === 1 ? 'test' : 'tests'} selected
+            </p>
+            <p className="text-[0.8rem] text-muted">The WhatsApp message will list every selected test without prices.</p>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <EnquiryButton
+              context={{
+                kind: 'tests',
+                items: selectedTests.map((test) => ({ name: test.name, category: test.category_name })),
+                category: 'Multiple diagnostic tests',
+              }}
+              label={`Enquire ${selectedTests.length} selected`}
+              size="sm"
+            />
+            <button
+              type="button"
+              onClick={() => setSelected({})}
+              className="inline-flex h-10 items-center rounded-[10px] border border-line bg-white px-4 text-[0.84rem] font-bold text-navy-900 hover:bg-paper-100"
+            >
+              Clear selection
+            </button>
+          </div>
+        </div>
+      ) : null}
+
       {filtered.length === 0 ? (
         <div className="mt-6 rounded-[14px] border border-dashed border-line bg-white p-10 text-center">
           <h2 className="text-[1.1rem] font-extrabold text-navy-900">No tests match your search</h2>
@@ -183,7 +227,7 @@ export function CatalogueBrowser({ tests, categories, turnarounds, homeCollectio
             ))}
           </div>
           <div className="mt-5 flex justify-center">
-            <EnquiryButton context={{ kind: 'test', name: query || 'Diagnostic test enquiry', price: null, category: null }} variant="outline" />
+            <EnquiryButton context={{ kind: 'general' }} variant="outline" label="Ask for test guidance" />
           </div>
         </div>
       ) : (
@@ -202,6 +246,15 @@ export function CatalogueBrowser({ tests, categories, turnarounds, homeCollectio
                     {t.name}
                   </Link>
                 </h3>
+                <label className="mt-3 flex min-h-11 cursor-pointer items-center gap-2 rounded-[10px] bg-paper-50 px-3 text-[0.82rem] font-bold text-navy-900">
+                  <input
+                    type="checkbox"
+                    className="h-5 w-5 shrink-0 accent-teal-700"
+                    checked={Boolean(selected[t.id])}
+                    onChange={() => toggleTestSelection(t)}
+                  />
+                  Select for WhatsApp enquiry
+                </label>
                 <dl className="mt-3 grid grid-cols-2 gap-2 text-[0.82rem]">
                   <div>
                     <dt className="text-muted">Price</dt>
@@ -223,7 +276,7 @@ export function CatalogueBrowser({ tests, categories, turnarounds, homeCollectio
                     View test <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                   </Link>
                   <EnquiryButton
-                    context={{ kind: 'test', name: t.name, price: formatRupees(t.price), category: t.category_name }}
+                    context={{ kind: 'test', name: t.name, category: t.category_name }}
                     size="sm"
                     variant="link"
                     label="Enquire"

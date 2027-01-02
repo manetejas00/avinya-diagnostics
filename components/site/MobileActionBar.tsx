@@ -1,7 +1,9 @@
 'use client';
 
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { Home, Search, Stethoscope, MessageCircle, Phone } from 'lucide-react';
+import { SITE } from '@/content/site';
 import { enquiryLink } from '@/lib/whatsapp';
 
 const ITEM =
@@ -13,7 +15,9 @@ const ITEM =
  * calls the official phone number (never falsely labelled WhatsApp).
  */
 export function MobileActionBar() {
-  const { href, channel } = enquiryLink({ kind: 'general' });
+  const pathname = usePathname();
+  const pageUrl = typeof window === 'undefined' ? `${SITE.siteUrl}${pathname}` : window.location.href;
+  const { href, channel } = enquiryLink({ kind: 'general' }, pageUrl);
   return (
     <nav
       aria-label="Quick actions"

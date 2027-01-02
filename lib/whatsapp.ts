@@ -3,91 +3,170 @@ import { SITE } from '@/content/site';
 /**
  * Diagnostics WhatsApp configuration.
  *
- * The verified Avinya Diagnostics WhatsApp number has NOT been confirmed by the
- * owner yet (project docs note the phone number must not be labelled WhatsApp
- * without confirmation), so it stays null until supplied. Set
- * NEXT_PUBLIC_WHATSAPP_NUMBER (digits with country code) to switch all context
- * buttons to WhatsApp automatically; until then buttons fall back to calling
- * the official Diagnostics phone number and are never labelled "WhatsApp".
+ * Set NEXT_PUBLIC_WHATSAPP_NUMBER (digits with country code) to switch enquiry
+ * buttons from the verified phone fallback to WhatsApp deep links. The message
+ * builder never includes prices, discounts or payment amounts.
  */
 export const WHATSAPP_NUMBER: string | null = (() => {
   const raw = (process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || '').replace(/\D/g, '');
   return raw.length >= 10 ? raw : null;
 })();
 
+export interface EnquiryItem {
+  name: string;
+  includedTests?: readonly string[];
+  category?: string | null;
+}
+
+type StaticEnquiryKind =
+  | 'general'
+  | 'cancerScreening'
+  | 'cancerMarkers'
+  | 'eyeCare'
+  | 'insurance'
+  | 'consultation'
+  | 'imaging'
+  | 'serviceArea'
+  | 'faq';
+
 export type EnquiryContext =
-  | { kind: 'general' }
-  | { kind: 'test'; name: string; price?: string | null; category?: string | null }
-  | { kind: 'package'; name: string; price?: string | null; category?: string | null }
-  | { kind: 'cancerScreening' }
-  | { kind: 'cancerMarkers' }
-  | { kind: 'eyeCare' }
-  | { kind: 'insurance'; label?: string }
-  | { kind: 'consultation'; label?: string }
-  | { kind: 'imaging'; scan?: string }
-  | { kind: 'serviceArea' }
-  | { kind: 'faq' };
+  | ({ kind: 'test'; name: string; category?: string | null; pageUrl?: string; includedTests?: readonly string[] })
+  | ({ kind: 'tests'; items: readonly EnquiryItem[]; category?: string | null; pageUrl?: string })
+  | ({ kind: 'package'; name: string; category?: string | null; pageUrl?: string; includedTests?: readonly string[] })
+  | ({ kind: 'service'; name: string; category?: string | null; pageUrl?: string; includedTests?: readonly string[] })
+  | ({ kind: StaticEnquiryKind; label?: string; scan?: string; pageUrl?: string });
 
-const HEADER = 'Hello Avinya Diagnostics,';
+const HEADER = 'Hello, I would like to enquire about the following:';
+const FOOTER = 'Please share availability and further details.';
 
-export function buildEnquiryMessage(context: EnquiryContext): string {
-  switch (context.kind) {
-    case 'test':
-      return [
-        HEADER,
-        '',
-        'I would like to enquire about the following diagnostic service:',
-        '',
-        `Test: ${context.name}`,
-        `Listed Price: ${context.price || 'Please confirm'}`,
-        `Category: ${context.category || 'Please confirm'}`,
-        '',
-        'Please share availability, preparation requirements and appointment details for my location.',
-        '',
-        'Thank you.',
-      ].join('\n');
-    case 'package':
-      return [
-        HEADER,
-        '',
-        'I would like to enquire about the following health package:',
-        '',
-        `Package: ${context.name}`,
-        `Listed Price: ${context.price || 'Please confirm'}`,
-        `Category: ${context.category || 'Health Package'}`,
-        '',
-        'Please share availability, preparation requirements and appointment details for my location.',
-        '',
-        'Thank you.',
-      ].join('\n');
-    case 'imaging':
-      return [
-        HEADER,
-        '',
-        `I would like to enquire about availability for: ${context.scan || 'MRI / CT Scan'} (Coming Soon).`,
-        '',
-        'Please confirm whether this service is currently available and share next steps.',
-        '',
-        'Thank you.',
-      ].join('\n');
-    case 'cancerScreening':
-      return [HEADER, '', 'I would like to know more about cancer screening and diagnostic tests.', '', 'Please guide me regarding availability, preparation and the next steps.', '', 'Thank you.'].join('\n');
-    case 'cancerMarkers':
-      return [HEADER, '', 'I would like to enquire about the affordable cancer marker tests initiative.', '', 'Please share the confirmed test list, pricing, eligibility and availability.', '', 'Thank you.'].join('\n');
-    case 'eyeCare':
-      return [HEADER, '', 'I would like to know more about eye care guidance and eye check-up assistance.', '', 'Please share the available services and next steps.', '', 'Thank you.'].join('\n');
-    case 'insurance':
-      return [HEADER, '', `I would like guidance regarding: ${context.label || 'health insurance and healthcare schemes'}.`, '', 'Please share general guidance and the next steps.', '', 'Thank you.'].join('\n');
-    case 'consultation':
-      return [HEADER, '', `I would like free guidance regarding: ${context.label || 'diagnostic tests and preventive healthcare'}.`, '', 'Please share what guidance is currently available.', '', 'Thank you.'].join('\n');
-    case 'serviceArea':
-      return [HEADER, '', 'I would like to confirm service availability in my area (Maharashtra / Goa).', '', 'Please let me know if your services are available at my location.', '', 'Thank you.'].join('\n');
-    case 'faq':
-      return [HEADER, '', 'I have a question based on the website FAQs.', '', 'Please guide me regarding availability and the next steps.', '', 'Thank you.'].join('\n');
-    case 'general':
-    default:
-      return [HEADER, '', 'I would like to know more about your diagnostic tests and services.', '', 'Please guide me regarding availability, preparation requirements and appointment details.', '', 'Thank you.'].join('\n');
+const STATIC_SERVICE: Record<StaticEnquiryKind, { name: string; category: string; includedTests?: string[] }> = {
+  general: { name: 'Diagnostic tests and healthcare services', category: 'General enquiry' },
+  cancerScreening: { name: 'Cancer screening and diagnostic information', category: 'Cancer screening' },
+  cancerMarkers: { name: 'Cancer marker tests initiative', category: 'Cancer markers' },
+  eyeCare: { name: 'Eye care guidance and check-up assistance', category: 'Eye care' },
+  insurance: { name: 'Health insurance and healthcare scheme guidance', category: 'Insurance & assistance' },
+  consultation: { name: 'Free healthcare guidance consultation', category: 'Consultation' },
+  imaging: { name: 'MRI / CT Scan availability (Coming Soon)', category: 'Imaging' },
+  serviceArea: { name: 'Maharashtra and Goa service availability', category: 'Service coverage' },
+  faq: { name: 'Question from the FAQs', category: 'FAQ' },
+};
+
+function unique(values: readonly string[]): string[] {
+  return [...new Set(values.map((value) => value.trim()).filter(Boolean))];
+}
+
+function resolveItems(context: EnquiryContext): { items: EnquiryItem[]; category?: string; pageUrl?: string } {
+  const pageUrl = 'pageUrl' in context ? context.pageUrl : undefined;
+
+  if (context.kind === 'tests') {
+    return {
+      pageUrl,
+      category: context.category ?? undefined,
+      items: context.items
+        .filter((item) => item.name?.trim())
+        .map((item) => ({ ...item, name: item.name.trim() })),
+    };
   }
+
+  if (context.kind === 'test' || context.kind === 'package' || context.kind === 'service') {
+    return {
+      pageUrl,
+      category: context.category ?? undefined,
+      items: [
+        {
+          name: context.name,
+          category: context.category,
+          includedTests: context.includedTests,
+        },
+      ],
+    };
+  }
+
+  const staticService = STATIC_SERVICE[context.kind];
+  const name =
+    context.kind === 'imaging' && context.scan
+      ? `${context.scan} (Coming Soon)`
+      : context.label || staticService.name;
+
+  return {
+    pageUrl,
+    category: staticService.category,
+    items: [{ name, category: staticService.category, includedTests: staticService.includedTests }],
+  };
+}
+
+function enquiryDetails(context: EnquiryContext): {
+  names: string[];
+  includedTests: string[];
+  category?: string;
+  pageUrl?: string;
+} {
+  const { items, category, pageUrl } = resolveItems(context);
+  const names = unique(items.map((item) => item.name));
+  const includedTests = unique(items.flatMap((item) => item.includedTests ?? []));
+  const categories = unique(
+    [category, ...items.map((item) => item.category)].filter((value): value is string => Boolean(value)),
+  );
+
+  if (context.kind === 'tests' && names.length > 1) {
+    return {
+      names: [`Multiple selected diagnostic tests (${names.length})`],
+      includedTests: names,
+      category: categories.join(' / ') || undefined,
+      pageUrl,
+    };
+  }
+
+  return {
+    names,
+    includedTests,
+    category: categories.join(' / ') || undefined,
+    pageUrl,
+  };
+}
+
+/**
+ * Builds the standard, editable WhatsApp enquiry template. Patient fields are
+ * intentionally blank so the sender can complete them before pressing send.
+ */
+export function buildEnquiryMessage(context: EnquiryContext, pageUrl?: string): string {
+  const details = enquiryDetails(context);
+  const effectivePageUrl = details.pageUrl || pageUrl;
+
+  const lines = [
+    HEADER,
+    '',
+    'Enquiry Details (Automatically Filled)',
+    '',
+    `* Test/Package/Service Name: ${details.names.join('; ')}`,
+  ];
+
+  if (details.includedTests.length > 0) {
+    lines.push(`* Included Tests: ${details.includedTests.join('; ')}`);
+  }
+  if (details.category) {
+    lines.push(`* Service Category: ${details.category}`);
+  }
+  if (effectivePageUrl) {
+    lines.push(`* Website Page Link: ${effectivePageUrl}`);
+  }
+
+  lines.push(
+    '',
+    'Patient Details (User Can Fill)',
+    '',
+    '* Name:',
+    '* Age:',
+    '* Gender:',
+    '* Location:',
+    '* Preferred Appointment Date:',
+    '* Home Collection Required:',
+    '* Additional Requirements:',
+    '',
+    FOOTER,
+  );
+
+  return lines.join('\n');
 }
 
 export function waLink(message: string): string | null {
@@ -95,9 +174,12 @@ export function waLink(message: string): string | null {
   return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
 }
 
-export function enquiryLink(context: EnquiryContext): { href: string; channel: 'whatsapp' | 'phone' } {
-  const message = buildEnquiryMessage(context);
-  const wa = waLink(message);
-  if (wa) return { href: wa, channel: 'whatsapp' };
-  return { href: SITE.phoneTel, channel: 'phone' };
+export function enquiryLink(
+  context: EnquiryContext,
+  pageUrl?: string,
+): { href: string; channel: 'whatsapp' | 'phone'; message: string } {
+  const message = buildEnquiryMessage(context, pageUrl);
+  const whatsapp = waLink(message);
+  if (whatsapp) return { href: whatsapp, channel: 'whatsapp', message };
+  return { href: SITE.phoneTel, channel: 'phone', message };
 }

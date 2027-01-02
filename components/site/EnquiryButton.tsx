@@ -1,6 +1,10 @@
+'use client';
+
 import * as React from 'react';
+import { usePathname } from 'next/navigation';
 import { MessageCircle, Phone } from 'lucide-react';
 import { cn } from '@/lib/cn';
+import { SITE } from '@/content/site';
 import { enquiryLink, type EnquiryContext } from '@/lib/whatsapp';
 
 interface EnquiryButtonProps {
@@ -28,10 +32,9 @@ const sizes = {
 } as const;
 
 /**
- * Contextual enquiry button. When the verified Diagnostics WhatsApp number is
- * configured it opens WhatsApp with a prefilled, non-sensitive message about
- * the selected test/package/service. Until then it falls back to calling the
- * official Diagnostics phone number — and is never labelled "WhatsApp".
+ * Contextual enquiry button. WhatsApp deep links contain the standard editable
+ * enquiry template. When no verified WhatsApp number is configured, the button
+ * falls back to the approved phone number and is labelled honestly.
  */
 export function EnquiryButton({
   context,
@@ -41,9 +44,15 @@ export function EnquiryButton({
   className,
   showIcon = true,
 }: EnquiryButtonProps) {
-  const { href, channel } = enquiryLink(context);
-  const resolvedLabel =
-    label ?? (channel === 'whatsapp' ? 'Enquire on WhatsApp' : 'Call to enquire');
+  const pathname = usePathname();
+  const pageUrl = React.useMemo(() => {
+    if ('pageUrl' in context && context.pageUrl) return context.pageUrl;
+    if (typeof window !== 'undefined') return window.location.href;
+    return `${SITE.siteUrl}${pathname === '/' ? '/' : pathname}`;
+  }, [context, pathname]);
+
+  const { href, channel } = enquiryLink(context, pageUrl);
+  const resolvedLabel = label ?? (channel === 'whatsapp' ? 'Enquire on WhatsApp' : 'Call to enquire');
 
   return (
     <a
@@ -51,7 +60,7 @@ export function EnquiryButton({
       {...(channel === 'whatsapp' ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
       data-enquiry-channel={channel}
       className={cn(base, variants[variant], sizes[size], className)}
-      aria-label={`${resolvedLabel}${channel === 'whatsapp' ? ' (opens in a new tab)' : ''}`}
+      aria-label={`${resolvedLabel}${channel === 'whatsapp' ? ' (opens WhatsApp with an editable message)' : ''}`}
     >
       {showIcon ? (
         channel === 'whatsapp' ? (

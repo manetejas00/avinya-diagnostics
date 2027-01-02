@@ -72,7 +72,12 @@ export default async function PackageDetailPage({ params }: { params: Promise<{ 
             </div>
           </div>
           <div className="mt-6 flex flex-wrap gap-2.5">
-            <EnquiryButton context={{ kind: 'package', name: pkg.name, price, category: 'Health Package' }} label="Enquire about this package" size="lg" />
+            <EnquiryButton context={{
+                    kind: 'package',
+                    name: pkg.name,
+                    category: 'Health Package',
+                    includedTests: pkg.tests.map((test) => test.name).filter((name): name is string => Boolean(name)),
+                  }} label="Enquire about this package" size="lg" />
             <Link href="/health-packages" className="inline-flex h-13 items-center gap-2 rounded-[10px] border border-line bg-white px-5 text-[0.9rem] font-semibold text-navy-900 hover:border-teal-600">
               <ArrowLeft className="h-4 w-4" aria-hidden="true" /> All packages
             </Link>
@@ -110,7 +115,12 @@ export default async function PackageDetailPage({ params }: { params: Promise<{ 
               </p>
               <div className="mt-4">
                 <EnquiryButton
-                  context={{ kind: 'package', name: pkg.name, price, category: 'Health Package' }}
+                  context={{
+                    kind: 'package',
+                    name: pkg.name,
+                    category: 'Health Package',
+                    includedTests: pkg.tests.map((test) => test.name).filter((name): name is string => Boolean(name)),
+                  }}
                   label="Ask about this package"
                   variant="outline"
                   className="w-full"
