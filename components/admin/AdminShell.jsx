@@ -73,7 +73,7 @@ function buildGroups(hasPermission) {
         { to: '/admin/users', label: 'Staff & Users', icon: ShieldCheck, permission: 'users.view' },
         { to: '/admin/settings', label: 'Settings & Slots', icon: Settings, permission: 'settings.view' },
         { to: '/admin/faqs', label: 'FAQs', icon: HelpCircle, permission: 'settings.view' },
-        { to: '/admin/contact-messages', label: 'Contact Messages', icon: MessageSquare, permission: 'contact.view' },
+        { to: '/admin/contact-messages', label: 'Contact Messages (legacy)', icon: MessageSquare, permission: 'contact.view' },
         { to: '/admin/audit-logs', label: 'Audit Logs', icon: ScrollText, permission: 'audit.view' },
         { to: '/admin/seeders', label: 'Seeders', icon: Database, role: 'super_admin' },
       ],
@@ -111,7 +111,7 @@ const routeTitles = [
   ['/admin/collectors', 'Sample Collectors'],
   ['/admin/settings', 'Settings & Slots'],
   ['/admin/faqs', 'FAQs'],
-  ['/admin/contact-messages', 'Contact Messages'],
+  ['/admin/contact-messages', 'Contact Messages (legacy)'],
   ['/admin/seeders', 'Seeders'],
   ['/admin/audit-logs', 'Audit Logs'],
 ];
