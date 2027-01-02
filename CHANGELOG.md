@@ -5,6 +5,24 @@ The large 2026-12-24 → 2027-01-02 transformation is recorded in
 [`docs/qa/FINAL_DEPLOYMENT_REPORT_2027-01-02.md`](docs/qa/FINAL_DEPLOYMENT_REPORT_2027-01-02.md)
 and the many dated QA reports under `docs/qa/`. This file summarises the release closure.
 
+## 2027-01-02 (follow-up) — Sticky selected-tests enquiry dock
+
+### Improved
+- `/tests` catalogue: when one or more tests are selected, a compact enquiry dock now stays
+  visible while scrolling the catalogue. It is a sticky bottom bar that clears the mobile
+  5-tab navigation with safe-area spacing (`bottom: calc(4.75rem + safe-area)`) and floats
+  24px from the viewport bottom on `md+`. It shows the selection count and truncated test
+  names, a Clear action, and the same WhatsApp `Enquire (n)` CTA/context as the full selection
+  card (which remains in place for removing individual tests). No prices are included.
+
+### Verified
+- `tsc --noEmit` clean; unit 19/19; contract 7/7; production build succeeds.
+- Real-browser checks against the production export at 390×844 and 1440×900: dock bounding box
+  stays fixed after scrolling 1500px, does not overlap the mobile bottom nav (12px gap), causes
+  no horizontal overflow, Clear removes dock and card together, and the dock WhatsApp href
+  contains the selected test name with no price. Evidence:
+  `docs/qa/screenshots/final-2027-01-02/dock-mobile-390.png` and `dock-desktop-pinned.png`.
+
 ## 2027-01-02 — Production release closure (`main` → `2de1ea0`)
 
 ### Added / changed
