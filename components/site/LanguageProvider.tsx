@@ -33,10 +33,10 @@ export function useLanguage() {
   return React.useContext(LanguageContext);
 }
 
-export function LanguageToggle({ className = '' }: { className?: string }) {
+export function LanguageToggle({ className = '', showLabels = false }: { className?: string; showLabels?: boolean }) {
   const { lang, setLang } = useLanguage();
   return (
-    <div className={`inline-flex items-center gap-1 rounded-[10px] border border-line bg-white p-1 ${className}`} aria-label="Language">
+    <div className={`inline-flex items-center gap-1 rounded-[10px] border border-line bg-white p-1 ${className}`} aria-label="Language / भाषा / भाषा निवडा">
       {LANGS.map((item) => {
         const active = item.id === lang;
         return (
@@ -46,8 +46,9 @@ export function LanguageToggle({ className = '' }: { className?: string }) {
             onClick={() => setLang(item.id)}
             aria-pressed={active}
             className={`min-h-9 rounded-[8px] px-2.5 text-[0.78rem] font-bold transition-colors ${active ? 'bg-teal-700 text-white' : 'text-navy-900 hover:bg-paper-100'}`}
+            title={item.label}
           >
-            {item.short}
+            {showLabels ? item.label : item.short}
           </button>
         );
       })}

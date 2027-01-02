@@ -155,7 +155,7 @@ export function CatalogueBrowser({ tests, categories, turnarounds, homeCollectio
                   setActiveSuggestion(-1);
                 }
               }}
-              placeholder="Search by test name, code or abbreviation — CBC, TSH, Vitamin D, PSA…"
+              placeholder={labels.searchPlaceholder}
               className="field-input h-12 pl-10 pr-10"
             />
             {query ? (
@@ -213,7 +213,7 @@ export function CatalogueBrowser({ tests, categories, turnarounds, homeCollectio
           <div className="flex items-center gap-2">
             <Filter className="h-4 w-4 text-muted" aria-hidden="true" />
             <label htmlFor="catalogue-sort" className="sr-only">
-              Sort tests
+              {labels.sortBy}
             </label>
             <select
               id="catalogue-sort"
@@ -221,10 +221,10 @@ export function CatalogueBrowser({ tests, categories, turnarounds, homeCollectio
               onChange={(event) => setSort(event.target.value as SortKey)}
               className="field-input h-12 w-full lg:w-52"
             >
-              <option value="relevance">Recommended</option>
-              <option value="name">Name (A–Z)</option>
-              <option value="price_asc">Price (low to high)</option>
-              <option value="price_desc">Price (high to low)</option>
+              <option value="relevance">{labels.recommended}</option>
+              <option value="name">{labels.nameAZ}</option>
+              <option value="price_asc">{labels.priceLow}</option>
+              <option value="price_desc">{labels.priceHigh}</option>
             </select>
           </div>
         </div>
@@ -238,7 +238,7 @@ export function CatalogueBrowser({ tests, categories, turnarounds, homeCollectio
               !category ? 'border-teal-700 bg-teal-700 text-white' : 'border-line bg-white text-navy-900 hover:border-teal-600 hover:bg-teal-50'
             }`}
           >
-            All categories
+            {labels.allCategories}
           </button>
           {categories.map((c) => (
             <button
@@ -258,7 +258,7 @@ export function CatalogueBrowser({ tests, categories, turnarounds, homeCollectio
 
       <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
         <p className="text-[0.86rem] font-semibold text-muted" aria-live="polite">
-          {filtered.length} {filtered.length === 1 ? 'test' : 'tests'} found
+          {filtered.length} {filtered.length === 1 ? labels.test : labels.tests} {labels.showing}
           {category ? ` in ${categories.find((c) => c.slug === category)?.name || category}` : ''}
         </p>
         {hasFilters ? (
@@ -317,7 +317,7 @@ export function CatalogueBrowser({ tests, categories, turnarounds, homeCollectio
               onClick={() => setSelected({})}
                className="inline-flex min-h-11 items-center rounded-[10px] border border-line bg-white px-4 text-[0.84rem] font-bold text-navy-900 hover:bg-paper-100"
             >
-              Clear selection
+              {labels.clearSelection}
             </button>
           </div>
         </div>
@@ -325,7 +325,7 @@ export function CatalogueBrowser({ tests, categories, turnarounds, homeCollectio
 
       {filtered.length === 0 ? (
         <div className="mt-6 rounded-[14px] border border-dashed border-line bg-white p-10 text-center">
-          <h2 className="text-[1.1rem] font-extrabold text-navy-900">No tests match your search</h2>
+          <h2 className="text-[1.1rem] font-extrabold text-navy-900">{labels.noResults}</h2>
           <p className="mx-auto mt-2 max-w-md text-[0.92rem] text-muted">
             Try another test name or one of these popular searches. You can also ask the team directly — they will confirm whether
             the test is available.
@@ -372,7 +372,7 @@ export function CatalogueBrowser({ tests, categories, turnarounds, homeCollectio
                     checked={Boolean(selected[t.id])}
                     onChange={() => toggleTestSelection(t)}
                   />
-                  Select for WhatsApp enquiry
+                  {labels.selectForEnquiry}
                 </label>
                 <dl className="mt-3 grid grid-cols-2 gap-2 text-[0.82rem]">
                   <div>
@@ -380,19 +380,19 @@ export function CatalogueBrowser({ tests, categories, turnarounds, homeCollectio
                     <dd className="price-num font-extrabold text-navy-900">{formatRupees(t.price, locale) ?? labels.confirm}</dd>
                   </div>
                   <div>
-                    <dt className="text-muted">Report time</dt>
+                    <dt className="text-muted">{labels.reportTime}</dt>
                     <dd className="font-semibold text-navy-900">{formatTurnaround(turnarounds[String(t.id)]) ?? 'Confirm on enquiry'}</dd>
                   </div>
                 </dl>
                 {homeCollection[String(t.id)] ? (
-                  <p className="mt-2 text-[0.8rem] font-semibold text-green-700">Home collection available</p>
+                  <p className="mt-2 text-[0.8rem] font-semibold text-green-700">{labels.homeCollectionAvailable}</p>
                 ) : null}
                 <div className="mt-4 flex flex-wrap gap-2 pt-1">
                   <Link
                     href={`/tests/${t.slug}`}
                     className="inline-flex h-10 items-center gap-1.5 rounded-[10px] border border-line bg-white px-3.5 text-[0.82rem] font-bold text-navy-900 hover:border-teal-600"
                   >
-                    View test <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                    {labels.viewTest} <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                   </Link>
                   <EnquiryButton
                     context={{ kind: 'test', name: t.name, category: t.category_name }}
