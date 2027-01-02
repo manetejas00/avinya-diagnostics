@@ -9,6 +9,8 @@ import { formatRupees, formatTurnaround } from '@/lib/catalogue';
 import { searchTests } from '@/lib/fuzzy';
 import { POPULAR_TEST_QUERIES } from '@/content/site';
 import { EnquiryButton } from '@/components/site/EnquiryButton';
+import { useLanguage } from '@/components/site/LanguageProvider';
+import { localeForLang, RATE_LABELS } from '@/lib/i18n';
 
 interface CategoryOption {
   name: string;
@@ -28,6 +30,9 @@ type SortKey = 'relevance' | 'name' | 'price_asc' | 'price_desc';
 export function CatalogueBrowser({ tests, categories, turnarounds, homeCollection, pageSize = 12 }: CatalogueBrowserProps) {
   const searchParams = useSearchParams();
   const router = useRouter();
+  const { lang } = useLanguage();
+  const labels = RATE_LABELS[lang];
+  const locale = localeForLang(lang);
   const initialQuery = searchParams.get('q') || '';
   const initialCategory = searchParams.get('cat') || '';
 
@@ -278,7 +283,7 @@ export function CatalogueBrowser({ tests, categories, turnarounds, homeCollectio
         >
           <div>
             <p className="text-[0.92rem] font-extrabold text-navy-900" role="status">
-              {selectedTests.length} {selectedTests.length === 1 ? 'test' : 'tests'} selected
+              {selectedTests.length} {selectedTests.length === 1 ? labels.test : labels.tests} {labels.selected}
             </p>
             <p className="text-[0.8rem] text-muted">The WhatsApp message will list every selected test without prices.</p>
             <ul className="mt-3 grid gap-2 sm:grid-cols-2">
@@ -304,7 +309,7 @@ export function CatalogueBrowser({ tests, categories, turnarounds, homeCollectio
                 items: selectedTests.map((test) => ({ name: test.name, category: test.category_name })),
                 category: 'Multiple diagnostic tests',
               }}
-              label={`Enquire ${selectedTests.length} selected`}
+              label={`${labels.enquire} (${selectedTests.length})`}
               size="sm"
             />
             <button
@@ -371,8 +376,8 @@ export function CatalogueBrowser({ tests, categories, turnarounds, homeCollectio
                 </label>
                 <dl className="mt-3 grid grid-cols-2 gap-2 text-[0.82rem]">
                   <div>
-                    <dt className="text-muted">Price</dt>
-                    <dd className="price-num font-extrabold text-navy-900">{formatRupees(t.price) ?? 'Confirm on enquiry'}</dd>
+                    <dt className="text-muted">{labels.price}</dt>
+                    <dd className="price-num font-extrabold text-navy-900">{formatRupees(t.price, locale) ?? labels.confirm}</dd>
                   </div>
                   <div>
                     <dt className="text-muted">Report time</dt>

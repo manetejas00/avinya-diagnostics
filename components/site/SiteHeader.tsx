@@ -8,6 +8,7 @@ import { NAV_LINKS, MOBILE_NAV_LINKS, SITE } from '@/content/site';
 import type { SearchIndexEntry } from '@/lib/catalogue';
 import { EnquiryButton } from '@/components/site/EnquiryButton';
 import { TestSearch } from '@/components/search/TestSearch';
+import { LanguageToggle } from '@/components/site/LanguageProvider';
 import { cn } from '@/lib/cn';
 
 interface NavChild {
@@ -169,6 +170,7 @@ export function SiteHeader({ tests }: { tests: SearchIndexEntry[] }) {
         </nav>
 
         <div className="flex shrink-0 items-center gap-2">
+          <LanguageToggle className="hidden sm:inline-flex" />
           <a
             href={SITE.phoneTel}
             className="hidden items-center gap-1.5 rounded-lg px-2.5 py-2 text-[0.82rem] font-semibold text-navy-900 transition-colors hover:bg-orange-50 2xl:inline-flex"
@@ -233,6 +235,10 @@ export function SiteHeader({ tests }: { tests: SearchIndexEntry[] }) {
               </ul>
             </nav>
             <div className="mt-6 space-y-2.5">
+              <div className="flex items-center justify-between gap-3 rounded-[10px] border border-line bg-paper-50 px-3 py-2">
+                <span className="text-[0.82rem] font-semibold text-navy-900">Language / भाषा</span>
+                <LanguageToggle />
+              </div>
               <EnquiryButton context={{ kind: 'general' }} size="lg" className="w-full" />
               <a
                 href={SITE.phoneTel}

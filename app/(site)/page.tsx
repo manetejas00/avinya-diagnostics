@@ -34,6 +34,7 @@ import {
   SITE,
 } from '@/content/site';
 import { allCategories, allPackages, formatRupees, formatTurnaround, allTests, popularTests, searchIndex } from '@/lib/catalogue';
+import { Price } from '@/components/site/Price';
 import { faqJsonLd, breadcrumbJsonLd, organizationJsonLd, pageMeta } from '@/lib/meta';
 import { TestSearch, PopularSearchChips } from '@/components/search/TestSearch';
 import { EnquiryButton } from '@/components/site/EnquiryButton';
@@ -215,7 +216,7 @@ export default function HomePage() {
               <h3 className="mt-1.5 text-[0.95rem] font-extrabold leading-snug text-navy-900">
                 <Link href={`/tests/${t.slug}`} className="hover:text-blue-700">{t.name}</Link>
               </h3>
-              <p className="price-num mt-2 text-[1.05rem] font-extrabold text-navy-900">{formatRupees(t.price) ?? 'Confirm on enquiry'}</p>
+              <p className="price-num mt-2 text-[1.05rem] font-extrabold text-navy-900"><Price value={t.price} /></p>
               <p className="text-[0.8rem] text-muted">{formatTurnaround(t.report_turnaround_hours) ?? 'Report time on enquiry'}</p>
               <div className="mt-3 flex flex-wrap gap-2">
                 <Link href={`/tests/${t.slug}`} className="inline-flex h-10 items-center gap-1.5 rounded-[10px] border border-line bg-white px-3.5 text-[0.82rem] font-bold text-navy-900 hover:border-teal-600">
@@ -276,7 +277,7 @@ export default function HomePage() {
                 <Link href={`/health-packages/${p.slug}`} className="hover:text-blue-700">{p.name}</Link>
               </h3>
               {p.description ? <p className="mt-2 flex-1 text-[0.88rem] leading-relaxed text-muted">{p.description}</p> : null}
-              <p className="price-num mt-3 text-[1.15rem] font-extrabold text-navy-900">{formatRupees(p.price) ?? 'Confirm on enquiry'}</p>
+              <p className="price-num mt-3 text-[1.15rem] font-extrabold text-navy-900"><Price value={p.price} /></p>
               <p className="text-[0.8rem] text-muted">
                 {p.tests.length ? `${p.tests.length} tests included` : 'Test list confirmed on enquiry'}
               </p>

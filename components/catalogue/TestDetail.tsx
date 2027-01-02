@@ -3,6 +3,7 @@ import { ArrowLeft, ArrowRight, CalendarDays, ClipboardList, FlaskConical, Home,
 import type { CatalogueTest } from '@/lib/catalogue';
 import { formatRupees, formatTurnaround, allPackages } from '@/lib/catalogue';
 import { EnquiryButton } from '@/components/site/EnquiryButton';
+import { Price, RateLabel } from '@/components/site/Price';
 import { CANCER_SCREENING } from '@/content/site';
 
 function Field({ label, value }: { label: string; value: React.ReactNode | null | undefined }) {
@@ -56,11 +57,11 @@ export function TestDetail({ test }: { test: CatalogueTest }) {
           <h1 className="display-title mt-3 max-w-3xl text-[clamp(1.8rem,3.6vw,2.6rem)]">{test.name}</h1>
           <div className="mt-5 flex flex-wrap items-end gap-6">
             <div>
-              <p className="text-[0.76rem] font-extrabold uppercase tracking-[0.08em] text-teal-700">Listed price</p>
-              <p className="price-num mt-0.5 text-[1.9rem] font-extrabold leading-none text-navy-900">{price ?? 'Confirm on enquiry'}</p>
+              <p className="text-[0.76rem] font-extrabold uppercase tracking-[0.08em] text-teal-700"><RateLabel /></p>
+              <p className="price-num mt-0.5 text-[1.9rem] font-extrabold leading-none text-navy-900"><Price value={test.price} /></p>
               {test.discount_available && test.standard_amount ? (
                 <p className="mt-1 text-[0.82rem] text-muted">
-                  <span className="line-through">{formatRupees(test.standard_amount)}</span>
+                  <span className="line-through"><Price value={test.standard_amount} /></span>
                   {test.discount_percent ? ` · ${test.discount_percent}% off` : ''}
                 </p>
               ) : null}
@@ -151,7 +152,7 @@ export function TestDetail({ test }: { test: CatalogueTest }) {
                       <Link href={`/health-packages/${p.slug}`} className="font-extrabold text-navy-900 hover:text-blue-700">
                         {p.name}
                       </Link>
-                      <p className="price-num mt-1 text-[0.9rem] font-bold text-teal-700">{formatRupees(p.price) ?? 'Confirm on enquiry'}</p>
+                      <p className="price-num mt-1 text-[0.9rem] font-bold text-teal-700"><Price value={p.price} /></p>
                     </li>
                   ))}
                 </ul>

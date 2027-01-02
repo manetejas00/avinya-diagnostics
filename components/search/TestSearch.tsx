@@ -9,6 +9,8 @@ import { searchTests } from '@/lib/fuzzy';
 import type { SearchIndexEntry } from '@/lib/catalogue';
 import { formatRupees } from '@/lib/catalogue';
 import { POPULAR_TEST_QUERIES } from '@/content/site';
+import { useLanguage } from '@/components/site/LanguageProvider';
+import { localeForLang, RATE_LABELS } from '@/lib/i18n';
 
 interface TestSearchProps {
   tests: SearchIndexEntry[];
@@ -24,6 +26,9 @@ interface TestSearchProps {
  */
 export function TestSearch({ tests, size = 'hero', idPrefix = 'test-search', autoFocus = false, onNavigate }: TestSearchProps) {
   const router = useRouter();
+  const { lang } = useLanguage();
+  const labels = RATE_LABELS[lang];
+  const locale = localeForLang(lang);
   const [query, setQuery] = React.useState('');
   const [open, setOpen] = React.useState(false);
   const [activeIndex, setActiveIndex] = React.useState(-1);
@@ -149,7 +154,7 @@ export function TestSearch({ tests, size = 'hero', idPrefix = 'test-search', aut
                       </span>
                     </span>
                     <span className="price-num w-28 shrink-0 whitespace-normal text-right text-[0.8rem] font-bold leading-relaxed text-teal-700">
-                      {formatRupees(entry.price) ?? 'Enquire'}
+                      {formatRupees(entry.price, locale) ?? labels.enquire}
                     </span>
                   </button>
                 </li>

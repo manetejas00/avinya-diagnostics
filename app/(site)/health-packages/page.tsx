@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 import { allPackages, formatRupees, formatTurnaround } from '@/lib/catalogue';
+import { Price } from '@/components/site/Price';
 import { breadcrumbJsonLd, pageMeta } from '@/lib/meta';
 import { EnquiryButton } from '@/components/site/EnquiryButton';
 
@@ -57,7 +58,7 @@ export default function HealthPackagesPage() {
                     <Link href={`/health-packages/${p.slug}`} className="hover:text-blue-700">{p.name}</Link>
                   </h2>
                   {p.description ? <p className="mt-2 text-[0.9rem] leading-relaxed text-muted">{p.description}</p> : null}
-                  <p className="price-num mt-4 text-[1.5rem] font-extrabold leading-none text-navy-900">{formatRupees(p.price) ?? 'Confirm on enquiry'}</p>
+                  <p className="price-num mt-4 text-[1.5rem] font-extrabold leading-none text-navy-900"><Price value={p.price} /></p>
                   <p className="mt-1 text-[0.82rem] text-muted">
                     {p.tests.length ? `${p.tests.length} tests included` : 'Test list confirmed on enquiry'}
                     {p.report_turnaround_hours ? ` · ${formatTurnaround(p.report_turnaround_hours)}` : ''}

@@ -5,6 +5,7 @@ import { ArrowLeft, CheckCircle2 } from 'lucide-react';
 import { allPackages, formatRupees, formatTurnaround, getPackageBySlug } from '@/lib/catalogue';
 import { breadcrumbJsonLd, pageMeta } from '@/lib/meta';
 import { EnquiryButton } from '@/components/site/EnquiryButton';
+import { Price, RateLabel } from '@/components/site/Price';
 
 export function generateStaticParams() {
   const params: { slug: string }[] = [];
@@ -63,8 +64,8 @@ export default async function PackageDetailPage({ params }: { params: Promise<{ 
           {pkg.description ? <p className="mt-4 max-w-[62ch] text-[1rem] leading-relaxed text-muted">{pkg.description}</p> : null}
           <div className="mt-5 flex flex-wrap items-end gap-6">
             <div>
-              <p className="text-[0.76rem] font-extrabold uppercase tracking-[0.08em] text-teal-700">Listed package price</p>
-              <p className="price-num mt-0.5 text-[1.9rem] font-extrabold leading-none text-navy-900">{price ?? 'Confirm on enquiry'}</p>
+              <p className="text-[0.76rem] font-extrabold uppercase tracking-[0.08em] text-teal-700"><RateLabel /></p>
+              <p className="price-num mt-0.5 text-[1.9rem] font-extrabold leading-none text-navy-900"><Price value={pkg.price} /></p>
             </div>
             <div>
               <p className="text-[0.76rem] font-extrabold uppercase tracking-[0.08em] text-teal-700">Expected report time</p>
