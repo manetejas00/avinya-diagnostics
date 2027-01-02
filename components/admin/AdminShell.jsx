@@ -49,9 +49,9 @@ function buildGroups(hasPermission) {
       ],
     },
     {
-      title: 'CRM & Leads',
+      title: 'Enquiries & CRM',
       items: [
-        { to: '/admin/crm', label: 'CRM Overview', icon: Target, permission: 'crm.view', end: true },
+        { to: '/admin/crm', label: 'Enquiry Overview', icon: Target, permission: 'crm.view', end: true },
         { to: '/admin/crm/leads', label: 'Leads', icon: UserPlus, permission: 'crm.view' },
         { to: '/admin/crm/activities', label: 'Follow-ups & Tasks', icon: ListChecks, permission: 'crm.view' },
       ],
@@ -91,9 +91,9 @@ function buildGroups(hasPermission) {
 
 const routeTitles = [
   ['/admin/crm/leads/', 'Lead Details'],
-  ['/admin/crm/leads', 'CRM Leads'],
+  ['/admin/crm/leads', 'Leads'],
   ['/admin/crm/activities', 'Follow-ups & Tasks'],
-  ['/admin/crm', 'CRM Overview'],
+  ['/admin/crm', 'Enquiry Overview'],
   ['/admin/appointments/new', 'Create Appointment'],
   ['/admin/appointments/', 'Appointment Details'],
   ['/admin/appointments', 'Appointments'],
