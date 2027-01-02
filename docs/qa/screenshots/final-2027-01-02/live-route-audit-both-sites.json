@@ -1,0 +1,566 @@
+{
+  "care": [
+    {
+      "url": "https://avinyacarefoundation.org/",
+      "status": 200,
+      "location": null
+    },
+    {
+      "url": "https://avinyacarefoundation.org/gallery",
+      "status": 200,
+      "location": null
+    },
+    {
+      "url": "https://avinyacarefoundation.org/donate",
+      "status": 200,
+      "location": null
+    },
+    {
+      "url": "https://avinyacarefoundation.org/crowdfunding",
+      "status": 200,
+      "location": null
+    },
+    {
+      "url": "https://avinyacarefoundation.org/diagnostic-services",
+      "status": 200,
+      "location": null
+    },
+    {
+      "url": "https://avinyacarefoundation.org/camps",
+      "status": 200,
+      "location": null
+    },
+    {
+      "url": "https://avinyacarefoundation.org/services",
+      "status": 200,
+      "location": null
+    },
+    {
+      "url": "https://avinyacarefoundation.org/news",
+      "status": 200,
+      "location": null
+    },
+    {
+      "url": "https://avinyacarefoundation.org/contact",
+      "status": 200,
+      "location": null
+    },
+    {
+      "url": "https://avinyacarefoundation.org/stories",
+      "status": 200,
+      "location": null
+    },
+    {
+      "url": "https://avinyacarefoundation.org/about",
+      "status": 200,
+      "location": null
+    },
+    {
+      "url": "https://avinyacarefoundation.org/mission",
+      "status": 200,
+      "location": null
+    },
+    {
+      "url": "https://avinyacarefoundation.org/members",
+      "status": 200,
+      "location": null
+    },
+    {
+      "url": "https://avinyacarefoundation.org/rac-project",
+      "status": 200,
+      "location": null
+    },
+    {
+      "url": "https://avinyacarefoundation.org/assistance",
+      "status": 200,
+      "location": null
+    },
+    {
+      "url": "https://avinyacarefoundation.org/transparency",
+      "status": 200,
+      "location": null
+    },
+    {
+      "url": "https://avinyacarefoundation.org/events",
+      "status": 200,
+      "location": null
+    },
+    {
+      "url": "https://avinyacarefoundation.org/privacy",
+      "status": 200,
+      "location": null
+    },
+    {
+      "url": "https://avinyacarefoundation.org/terms",
+      "status": 200,
+      "location": null
+    },
+    {
+      "url": "https://avinyacarefoundation.org/get-involved",
+      "status": 200,
+      "location": null
+    },
+    {
+      "url": "https://avinyacarefoundation.org/faqs",
+      "status": 200,
+      "location": null
+    },
+    {
+      "url": "https://avinyacarefoundation.org/admin",
+      "status": 200,
+      "location": null
+    },
+    {
+      "url": "https://avinyacarefoundation.org/admin/login",
+      "status": 200,
+      "location": null
+    },
+    {
+      "url": "https://avinyacarefoundation.org/site.webmanifest",
+      "status": 200,
+      "location": null
+    },
+    {
+      "url": "https://avinyacarefoundation.org/sw.js",
+      "status": 200,
+      "location": null
+    },
+    {
+      "url": "https://avinyacarefoundation.org/robots.txt",
+      "status": 200,
+      "location": null
+    }
+  ],
+  "diag": [
+    {
+      "url": "https://diagnostics.avinyacarefoundation.org/",
+      "status": 200,
+      "location": null
+    },
+    {
+      "url": "https://diagnostics.avinyacarefoundation.org/tests",
+      "status": 200,
+      "location": null
+    },
+    {
+      "url": "https://diagnostics.avinyacarefoundation.org/health-packages",
+      "status": 200,
+      "location": null
+    },
+    {
+      "url": "https://diagnostics.avinyacarefoundation.org/cancer-screening",
+      "status": 200,
+      "location": null
+    },
+    {
+      "url": "https://diagnostics.avinyacarefoundation.org/eye-care",
+      "status": 200,
+      "location": null
+    },
+    {
+      "url": "https://diagnostics.avinyacarefoundation.org/insurance",
+      "status": 200,
+      "location": null
+    },
+    {
+      "url": "https://diagnostics.avinyacarefoundation.org/consultation",
+      "status": 200,
+      "location": null
+    },
+    {
+      "url": "https://diagnostics.avinyacarefoundation.org/service-areas",
+      "status": 200,
+      "location": null
+    },
+    {
+      "url": "https://diagnostics.avinyacarefoundation.org/mri-scan",
+      "status": 200,
+      "location": null
+    },
+    {
+      "url": "https://diagnostics.avinyacarefoundation.org/ct-scan",
+      "status": 200,
+      "location": null
+    },
+    {
+      "url": "https://diagnostics.avinyacarefoundation.org/about",
+      "status": 200,
+      "location": null
+    },
+    {
+      "url": "https://diagnostics.avinyacarefoundation.org/faqs",
+      "status": 200,
+      "location": null
+    },
+    {
+      "url": "https://diagnostics.avinyacarefoundation.org/contact",
+      "status": 200,
+      "location": null
+    },
+    {
+      "url": "https://diagnostics.avinyacarefoundation.org/ngo-support",
+      "status": 200,
+      "location": null
+    },
+    {
+      "url": "https://diagnostics.avinyacarefoundation.org/services",
+      "status": 200,
+      "location": null
+    },
+    {
+      "url": "https://diagnostics.avinyacarefoundation.org/tests/anti-ccp-cyclic-citrullinated-peptide-antibody-cb076",
+      "status": 200,
+      "location": null
+    },
+    {
+      "url": "https://diagnostics.avinyacarefoundation.org/tests/anti-dsdna-antibodies-igg-cb059",
+      "status": 200,
+      "location": null
+    },
+    {
+      "url": "https://diagnostics.avinyacarefoundation.org/tests/anti-hbs-hepatitis-b-surface-antibody-cb057",
+      "status": 200,
+      "location": null
+    },
+    {
+      "url": "https://diagnostics.avinyacarefoundation.org/tests/anti-nuclear-antibodies-ana-ifa-cb053",
+      "status": 200,
+      "location": null
+    },
+    {
+      "url": "https://diagnostics.avinyacarefoundation.org/tests/anti-phospholipid-syndrome-aps-profile-pr159",
+      "status": 200,
+      "location": null
+    },
+    {
+      "url": "https://diagnostics.avinyacarefoundation.org/tests/anti-thyroid-antibody-atab-panel-cb063",
+      "status": 200,
+      "location": null
+    },
+    {
+      "url": "https://diagnostics.avinyacarefoundation.org/tests/anti-mullerian-hormone-amh-path001404",
+      "status": 200,
+      "location": null
+    },
+    {
+      "url": "https://diagnostics.avinyacarefoundation.org/tests/bacterial-culture-sensitivity-adult-blood-mi150",
+      "status": 200,
+      "location": null
+    },
+    {
+      "url": "https://diagnostics.avinyacarefoundation.org/tests/bacterial-culture-sensitivity-pediatric-blood-mi151",
+      "status": 200,
+      "location": null
+    },
+    {
+      "url": "https://diagnostics.avinyacarefoundation.org/tests/bacterial-culture-sensitivity-sputum-mi071",
+      "status": 200,
+      "location": null
+    },
+    {
+      "url": "https://diagnostics.avinyacarefoundation.org/tests/bacterial-culture-sensitivity-urine-mi154",
+      "status": 200,
+      "location": null
+    },
+    {
+      "url": "https://diagnostics.avinyacarefoundation.org/tests/beta-human-chorionic-gonadotropin-hcg-cb132",
+      "status": 200,
+      "location": null
+    },
+    {
+      "url": "https://diagnostics.avinyacarefoundation.org/tests/ca-125-cb071",
+      "status": 200,
+      "location": null
+    },
+    {
+      "url": "https://diagnostics.avinyacarefoundation.org/tests/cd4-cd8-path00477",
+      "status": 200,
+      "location": null
+    },
+    {
+      "url": "https://diagnostics.avinyacarefoundation.org/tests/cervical-cancer-screen-panel-pr161",
+      "status": 200,
+      "location": null
+    },
+    {
+      "url": "https://diagnostics.avinyacarefoundation.org/tests/crp-c-reactive-protein-cb092",
+      "status": 200,
+      "location": null
+    },
+    {
+      "url": "https://diagnostics.avinyacarefoundation.org/tests/cytology-pap-smear-lbc-collected-sample-cy005",
+      "status": 200,
+      "location": null
+    },
+    {
+      "url": "https://diagnostics.avinyacarefoundation.org/tests/d-dimer-path001492",
+      "status": 200,
+      "location": null
+    },
+    {
+      "url": "https://diagnostics.avinyacarefoundation.org/tests/dual-marker-single-twin-sg061",
+      "status": 200,
+      "location": null
+    },
+    {
+      "url": "https://diagnostics.avinyacarefoundation.org/tests/dual-marker-on-roche-path001522",
+      "status": 200,
+      "location": null
+    },
+    {
+      "url": "https://diagnostics.avinyacarefoundation.org/tests/electrolytes-pr115",
+      "status": 200,
+      "location": null
+    },
+    {
+      "url": "https://diagnostics.avinyacarefoundation.org/tests/estradiol-e2-cb099",
+      "status": 200,
+      "location": null
+    },
+    {
+      "url": "https://diagnostics.avinyacarefoundation.org/tests/ferritin-cb371",
+      "status": 200,
+      "location": null
+    },
+    {
+      "url": "https://diagnostics.avinyacarefoundation.org/tests/fsh-lh-prolactin-panel-pr048",
+      "status": 200,
+      "location": null
+    },
+    {
+      "url": "https://diagnostics.avinyacarefoundation.org/tests/h3-profile-hiv-hepatitis-b-hepatitis-c-pr121",
+      "status": 200,
+      "location": null
+    },
+    {
+      "url": "https://diagnostics.avinyacarefoundation.org/tests/hba1c-hemoglobin-a1c-blood-cb118",
+      "status": 200,
+      "location": null
+    },
+    {
+      "url": "https://diagnostics.avinyacarefoundation.org/tests/hbv-dna-viral-load-cobas-mb011",
+      "status": 200,
+      "location": null
+    },
+    {
+      "url": "https://diagnostics.avinyacarefoundation.org/tests/hcv-rna-pcr-quantitative-mb004",
+      "status": 200,
+      "location": null
+    },
+    {
+      "url": "https://diagnostics.avinyacarefoundation.org/tests/hemoglobin-electrophoresis-hplc-blood-ha012",
+      "status": 200,
+      "location": null
+    },
+    {
+      "url": "https://diagnostics.avinyacarefoundation.org/tests/histopathology-biopsy-extra-large-cancer-resection-specimen-vdc1660",
+      "status": 200,
+      "location": null
+    },
+    {
+      "url": "https://diagnostics.avinyacarefoundation.org/tests/histopathology-biopsy-large-specimen-vdc1659",
+      "status": 200,
+      "location": null
+    },
+    {
+      "url": "https://diagnostics.avinyacarefoundation.org/tests/histopathology-biopsy-medium-specimen-vdc1544",
+      "status": 200,
+      "location": null
+    },
+    {
+      "url": "https://diagnostics.avinyacarefoundation.org/tests/histopathology-biopsy-small-specimen-vdc1658",
+      "status": 200,
+      "location": null
+    },
+    {
+      "url": "https://diagnostics.avinyacarefoundation.org/tests/hiv-1-rna-pcr-quantitative-plasma-mb013",
+      "status": 200,
+      "location": null
+    },
+    {
+      "url": "https://diagnostics.avinyacarefoundation.org/tests/hla-b27-detection-pcr-blood-mb014",
+      "status": 200,
+      "location": null
+    },
+    {
+      "url": "https://diagnostics.avinyacarefoundation.org/tests/homocysteine-plasma-cb135",
+      "status": 200,
+      "location": null
+    },
+    {
+      "url": "https://diagnostics.avinyacarefoundation.org/tests/ige-immunoglobulin-e-cb139",
+      "status": 200,
+      "location": null
+    },
+    {
+      "url": "https://diagnostics.avinyacarefoundation.org/tests/iron-profile-without-ferritin-path001470",
+      "status": 200,
+      "location": null
+    },
+    {
+      "url": "https://diagnostics.avinyacarefoundation.org/tests/kidney-function-test-kft-pr038",
+      "status": 200,
+      "location": null
+    },
+    {
+      "url": "https://diagnostics.avinyacarefoundation.org/tests/ldh-lactate-dehydrogenase-cb146",
+      "status": 200,
+      "location": null
+    },
+    {
+      "url": "https://diagnostics.avinyacarefoundation.org/tests/lipid-profile-pr130",
+      "status": 200,
+      "location": null
+    },
+    {
+      "url": "https://diagnostics.avinyacarefoundation.org/tests/liver-function-test-lft-pr131",
+      "status": 200,
+      "location": null
+    },
+    {
+      "url": "https://diagnostics.avinyacarefoundation.org/tests/lupus-anticoagulant-la-os152",
+      "status": 200,
+      "location": null
+    },
+    {
+      "url": "https://diagnostics.avinyacarefoundation.org/tests/mycobacterium-tuberculosis-mtb-dna-pcr-quantitative-mb009",
+      "status": 200,
+      "location": null
+    },
+    {
+      "url": "https://diagnostics.avinyacarefoundation.org/tests/procalcitonin-cb172",
+      "status": 200,
+      "location": null
+    },
+    {
+      "url": "https://diagnostics.avinyacarefoundation.org/tests/progesterone-cb173",
+      "status": 200,
+      "location": null
+    },
+    {
+      "url": "https://diagnostics.avinyacarefoundation.org/tests/prolactin-cb174",
+      "status": 200,
+      "location": null
+    },
+    {
+      "url": "https://diagnostics.avinyacarefoundation.org/tests/psa-prostate-specific-antigen-free-total-serum-cb106",
+      "status": 200,
+      "location": null
+    },
+    {
+      "url": "https://diagnostics.avinyacarefoundation.org/tests/psa-prostate-specific-antigen-total-cb177",
+      "status": 200,
+      "location": null
+    },
+    {
+      "url": "https://diagnostics.avinyacarefoundation.org/tests/pth-parathyroid-hormone-cb178",
+      "status": 200,
+      "location": null
+    },
+    {
+      "url": "https://diagnostics.avinyacarefoundation.org/tests/quadruple-marker-sg063",
+      "status": 200,
+      "location": null
+    },
+    {
+      "url": "https://diagnostics.avinyacarefoundation.org/tests/ra-rheumatoid-arthritis-factor-cb179",
+      "status": 200,
+      "location": null
+    },
+    {
+      "url": "https://diagnostics.avinyacarefoundation.org/tests/tb-culture-sputum-mi109",
+      "status": 200,
+      "location": null
+    },
+    {
+      "url": "https://diagnostics.avinyacarefoundation.org/tests/testosterone-free-bioavailable-cb108",
+      "status": 200,
+      "location": null
+    },
+    {
+      "url": "https://diagnostics.avinyacarefoundation.org/tests/testosterone-total-cb200",
+      "status": 200,
+      "location": null
+    },
+    {
+      "url": "https://diagnostics.avinyacarefoundation.org/tests/thyroid-function-profile-tft-free-pr056",
+      "status": 200,
+      "location": null
+    },
+    {
+      "url": "https://diagnostics.avinyacarefoundation.org/tests/torch-profile-8-igm-igg-pr144",
+      "status": 200,
+      "location": null
+    },
+    {
+      "url": "https://diagnostics.avinyacarefoundation.org/tests/total-tft-t3-t4-tsh-pr148",
+      "status": 200,
+      "location": null
+    },
+    {
+      "url": "https://diagnostics.avinyacarefoundation.org/tests/tsh-thyroid-stimulating-hormone-cb207",
+      "status": 200,
+      "location": null
+    },
+    {
+      "url": "https://diagnostics.avinyacarefoundation.org/tests/vitamin-d-25-hydroxyvitamin-d2-d3-total-cb235",
+      "status": 200,
+      "location": null
+    },
+    {
+      "url": "https://diagnostics.avinyacarefoundation.org/health-packages/cancer-related-tests-package",
+      "status": 200,
+      "location": null
+    },
+    {
+      "url": "https://diagnostics.avinyacarefoundation.org/health-packages/diabetes-lipid-crp-package",
+      "status": 200,
+      "location": null
+    },
+    {
+      "url": "https://diagnostics.avinyacarefoundation.org/health-packages/iron-ferritin-vitamin-d-package",
+      "status": 200,
+      "location": null
+    },
+    {
+      "url": "https://diagnostics.avinyacarefoundation.org/health-packages/liver-kidney-electrolytes-package",
+      "status": 200,
+      "location": null
+    },
+    {
+      "url": "https://diagnostics.avinyacarefoundation.org/health-packages/thyroid-antibody-package",
+      "status": 200,
+      "location": null
+    },
+    {
+      "url": "https://diagnostics.avinyacarefoundation.org/admin",
+      "status": 200,
+      "location": null
+    },
+    {
+      "url": "https://diagnostics.avinyacarefoundation.org/admin/login",
+      "status": 200,
+      "location": null
+    },
+    {
+      "url": "https://diagnostics.avinyacarefoundation.org/api/health",
+      "status": 200,
+      "location": null
+    },
+    {
+      "url": "https://diagnostics.avinyacarefoundation.org/manifest.webmanifest",
+      "status": 200,
+      "location": null
+    },
+    {
+      "url": "https://diagnostics.avinyacarefoundation.org/sw.js",
+      "status": 200,
+      "location": null
+    },
+    {
+      "url": "https://diagnostics.avinyacarefoundation.org/robots.txt",
+      "status": 200,
+      "location": null
+    }
+  ]
+}
