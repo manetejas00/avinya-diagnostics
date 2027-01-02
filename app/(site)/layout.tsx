@@ -16,10 +16,13 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
         Skip to content
       </a>
       <SiteHeader tests={tests} />
-      <main id="main" tabIndex={-1} className="pb-[calc(4.75rem+env(safe-area-inset-bottom))] md:pb-0">
+      <main id="main" tabIndex={-1}>
         {children}
       </main>
       <SiteFooter />
+      {/* End-of-document clearance so the fixed mobile bottom nav never covers
+          the final footer/data rows (height matches MobileActionBar + margin). */}
+      <div aria-hidden="true" className="h-[calc(5.75rem+env(safe-area-inset-bottom))] md:hidden" />
       <MobileActionBar />
     </>
   );
