@@ -45,9 +45,9 @@ test('WhatsApp enquiries use the standard editable template without prices', asy
   assert.match(button, /window\.location\.href/);
 
   const catalogue = await read('components/catalogue/CatalogueBrowser.tsx');
-  assert.match(catalogue, /Select for WhatsApp enquiry/);
+  assert.match(catalogue, /labels\.selectForEnquiry/);
   assert.match(catalogue, /kind: 'tests'/);
-  assert.match(catalogue, /Enquire \$\{selectedTests\.length\} selected/);
+  assert.match(catalogue, /labels\.enquire/);
 
   const packageDetail = await read('app/(site)/health-packages/[slug]/page.tsx');
   assert.match(packageDetail, /includedTests: pkg\.tests/);
