@@ -3,7 +3,7 @@
 import * as React from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { ArrowRight, CornerDownLeft, Filter, Search, X } from 'lucide-react';
+import { ArrowRight, CornerDownLeft, Filter, Search, X, FlaskConical, Droplet, HeartPulse, Microscope, Dna, TestTube2, ShieldCheck } from 'lucide-react';
 import type { SearchIndexEntry } from '@/lib/catalogue';
 import { formatRupees, formatTurnaround } from '@/lib/catalogue';
 import { searchTests } from '@/lib/fuzzy';
@@ -26,6 +26,21 @@ interface CatalogueBrowserProps {
 }
 
 type SortKey = 'relevance' | 'name' | 'price_asc' | 'price_desc';
+
+const CATEGORY_ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
+  hematology: Droplet,
+  biochemistry: FlaskConical,
+  endocrinology: HeartPulse,
+  'serology-immunology': ShieldCheck,
+  'microbiology-culture': Microscope,
+  'histopathology-cytology': TestTube2,
+  'molecular-diagnostics': Dna,
+};
+
+function CategoryIcon({ slug, className = 'h-4 w-4' }: { slug?: string | null; className?: string }) {
+  const Icon = (slug && CATEGORY_ICONS[slug]) || TestTube2;
+  return <Icon className={className} aria-hidden="true" />;
+}
 
 export function CatalogueBrowser({ tests, categories, turnarounds, homeCollection, pageSize = 12 }: CatalogueBrowserProps) {
   const searchParams = useSearchParams();
@@ -246,10 +261,11 @@ export function CatalogueBrowser({ tests, categories, turnarounds, homeCollectio
               type="button"
               aria-pressed={category === c.slug}
               onClick={() => setCategory(c.slug)}
-              className={`h-10 rounded-[10px] border px-3.5 text-[0.82rem] font-semibold transition-colors ${
+              className={`inline-flex h-10 items-center gap-2 rounded-[10px] border px-3.5 text-[0.82rem] font-semibold transition-colors ${
                 category === c.slug ? 'border-teal-700 bg-teal-700 text-white' : 'border-line bg-white text-navy-900 hover:border-teal-600 hover:bg-teal-50'
               }`}
             >
+              <CategoryIcon slug={c.slug} className="h-4 w-4" />
               {c.name}
             </button>
           ))}
@@ -355,7 +371,10 @@ export function CatalogueBrowser({ tests, categories, turnarounds, homeCollectio
             {shown.map((t) => (
               <li key={t.id} className="flex flex-col rounded-[12px] border border-line bg-white p-5 shadow-soft">
                 <div className="flex items-start justify-between gap-2">
-                  <span className="text-[0.72rem] font-extrabold uppercase tracking-[0.08em] text-teal-700">
+                  <span className="inline-flex items-center gap-1.5 text-[0.72rem] font-extrabold uppercase tracking-[0.08em] text-teal-700">
+                    <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-teal-50 text-teal-700">
+                      <CategoryIcon slug={t.category_slug} className="h-3.5 w-3.5" />
+                    </span>
                     {t.category_name || 'Diagnostic test'}
                   </span>
                   {t.code ? <span className="rounded-md bg-paper-100 px-2 py-0.5 font-mono text-[0.72rem] text-muted">{t.code}</span> : null}
