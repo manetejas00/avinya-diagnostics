@@ -146,16 +146,38 @@ async function main() {
       }
     }
 
-    const snapshot = {
-      generatedAt: new Date().toISOString(),
-      source: BASE,
-      categories,
-      tests: detailed,
-      packages,
-    };
+    const data = { source: BASE, categories, tests: detailed, packages };
+
+    // Idempotency: the tracked snapshot is build input. When the catalogue data is
+    // unchanged, preserve its original generatedAt so rebuilds do not create
+    // timestamp-only working-tree churn. Only real data changes get a new stamp.
+    const previousData =
+      previous && typeof previous === 'object'
+        ? {
+            source: previous.source,
+            categories: previous.categories,
+            tests: previous.tests,
+            packages: previous.packages,
+          }
+        : null;
+    const unchanged =
+      Boolean(previousData) && JSON.stringify(previousData) === JSON.stringify(data);
+
     await mkdir(path.dirname(outFile), { recursive: true });
-    await writeFile(outFile, `${JSON.stringify(snapshot, null, 2)}\n`);
-    console.log(`[snapshot] wrote ${detailed.length} tests, ${packages.length} packages, ${categories.length} categories`);
+
+    if (unchanged) {
+      // Leave the tracked file byte-for-byte untouched (timestamp and line endings
+      // included) so repeated builds never create timestamp/EOL-only churn.
+      console.log(
+        `[snapshot] unchanged (${detailed.length} tests, ${packages.length} packages, ${categories.length} categories); kept existing file`,
+      );
+    } else {
+      const snapshot = { generatedAt: new Date().toISOString(), ...data };
+      await writeFile(outFile, `${JSON.stringify(snapshot, null, 2)}\n`);
+      console.log(
+        `[snapshot] wrote ${detailed.length} tests, ${packages.length} packages, ${categories.length} categories`,
+      );
+    }
   } catch (error) {
     await mkdir(path.dirname(outFile), { recursive: true });
     if (!previous || !Array.isArray(previous.tests)) previous = { generatedAt: null, categories: [], tests: [], packages: [] };
