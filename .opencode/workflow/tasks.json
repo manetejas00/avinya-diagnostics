@@ -6,6 +6,15 @@
   "owner": "website-cto",
   "tasks": [
     {
+      "id": "enquiry-updates",
+      "title": "Orange enquiries, editable price-free messages, selected tests and qualified pricing",
+      "department": "frontend",
+      "assigned_agent": "general",
+      "reviewing_agent": "frontend-code-reviewer",
+      "status": "IN_PROGRESS",
+      "evidence": "Implementation in progress; preserve existing catalogue snapshot and deployment keys. No commit, push, deploy or branch deletion."
+    },
+    {
       "id": "AUDIT-ARCH-01",
       "title": "Repository architecture, routing and branding audit",
       "department": "04 UI/UX + 03 Creative",

@@ -1,5 +1,11 @@
 # Architecture and Coordination Decisions
 
+## 2027-01-02 — enquiry-updates
+- Public price display uses “+ GST, if applicable”; no tax rate or tax amount is invented or calculated. The FAQ explains that not every test is taxable and final charges need confirmation.
+- Enquiry messages list selected names and each item's supplied included tests, with optional editable patient fields, question and page link. Prices and category boilerplate are excluded.
+- The selected-test summary remains in document flow with individual remove controls, avoiding an expanding sticky panel overlapping mobile navigation.
+- Maharashtra and Goa are enquiry regions, not a claim of universal operational coverage. Test suitability remains clinician-led.
+
 Initialized 2026-12-24T17:46:55Z by `website-cto` from master prompt sections 50–95.
 
 | Date | Decision | Rationale | Owner |

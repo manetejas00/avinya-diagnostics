@@ -1,5 +1,8 @@
 # Progress Log
 
+## 2027-01-02 — enquiry-updates
+- Implemented price-free numbered enquiry messages, visible removable selections, orange enquiry variants, qualified GST labels and Maharashtra/Goa availability copy. Validation and independent review pending.
+
 Initialized 2026-12-24T17:46:55Z.
 
 ## Milestones

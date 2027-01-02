@@ -38,6 +38,20 @@
   },
   "active_assignments": [
     {
+      "task_id": "enquiry-updates",
+      "agent": "general",
+      "role": "A/B/D — scoped research, implementation and checks; parent website-cto E",
+      "status": "IN_PROGRESS",
+      "assigned_at": "2027-01-02"
+    },
+    {
+      "task_id": "enquiry-updates",
+      "agent": "frontend-code-reviewer",
+      "role": "C — independent read-only review",
+      "status": "ASSIGNED",
+      "assigned_at": "2027-01-02"
+    },
+    {
       "task_id": "SEO-AEO-GEO-03",
       "role": "C — Reviewer",
       "status": "ASSIGNED",
