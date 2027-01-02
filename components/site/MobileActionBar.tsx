@@ -2,62 +2,100 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Home, Search, Stethoscope, MessageCircle, Phone } from 'lucide-react';
+import { Home, FlaskConical, Package, MessageCircle, Menu, Phone } from 'lucide-react';
 import { SITE } from '@/content/site';
 import { enquiryLink } from '@/lib/whatsapp';
+import { cn } from '@/lib/cn';
+
+type Tab = {
+  key: string;
+  label: string;
+  href?: string;
+  icon: React.ComponentType<{ className?: string }>;
+  active?: (pathname: string) => boolean;
+  action?: 'enquire' | 'more';
+};
+
+const TABS: Tab[] = [
+  { key: 'home', label: 'Home', href: '/', icon: Home, active: (p) => p === '/' },
+  { key: 'tests', label: 'Tests', href: '/tests', icon: FlaskConical, active: (p) => p === '/tests' || p.startsWith('/tests/') },
+  { key: 'packages', label: 'Packages', href: '/health-packages', icon: Package, active: (p) => p.startsWith('/health-packages') },
+  { key: 'enquire', label: 'Enquire', icon: MessageCircle, action: 'enquire' },
+  { key: 'more', label: 'More', icon: Menu, action: 'more' },
+];
 
 const ITEM =
-  'flex min-h-[48px] flex-1 flex-col items-center justify-center gap-0.5 px-1 py-1.5 text-[0.7rem] font-bold leading-none text-navy-800';
+  'group relative flex min-h-[52px] flex-1 flex-col items-center justify-center gap-1 rounded-xl px-1 text-[0.68rem] font-bold leading-none transition-colors';
 
 /**
- * Diagnostics mobile action bar: Home · Search Tests · Services · Enquiry.
- * Enquiry opens WhatsApp when the verified number is configured, otherwise it
- * calls the official phone number (never falsely labelled WhatsApp).
+ * Diagnostics mobile app-style bottom navigation:
+ * Home · Tests · Packages · Enquire · More.
+ * Enquire opens a dynamic WhatsApp message (phone fallback); More opens the
+ * full-screen menu in SiteHeader via the avinya-diag:open-nav event.
  */
 export function MobileActionBar() {
   const pathname = usePathname();
   const pageUrl = typeof window === 'undefined' ? `${SITE.siteUrl}${pathname}` : window.location.href;
   const { href, channel } = enquiryLink({ kind: 'general' }, pageUrl);
+
+  const openMenu = () => window.dispatchEvent(new CustomEvent('avinya-diag:open-nav'));
+
   return (
     <nav
-      aria-label="Quick actions"
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-white/97 pb-[env(safe-area-inset-bottom)] backdrop-blur-md md:hidden print:hidden"
+      aria-label="Primary mobile navigation"
+      className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-white/97 shadow-[0_-6px_24px_rgba(11,28,63,0.08)] backdrop-blur-md md:hidden print:hidden"
     >
-      <ul className="flex items-stretch divide-x divide-line/70">
-        <li className="flex flex-1">
-          <Link href="/" className={ITEM}>
-            <Home className="h-5 w-5 text-teal-700" aria-hidden="true" />
-            <span>Home</span>
-          </Link>
-        </li>
-        <li className="flex flex-1">
-          <Link href="/tests" className={ITEM}>
-            <Search className="h-5 w-5 text-teal-700" aria-hidden="true" />
-            <span>Search Tests</span>
-          </Link>
-        </li>
-        <li className="flex flex-1">
-          <Link href="/tests#categories" className={ITEM}>
-            <Stethoscope className="h-5 w-5 text-teal-700" aria-hidden="true" />
-            <span>Services</span>
-          </Link>
-        </li>
-        <li className="flex flex-1">
-          <a
-            href={href}
-            data-enquiry-channel={channel}
-            {...(channel === 'whatsapp' ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-            aria-label={channel === 'whatsapp' ? 'Enquire on WhatsApp (opens in a new tab)' : 'Call to enquire'}
-            className={`${ITEM} bg-teal-700 text-white`}
-          >
-            {channel === 'whatsapp' ? (
-              <MessageCircle className="h-5 w-5" aria-hidden="true" />
-            ) : (
-              <Phone className="h-5 w-5" aria-hidden="true" />
-            )}
-            <span>{channel === 'whatsapp' ? 'WhatsApp' : 'Call'}</span>
-          </a>
-        </li>
+      <ul className="mx-auto flex max-w-xl items-stretch gap-1 px-2 pt-1.5 pb-[calc(0.35rem+env(safe-area-inset-bottom))]">
+        {TABS.map((tab) => {
+          const Icon = tab.icon;
+          const isActive = tab.active?.(pathname) ?? false;
+
+          if (tab.action === 'enquire') {
+            return (
+              <li key={tab.key} className="flex flex-1">
+                <a
+                  href={href}
+                  data-enquiry-channel={channel}
+                  {...(channel === 'whatsapp' ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+                  aria-label={channel === 'whatsapp' ? 'Enquire on WhatsApp (opens in a new tab)' : 'Call to enquire'}
+                  className={cn(ITEM, 'text-orange-700')}
+                >
+                  <span className="flex h-8 w-12 items-center justify-center rounded-full bg-orange-700 text-white shadow-[0_6px_14px_rgba(194,82,10,.3)] transition-transform group-active:scale-95">
+                    {channel === 'whatsapp' ? <MessageCircle className="h-[18px] w-[18px]" aria-hidden="true" /> : <Phone className="h-[18px] w-[18px]" aria-hidden="true" />}
+                  </span>
+                  <span>{tab.label}</span>
+                </a>
+              </li>
+            );
+          }
+
+          if (tab.action === 'more') {
+            return (
+              <li key={tab.key} className="flex flex-1">
+                <button type="button" onClick={openMenu} aria-label="Open all navigation and menu items" className={cn(ITEM, isActive ? 'text-orange-700' : 'text-navy-800')}>
+                  <span className={cn('flex h-8 w-12 items-center justify-center rounded-full transition-colors', isActive ? 'bg-orange-50' : 'group-active:bg-paper-100')}>
+                    <Icon className="h-[21px] w-[21px]" aria-hidden="true" />
+                  </span>
+                  <span>{tab.label}</span>
+                </button>
+              </li>
+            );
+          }
+
+          return (
+            <li key={tab.key} className="flex flex-1">
+              <Link href={tab.href!} aria-current={isActive ? 'page' : undefined} className={cn(ITEM, isActive ? 'text-orange-700' : 'text-navy-800')}>
+                <span className={cn('flex h-8 w-12 items-center justify-center rounded-full transition-colors', isActive ? 'bg-orange-50' : 'group-active:bg-paper-100')}>
+                  <Icon className="h-[21px] w-[21px]" aria-hidden="true" />
+                </span>
+                <span className="relative">
+                  {tab.label}
+                  {isActive ? <span className="absolute -bottom-1.5 left-1/2 h-1 w-1 -translate-x-1/2 rounded-full bg-orange-600" aria-hidden="true" /> : null}
+                </span>
+              </Link>
+            </li>
+          );
+        })}
       </ul>
     </nav>
   );

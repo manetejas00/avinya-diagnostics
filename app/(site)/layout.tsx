@@ -16,7 +16,7 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
         Skip to content
       </a>
       <SiteHeader tests={tests} />
-      <main id="main" tabIndex={-1} className="pb-[calc(3.4rem+env(safe-area-inset-bottom))] md:pb-0">
+      <main id="main" tabIndex={-1} className="pb-[calc(4.75rem+env(safe-area-inset-bottom))] md:pb-0">
         {children}
       </main>
       <SiteFooter />

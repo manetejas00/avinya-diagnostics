@@ -24,6 +24,15 @@ RewriteEngine On
   <FilesMatch "\.(js|css|woff2?|png|jpg|jpeg|webp|avif|svg|ico)$">
     Header always set Cache-Control "public, max-age=31536000, immutable"
   </FilesMatch>
+  # Service worker must always revalidate and control the root scope
+  <FilesMatch "^sw\.js$">
+    Header always set Cache-Control "no-cache, must-revalidate"
+    Header always set Service-Worker-Allowed "/"
+  </FilesMatch>
+</IfModule>
+
+<IfModule mod_mime.c>
+  AddType application/manifest+json .webmanifest
 </IfModule>
 
 # Force HTTPS

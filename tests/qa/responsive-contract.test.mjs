@@ -38,11 +38,32 @@ test('primary and mobile navigation match the master brief §10 labels', () => {
   assert.match(header, /aria-expanded=\{open\}/);
 });
 
-test('mobile quick actions and enquiry CTA stay honest and touch-friendly', () => {
-  assert.match(bar, /min-h-\[48px\]/);
+test('mobile app bottom navigation has the required five destinations and honest enquiry CTA', () => {
+  assert.match(bar, /min-h-\[52px\]/);
+  for (const label of ['Home', 'Tests', 'Packages', 'Enquire', 'More']) {
+    assert.match(bar, new RegExp(`label: '${label}'`), `bottom nav missing ${label}`);
+  }
+  assert.match(bar, /avinya-diag:open-nav/);
   assert.match(bar, /channel === 'whatsapp' \? 'Enquire on WhatsApp \(opens in a new tab\)' : 'Call to enquire'/);
   assert.match(button, /channel === 'whatsapp' \? 'Enquire on WhatsApp' : 'Call to enquire'/);
   assert.match(button, /data-enquiry-channel=\{channel\}/);
+});
+
+test('mobile navigation drawer is portaled outside the blurred sticky header', () => {
+  const header = read('components/site/SiteHeader.tsx');
+  assert.match(header, /avinya-diag:open-nav/);
+  // The drawer must be a sibling after </header>, not a fixed descendant of a
+  // backdrop-filter ancestor (which collapses fixed inset-0 to the header box).
+  assert.match(header, /<\/header>\s*\{\s*open \?/s);
+});
+
+test('PWA manifest and service worker are published and registered', () => {
+  const manifest = JSON.parse(read('public/manifest.webmanifest'));
+  assert.equal(manifest.display, 'standalone');
+  assert.ok(manifest.icons.some((i) => i.sizes === '192x192'));
+  assert.ok(manifest.icons.some((i) => i.sizes === '512x512' && i.purpose?.includes('maskable')));
+  assert.match(read('public/sw.js'), /CACHE_VERSION/);
+  assert.match(read('components/common/PWARegister.tsx'), /serviceWorker\.register\('\/sw\.js'\)/);
 });
 
 test('public stylesheet keeps visible focus indicators, reduced-motion support and no horizontal overflow', () => {

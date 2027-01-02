@@ -52,6 +52,12 @@ export function SiteHeader({ tests }: { tests: SearchIndexEntry[] }) {
   }, [open]);
 
   React.useEffect(() => {
+    const openFromBottomNav = () => setOpen(true);
+    window.addEventListener('avinya-diag:open-nav', openFromBottomNav);
+    return () => window.removeEventListener('avinya-diag:open-nav', openFromBottomNav);
+  }, []);
+
+  React.useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
       if (event.key === 'Escape') {
         setDropdown(null);
@@ -77,11 +83,12 @@ export function SiteHeader({ tests }: { tests: SearchIndexEntry[] }) {
   }, [pathname]);
 
   return (
+    <>
     <header ref={headerRef} className="sticky top-0 z-40 w-full border-b border-line bg-white/95 backdrop-blur-md">
-      <div className="container-site flex h-16 items-center justify-between gap-3">
-        <Link href="/" className="flex min-w-0 shrink-0 items-center gap-2.5" aria-label={`${SITE.name} home`}>
+      <div className="container-site flex h-14 items-center justify-between gap-2 md:h-16 md:gap-3">
+        <Link href="/" className="flex min-w-0 shrink-0 items-center gap-2 md:gap-2.5" aria-label={`${SITE.name} home`}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={SITE.logo} alt="" width={40} height={40} className="h-10 w-10 shrink-0 rounded-full object-contain" />
+          <img src={SITE.logo} alt="" width={40} height={40} className="h-9 w-9 shrink-0 rounded-full object-contain md:h-10 md:w-10" />
           <span className="leading-tight">
             <span className="block text-[1.02rem] font-extrabold tracking-[-0.01em] text-navy-900">Avinya</span>
             <span className="block text-[0.6rem] font-bold tracking-[0.2em] text-green-700">DIAGNOSTICS</span>
@@ -184,9 +191,10 @@ export function SiteHeader({ tests }: { tests: SearchIndexEntry[] }) {
           </button>
         </div>
       </div>
+    </header>
 
       {open ? (
-        <div id="mobile-nav" className="fixed inset-0 z-50 flex flex-col bg-white xl:hidden" role="dialog" aria-modal="true" aria-label="Site navigation">
+        <div id="mobile-nav" className="fixed inset-0 z-[70] flex flex-col bg-white xl:hidden" role="dialog" aria-modal="true" aria-label="Site navigation">
           <div className="flex items-center justify-between border-b border-line px-5 py-4">
             <Link href="/" onClick={() => setOpen(false)} className="flex items-center gap-2.5">
               {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -236,6 +244,6 @@ export function SiteHeader({ tests }: { tests: SearchIndexEntry[] }) {
           </div>
         </div>
       ) : null}
-    </header>
+    </>
   );
 }

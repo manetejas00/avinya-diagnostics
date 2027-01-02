@@ -23,6 +23,14 @@
 - Diagnostics `app/globals.css` now maps `--color-teal-*` aliases to the shared orange palette and uses the same warm neutrals, while preserving the approved Diagnostics logo and green wordmark.
 - Both headers now share breakpoints: desktop nav at `xl` (≥1280px), hamburger below `xl`, phone CTA `2xl`, primary WhatsApp/Enquiry CTA `sm`, bottom mobile action bar `md:hidden`; active-link state, accessible dropdown toggles, Escape handling and body scroll lock.
 
+### 1.1a Mobile app-like experience and PWA
+- Both sites use a fixed five-tab bottom bar below `md`, with 52px touch targets, active pill/dot indicators and safe-area padding:
+  - NGO: Home · Projects (`/services`) · Camps · Donate · More (opens the Radix navigation drawer).
+  - Diagnostics: Home · Tests · Packages (`/health-packages`) · Enquire (dynamic WhatsApp) · More (opens the full-screen drawer).
+- Diagnostics mobile drawer is rendered as a sibling of the sticky blurred header; rendering it inside `header` made `position: fixed` resolve against the `backdrop-filter` containing block and collapsed the drawer to the 64px header (the reported "mobile nav not visible" defect).
+- Compact mobile header (`h-14`, 36px logo; `md:h-16`, 40px logo), main content bottom padding `calc(4.75rem + safe-area)`, no horizontal overflow verified at 320/360/390/393/430 px.
+- Installable PWAs: `manifest.webmanifest`/`site.webmanifest` (192/512 + maskable icons), `sw.js` (network-first navigations, stale-while-revalidate static, never intercepts `/api/`), `PWARegister.tsx`, and `.htaccess` rules serving `.webmanifest` and no-cache `sw.js` with `Service-Worker-Allowed: /`.
+
 ### 1.2 Public forms and WhatsApp redirection
 - NGO retains **only** the donation form (`/donate` + donation modal) and the Google-Forms-backed camp preregistration sync. The membership Google Form URL is configured through `NEXT_PUBLIC_MEMBERSHIP_GOOGLE_FORM_URL` (validated `docs.google.com/forms` URL); while unset it falls back to a prefilled WhatsApp enquiry rather than an invented link.
 - All other public NGO `form_type` submissions and retired booking endpoints return `410 Gone` with a WhatsApp URL (`api/submit-form.php`, `server.mjs`, `.htaccess`).
