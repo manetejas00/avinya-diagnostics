@@ -10,13 +10,14 @@ export function PWARegister() {
   useEffect(() => {
     if (process.env.NODE_ENV !== 'production') return;
     if (typeof window === 'undefined' || !('serviceWorker' in navigator)) return;
-    const onLoad = () => {
+    const register = () => {
       navigator.serviceWorker.register('/sw.js').catch(() => {
         /* PWA offline support is progressive enhancement. */
       });
     };
-    window.addEventListener('load', onLoad);
-    return () => window.removeEventListener('load', onLoad);
+    if (document.readyState === 'complete') register();
+    else window.addEventListener('load', register);
+    return () => window.removeEventListener('load', register);
   }, []);
 
   return null;
