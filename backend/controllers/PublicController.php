@@ -4,6 +4,22 @@ declare(strict_types=1);
 
 class PublicController
 {
+    /**
+     * Public forms, cart checkouts and tracking were retired in favour of
+     * dynamic WhatsApp enquiry links (no prices in outgoing messages).
+     */
+    public function retiredEnquiry(array $params = []): void
+    {
+        http_response_code(410);
+        header('Content-Type: application/json; charset=utf-8');
+        echo json_encode([
+            'status' => 'error',
+            'code' => 'RETIRED_PUBLIC_ENQUIRY',
+            'message' => 'Public forms, bookings, payments and tracking have been replaced by WhatsApp enquiries.',
+            'whatsappUrl' => 'https://wa.me/917447441116?text=' . rawurlencode('Hello Avinya Diagnostics, I would like to enquire about a diagnostic test or service.'),
+        ]);
+    }
+
     public function health(array $params = []): void
     {
         Database::fetchOne('SELECT 1 AS ok');

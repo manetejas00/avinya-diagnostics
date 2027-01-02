@@ -22,7 +22,9 @@ class Database
         );
 
         try {
-            $pdo = new PDO($dsn, $db['user'], $db['pass'], [
+            $sharedEnabled = strtolower((string) (getenv('SHARED_DB_ENABLED') ?: ($_ENV['SHARED_DB_ENABLED'] ?? ''))) === 'true';
+            $pdoClass = $sharedEnabled && class_exists('PrefixedPDO') ? 'PrefixedPDO' : 'PDO';
+            $pdo = new $pdoClass($dsn, $db['user'], $db['pass'], [
                 PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
                 PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
                 PDO::ATTR_EMULATE_PREPARES => false,

@@ -12,7 +12,7 @@ const { outputText } = ts.transpileModule(source, {
 const mod = { exports: {} };
 const requireStub = (id) => {
   if (id === '@/content/site') {
-    return { SITE: { phoneTel: 'tel:+917447441116', siteUrl: 'https://diagnostics.example' } };
+    return { SITE: { phoneDigits: '7447441116', phoneTel: 'tel:+917447441116', siteUrl: 'https://diagnostics.example' } };
   }
   throw new Error(`Unexpected import: ${id}`);
 };

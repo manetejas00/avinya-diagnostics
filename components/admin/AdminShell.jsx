@@ -78,6 +78,14 @@ function buildGroups(hasPermission) {
         { to: '/admin/seeders', label: 'Seeders', icon: Database, role: 'super_admin' },
       ],
     },
+    {
+      title: 'Avinya Care Foundation (separate domain)',
+      items: [
+        { to: 'https://avinyacarefoundation.org/admin', label: 'NGO admin overview', icon: ShieldCheck, external: true, permission: 'dashboard.view' },
+        { to: 'https://avinyacarefoundation.org/admin/submissions', label: 'Donations & submissions', icon: ClipboardList, external: true, permission: 'dashboard.view' },
+        { to: 'https://avinyacarefoundation.org/admin/camps', label: 'Health camps', icon: CalendarDays, external: true, permission: 'dashboard.view' },
+      ],
+    },
   ];
 }
 
@@ -180,11 +188,17 @@ export default function AdminShell({ children }) {
           {groups.map((group) => (
             <div key={group.title}>
               <div className="sidebar-section-title">{group.title}</div>
-              {group.items.map(({ to, label, icon: Icon, end }) => (
-                <NavLink key={to} to={to} end={end} className="sidebar-link">
-                  <Icon size={16} /> {label}
-                </NavLink>
-              ))}
+              {group.items.map(({ to, label, icon: Icon, end, external }) =>
+                external ? (
+                  <a key={to} href={to} target="_blank" rel="noopener noreferrer" className="sidebar-link">
+                    <Icon size={16} /> {label}
+                  </a>
+                ) : (
+                  <NavLink key={to} to={to} end={end} className="sidebar-link">
+                    <Icon size={16} /> {label}
+                  </NavLink>
+                ),
+              )}
             </div>
           ))}
         </nav>

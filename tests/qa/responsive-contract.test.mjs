@@ -56,3 +56,16 @@ test('removed public URLs redirect permanently and admin auth is untouched', () 
   const adminLayout = read('app/admin/layout.jsx');
   assert.match(adminLayout, /RequireAuth roles=\{STAFF_ROLES\}/);
 });
+
+test('Hostinger static-export rewrite rules keep public /tests and /services routes reachable', () => {
+  // Regression: a source-folder deny rule previously blocked /tests/<slug> with 403,
+  // breaking Next.js 16 router HEAD prefetches (1440rgql-*.js).
+  const denyDirs = htaccess.match(/RewriteRule \^\(\?:[^)]+\)\(\?:\/\|\$\) - \[F,L,NC\]/)?.[0] ?? '';
+  assert.ok(denyDirs, 'source-folder deny rule missing');
+  assert.doesNotMatch(denyDirs, /\|tests\|/);
+  assert.doesNotMatch(denyDirs, /\|services\|/);
+  assert.match(htaccess, /DirectorySlash Off/);
+  assert.match(htaccess, /RewriteCond %\{REQUEST_FILENAME\} !-f\s*\r?\nRewriteCond %\{DOCUMENT_ROOT\}\/\$1\.html -f\s*\r?\nRewriteRule \^\(\.\+\?\)\/\?\$ \$1\.html \[END\]/);
+  // Guarded 404 fallback: existing static files and ErrorDocument subrequests must not 404.
+  assert.match(htaccess, /RewriteCond %\{ENV:REDIRECT_STATUS\} \^\$\s*\r?\nRewriteCond %\{REQUEST_FILENAME\} !-f\s*\r?\nRewriteCond %\{REQUEST_FILENAME\} !-d\s*\r?\nRewriteRule \^ - \[R=404,L\]/);
+});

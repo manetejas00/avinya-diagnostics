@@ -8,8 +8,11 @@ import { SITE } from '@/content/site';
  * builder never includes prices, discounts or payment amounts.
  */
 export const WHATSAPP_NUMBER: string | null = (() => {
-  const raw = (process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || '').replace(/\D/g, '');
-  return raw.length >= 10 ? raw : null;
+  const configured = (process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || '').replace(/\D/g, '');
+  const digits = configured.length >= 10 ? configured : SITE.phoneDigits;
+  // wa.me requires country code; default 10-digit Indian numbers to +91.
+  const raw = digits.length === 10 ? `91${digits}` : digits;
+  return raw.length >= 11 ? raw : null;
 })();
 
 export interface EnquiryItem {

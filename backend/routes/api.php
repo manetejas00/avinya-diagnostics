@@ -29,9 +29,10 @@ $router->get('/public/packages/{id}', [PublicController::class, 'package']);
 $router->get('/public/faqs', [PublicController::class, 'faqs']);
 $router->get('/public/time-slots', [PublicController::class, 'timeSlots']);
 $router->get('/public/meta', [PublicController::class, 'meta']);
-$router->post('/public/contact', [PublicController::class, 'contact']);
-$router->post('/public/cart/validate', [PublicController::class, 'cartValidate']);
-$router->get('/public/track/{ref}', [PublicController::class, 'track']);
+// Retired public forms, cart validation and tracking -> WhatsApp redirection guidance (410 Gone)
+$router->post('/public/contact', [PublicController::class, 'retiredEnquiry']);
+$router->post('/public/cart/validate', [PublicController::class, 'retiredEnquiry']);
+$router->get('/public/track/{ref}', [PublicController::class, 'retiredEnquiry']);
 
 $router->post('/auth/register', [AuthController::class, 'register']);
 $router->post('/auth/login', [AuthController::class, 'login']);
@@ -39,6 +40,7 @@ $router->post('/auth/bootstrap-super-admin', [AuthController::class, 'bootstrapS
 $router->post('/auth/logout', [AuthController::class, 'logout']);
 $router->get('/auth/me', [AuthController::class, 'me']);
 $router->post('/auth/change-password', [AuthController::class, 'changePassword']);
+$router->post('/v1/shared-admin/handoff', [AuthController::class, 'sharedHandoff']);
 
 // ---------------------------------------------------------------------------
 // Patient area (role: patient, ownership enforced)

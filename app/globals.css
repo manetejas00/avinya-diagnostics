@@ -22,10 +22,13 @@
   --color-blue-100: #e8f0fb;
   --color-blue-50: #f3f8ff;
 
-  --color-teal-700: #0e7c86;
-  --color-teal-600: #12929e;
-  --color-teal-100: #dff4f6;
-  --color-teal-50: #f0fafb;
+  /* Shared Avinya accent tokens — aligned with the NGO primary design reference.
+     The teal-* aliases are retained so existing components inherit the unified
+     orange/navy/green palette without a scattered hex rewrite. */
+  --color-teal-700: #c2520a;
+  --color-teal-600: #d95d06;
+  --color-teal-100: #ffe9d6;
+  --color-teal-50: #fff4ea;
 
   --color-orange-800: #983b09;
   --color-orange-700: #c2520a;
@@ -40,15 +43,15 @@
   --color-green-100: #e8f5ee;
   --color-green-50: #f2faf6;
 
-  /* Cool clinical neutrals */
-  --color-paper-50: #f7fafd;
-  --color-paper-100: #eef3f9;
-  --color-paper-200: #e2e9f1;
-  --color-paper-300: #d3dce7;
+  /* Warm clinical neutrals — shared with the NGO design reference */
+  --color-paper-50: #fbf9f6;
+  --color-paper-100: #f4efe9;
+  --color-paper-200: #e8dfd5;
+  --color-paper-300: #d9cbc0;
 
   --color-ink: #111c36;
   --color-muted: #5c6678;
-  --color-line: #dfe6ee;
+  --color-line: #e8dfd5;
 
   --radius-card: 0.75rem;
 

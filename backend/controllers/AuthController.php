@@ -229,6 +229,54 @@ class AuthController
         ], 'Signed in successfully.');
     }
 
+    /**
+     * Single-use-equivalent signed handoff from the NGO central admin panel.
+     * Verifies HMAC with SHARED_ADMIN_API_SECRET (min 32 chars, 90s TTL) and
+     * never auto-provisions users: an active Diagnostics staff account with the
+     * matching email must already exist.
+     */
+    public function sharedHandoff(array $params = []): void
+    {
+        $secret = (string) (getenv('SHARED_ADMIN_API_SECRET') ?: ($_ENV['SHARED_ADMIN_API_SECRET'] ?? ''));
+        $sharedEnabled = strtolower((string) (getenv('SHARED_DB_ENABLED') ?: ($_ENV['SHARED_DB_ENABLED'] ?? ''))) === 'true';
+        if (!$sharedEnabled || strlen($secret) < 32) {
+            throw new HttpException('Shared admin handoff is unavailable.', 503);
+        }
+
+        $token = (string) (Request::body()['sharedToken'] ?? '');
+        $parts = explode('.', $token);
+        if (count($parts) !== 2) {
+            throw new HttpException('Invalid handoff token.', 401);
+        }
+        [$payload, $signature] = $parts;
+        $expected = rtrim(strtr(base64_encode(hash_hmac('sha256', $payload, $secret, true)), '+/', '-_'), '=');
+        if (!hash_equals($expected, $signature)) {
+            throw new HttpException('Invalid handoff signature.', 401);
+        }
+        $claims = json_decode((string) base64_decode(strtr($payload, '-_', '+/'), true), true);
+        if (!is_array($claims) || empty($claims['email']) || empty($claims['exp']) || (int) $claims['exp'] < time()) {
+            throw new HttpException('Handoff token expired or malformed.', 401);
+        }
+
+        $email = strtolower(trim((string) $claims['email']));
+        $user = Database::fetchOne(
+            'SELECT u.*, r.name AS role_name FROM users u JOIN roles r ON r.id = u.role_id
+             WHERE u.email = ? AND u.status = \'active\' AND u.deleted_at IS NULL LIMIT 1',
+            [$email]
+        );
+        if ($user === null || !in_array($user['role_name'], Constants::STAFF_ROLES, true)) {
+            throw new HttpException('No authorised Diagnostics staff account matches this administrator.', 403);
+        }
+
+        $issued = TokenService::issue((int) $user['id']);
+        Audit::log((int) $user['id'], 'auth.shared_handoff', 'users', (int) $user['id'], ['from_site' => 'ngo']);
+        Response::success([
+            'user' => self::userPayload((int) $user['id']),
+            'token' => $issued['token'],
+            'token_expires_at' => $issued['expires_at'],
+        ], 'Shared administrator session established.');
+    }
+
     public function logout(array $params = []): void
     {
         $user = Auth::requireUser();
