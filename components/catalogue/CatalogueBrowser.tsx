@@ -437,6 +437,47 @@ export function CatalogueBrowser({ tests, categories, turnarounds, homeCollectio
           ) : null}
         </>
       )}
+
+      {selectedTests.length > 0 ? (
+        <div
+          className="sticky bottom-[calc(4.75rem_+_env(safe-area-inset-bottom))] z-30 mt-6 md:bottom-6 print:hidden"
+          role="region"
+          aria-label="Selected tests quick enquiry bar"
+        >
+          <div className="flex items-center gap-2 rounded-[16px] border border-orange-200 bg-white/95 p-2 shadow-[0_18px_44px_-14px_rgba(11,28,63,0.45)] backdrop-blur-md sm:gap-3 sm:p-2.5 sm:pl-4">
+            <div className="min-w-0 flex-1" aria-hidden="true">
+              <p className="text-[0.8rem] font-extrabold leading-tight text-navy-900">
+                {selectedTests.length} {selectedTests.length === 1 ? labels.test : labels.tests} {labels.selected}
+              </p>
+              <p
+                className="mt-0.5 truncate text-[0.74rem] font-semibold text-muted"
+                title={selectedTests.map((test) => test.name).join(', ')}
+              >
+                {selectedTests.map((test) => test.name).join(', ')}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setSelected({})}
+              className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-[12px] border border-line bg-white text-navy-900 transition-colors hover:bg-paper-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-2"
+              aria-label={labels.clearSelection}
+              title={labels.clearSelection}
+            >
+              <X className="h-[18px] w-[18px]" aria-hidden="true" />
+            </button>
+            <EnquiryButton
+              context={{
+                kind: 'tests',
+                items: selectedTests.map((test) => ({ name: test.name, category: test.category_name })),
+                category: 'Multiple diagnostic tests',
+              }}
+              label={`${labels.enquire} (${selectedTests.length})`}
+              size="md"
+              className="shrink-0 whitespace-nowrap px-3.5 sm:px-5"
+            />
+          </div>
+        </div>
+      ) : null}
     </div>
   );
 }
