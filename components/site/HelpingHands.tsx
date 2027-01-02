@@ -11,13 +11,14 @@ export function HelpingHands() {
         <p className="mt-3 max-w-[62ch] text-[0.96rem] leading-relaxed text-muted">
           We appreciate organisations that support community health and welfare initiatives.
         </p>
-        <div className="mt-6 inline-flex items-center gap-4 rounded-[14px] border border-line bg-white p-4 shadow-soft">
+        <div className="mt-6 flex w-full max-w-[24rem] flex-col gap-4 rounded-[14px] border border-line bg-white p-5 shadow-soft sm:w-fit sm:max-w-none sm:flex-row sm:items-center sm:gap-6">
           <Image
             src="/images/partners/yk-trust-logo.png"
             alt="Y K Trust logo"
-            width={96}
-            height={96}
-            className="h-20 w-20 object-contain"
+            width={1205}
+            height={139}
+            sizes="(max-width: 640px) 260px, 280px"
+            className="h-auto w-full max-w-[17.5rem] object-contain"
           />
           <div>
             <p className="text-[1rem] font-extrabold text-navy-900">Y K Trust</p>

@@ -48,9 +48,25 @@ test('WhatsApp enquiries use the standard editable template without prices', asy
   assert.match(catalogue, /labels\.selectForEnquiry/);
   assert.match(catalogue, /kind: 'tests'/);
   assert.match(catalogue, /labels\.enquire/);
+  assert.match(catalogue, /bottom-\[calc\(5\.5rem_.*safe-area-inset-bottom/);
 
   const packageDetail = await read('app/(site)/health-packages/[slug]/page.tsx');
   assert.match(packageDetail, /includedTests: pkg\.tests/);
+});
+
+test('mobile glass navigation and Helping Hands preserve legibility', async () => {
+  const nav = await read('components/site/MobileActionBar.tsx');
+  const css = await read('app/globals.css');
+  const hands = await read('components/site/HelpingHands.tsx');
+  const home = await read('app/(site)/page.tsx');
+  assert.match(nav, /mobile-glass-nav/);
+  assert.match(nav, /backdrop-blur-\[20px\] backdrop-saturate-150/);
+  assert.match(nav, /safe-area-inset-bottom/);
+  assert.match(css, /prefers-reduced-transparency: reduce/);
+  assert.match(css, /prefers-contrast: more/);
+  assert.match(home, /<HelpingHands \/>/);
+  assert.match(hands, /yk-trust-logo\.png/);
+  assert.match(hands, /width=\{1205\}/);
 });
 
 test('medical disclaimer is published verbatim on cancer screening content', async () => {

@@ -44,9 +44,9 @@ export function MobileActionBar() {
   return (
     <nav
       aria-label="Primary mobile navigation"
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-white/97 shadow-[0_-6px_24px_rgba(11,28,63,0.08)] backdrop-blur-md md:hidden print:hidden"
+      className="mobile-glass-nav fixed inset-x-3 bottom-[calc(0.5rem+env(safe-area-inset-bottom))] z-40 mx-auto max-w-xl overflow-hidden rounded-[22px] border backdrop-blur-[20px] backdrop-saturate-150 contrast-more:backdrop-filter-none forced-colors:backdrop-filter-none [@media(prefers-reduced-transparency:reduce)]:backdrop-filter-none md:hidden print:hidden"
     >
-      <ul className="mx-auto flex max-w-xl items-stretch gap-1 px-2 pt-1.5 pb-[calc(0.35rem+env(safe-area-inset-bottom))]">
+      <ul className="flex items-stretch gap-1 px-2 py-1.5">
         {TABS.map((tab) => {
           const Icon = tab.icon;
           const isActive = tab.active?.(pathname) ?? false;

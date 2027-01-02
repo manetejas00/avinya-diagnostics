@@ -119,6 +119,28 @@
 }
 
 @layer components {
+  .mobile-glass-nav {
+    background: #ffffff;
+    border-color: var(--color-line);
+    box-shadow: 0 12px 36px rgba(11, 28, 63, 0.18), 0 1px 3px rgba(11, 28, 63, 0.08);
+  }
+
+  @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .mobile-glass-nav {
+      background: rgba(255, 255, 255, 0.76);
+      border-color: rgba(255, 255, 255, 0.88);
+      box-shadow: 0 12px 36px rgba(11, 28, 63, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    }
+  }
+
+  @media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {
+    .mobile-glass-nav {
+      background: Canvas;
+      color: CanvasText;
+      border-color: currentColor;
+    }
+  }
+
   .container-site {
     width: 100%;
     max-width: 76rem;

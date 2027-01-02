@@ -440,7 +440,7 @@ export function CatalogueBrowser({ tests, categories, turnarounds, homeCollectio
 
       {selectedTests.length > 0 ? (
         <div
-          className="sticky bottom-[calc(4.75rem_+_env(safe-area-inset-bottom))] z-30 mt-6 md:bottom-6 print:hidden"
+          className="sticky bottom-[calc(5.5rem_+_env(safe-area-inset-bottom))] z-30 mt-6 md:bottom-6 print:hidden"
           role="region"
           aria-label="Selected tests quick enquiry bar"
         >
