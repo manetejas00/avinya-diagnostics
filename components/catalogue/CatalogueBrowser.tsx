@@ -2,8 +2,8 @@
 
 import * as React from 'react';
 import Link from 'next/link';
-import { useSearchParams } from 'next/navigation';
-import { ArrowRight, Filter, Search, X } from 'lucide-react';
+import { useRouter, useSearchParams } from 'next/navigation';
+import { ArrowRight, CornerDownLeft, Filter, Search, X } from 'lucide-react';
 import type { SearchIndexEntry } from '@/lib/catalogue';
 import { formatRupees, formatTurnaround } from '@/lib/catalogue';
 import { searchTests } from '@/lib/fuzzy';
@@ -27,6 +27,7 @@ type SortKey = 'relevance' | 'name' | 'price_asc' | 'price_desc';
 
 export function CatalogueBrowser({ tests, categories, turnarounds, homeCollection, pageSize = 12 }: CatalogueBrowserProps) {
   const searchParams = useSearchParams();
+  const router = useRouter();
   const initialQuery = searchParams.get('q') || '';
   const initialCategory = searchParams.get('cat') || '';
 
@@ -35,6 +36,36 @@ export function CatalogueBrowser({ tests, categories, turnarounds, homeCollectio
   const [sort, setSort] = React.useState<SortKey>('relevance');
   const [visible, setVisible] = React.useState(pageSize);
   const [selected, setSelected] = React.useState<Record<number, SearchIndexEntry>>({});
+  const [suggestOpen, setSuggestOpen] = React.useState(false);
+  const [activeSuggestion, setActiveSuggestion] = React.useState(-1);
+  const searchWrapRef = React.useRef<HTMLDivElement>(null);
+  const suggestListId = 'catalogue-search-listbox';
+
+  // Autocomplete suggestions reuse the same typo-tolerant fuzzy engine as hero search.
+  const suggestions = React.useMemo(
+    () => (query.trim().length > 0 ? searchTests(query, tests, 8) : []),
+    [query, tests],
+  );
+  const showSuggestions = suggestOpen && query.trim().length > 0 && suggestions.length > 0;
+
+  const goToTest = React.useCallback(
+    (slug: string) => {
+      setSuggestOpen(false);
+      setActiveSuggestion(-1);
+      router.push(`/tests/${slug}`);
+    },
+    [router],
+  );
+
+  React.useEffect(() => {
+    function onPointerDown(event: PointerEvent) {
+      if (searchWrapRef.current && !searchWrapRef.current.contains(event.target as Node)) {
+        setSuggestOpen(false);
+      }
+    }
+    document.addEventListener('pointerdown', onPointerDown);
+    return () => document.removeEventListener('pointerdown', onPointerDown);
+  }, []);
 
   React.useEffect(() => {
     setQuery(searchParams.get('q') || '');
@@ -82,28 +113,96 @@ export function CatalogueBrowser({ tests, categories, turnarounds, homeCollectio
     <div>
       <div className="rounded-[14px] border border-line bg-white p-4 shadow-soft md:p-6">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
-          <div className="relative flex-1">
+          <div className="relative flex-1" ref={searchWrapRef}>
             <label htmlFor="catalogue-search" className="sr-only">
               Search diagnostic tests
             </label>
-            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" aria-hidden="true" />
+            <Search className="pointer-events-none absolute left-3.5 top-1/2 z-10 h-4 w-4 -translate-y-1/2 text-muted" aria-hidden="true" />
             <input
               id="catalogue-search"
               type="search"
+              role="combobox"
+              aria-autocomplete="list"
+              aria-expanded={showSuggestions}
+              aria-controls={suggestListId}
+              aria-activedescendant={activeSuggestion >= 0 ? `${suggestListId}-opt-${activeSuggestion}` : undefined}
+              autoComplete="off"
               value={query}
-              onChange={(event) => setQuery(event.target.value)}
+              onChange={(event) => {
+                setQuery(event.target.value);
+                setSuggestOpen(true);
+                setActiveSuggestion(-1);
+              }}
+              onFocus={() => setSuggestOpen(true)}
+              onKeyDown={(event) => {
+                if (event.key === 'ArrowDown' && suggestions.length) {
+                  event.preventDefault();
+                  setSuggestOpen(true);
+                  setActiveSuggestion((i) => (i + 1) % suggestions.length);
+                } else if (event.key === 'ArrowUp' && suggestions.length) {
+                  event.preventDefault();
+                  setActiveSuggestion((i) => (i - 1 + suggestions.length) % suggestions.length);
+                } else if (event.key === 'Enter' && activeSuggestion >= 0 && suggestions[activeSuggestion]) {
+                  event.preventDefault();
+                  goToTest(suggestions[activeSuggestion].entry.slug);
+                } else if (event.key === 'Escape') {
+                  setSuggestOpen(false);
+                  setActiveSuggestion(-1);
+                }
+              }}
               placeholder="Search by test name, code or abbreviation — CBC, TSH, Vitamin D, PSA…"
               className="field-input h-12 pl-10 pr-10"
             />
             {query ? (
               <button
                 type="button"
-                onClick={() => setQuery('')}
-                className="absolute right-3 top-1/2 inline-flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full text-muted hover:bg-paper-100 hover:text-navy-900"
+                onClick={() => {
+                  setQuery('');
+                  setActiveSuggestion(-1);
+                  setSuggestOpen(false);
+                  document.getElementById('catalogue-search')?.focus();
+                }}
+                className="absolute right-3 top-1/2 z-10 inline-flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full text-muted hover:bg-paper-100 hover:text-navy-900"
                 aria-label="Clear search"
               >
                 <X className="h-4 w-4" aria-hidden="true" />
               </button>
+            ) : null}
+
+            {showSuggestions ? (
+              <div
+                id={suggestListId}
+                role="listbox"
+                aria-label="Test search suggestions"
+                className="absolute inset-x-0 top-[calc(100%+6px)] z-40 max-h-[22rem] overflow-y-auto rounded-[14px] border border-line bg-white p-1.5 shadow-lift"
+              >
+                {suggestions.map(({ entry }, index) => (
+                  <button
+                    type="button"
+                    key={entry.id}
+                    id={`${suggestListId}-opt-${index}`}
+                    role="option"
+                    aria-selected={index === activeSuggestion}
+                    onMouseEnter={() => setActiveSuggestion(index)}
+                    onClick={() => goToTest(entry.slug)}
+                    className={`flex w-full items-center justify-between gap-3 rounded-[10px] px-3 py-2.5 text-left transition-colors ${
+                      index === activeSuggestion ? 'bg-orange-50' : 'bg-white hover:bg-paper-50'
+                    }`}
+                  >
+                    <span className="min-w-0">
+                      <span className="block truncate text-[0.9rem] font-bold text-navy-900">{entry.name}</span>
+                      <span className="mt-0.5 block truncate text-[0.76rem] font-medium text-muted">
+                        {[entry.category_name, entry.code].filter(Boolean).join(' · ')}
+                      </span>
+                    </span>
+                    <ArrowRight className="h-4 w-4 shrink-0 text-orange-700" aria-hidden="true" />
+                  </button>
+                ))}
+                <div className="mt-1 flex items-center gap-2 rounded-[10px] border-t border-line px-3 py-2 text-[0.74rem] font-semibold text-muted">
+                  <CornerDownLeft className="h-3.5 w-3.5" aria-hidden="true" />
+                  Press Enter to open highlighted test, or keep typing to filter the list below.
+                </div>
+              </div>
             ) : null}
           </div>
           <div className="flex items-center gap-2">

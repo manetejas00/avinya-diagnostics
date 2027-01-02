@@ -40,7 +40,7 @@ export default function EyeCarePage() {
         <div className="container-site grid gap-8 lg:grid-cols-[1fr_1fr]">
           <div>
             <p className="eyebrow">Available now</p>
-            <h2 className="display-title mt-2 text-[clamp(1.4rem,2.4vw,1.8rem)]">{EYE_CARE.availableTitle}</h2>
+            <h2 className="display-title mt-2 text-[clamp(1.25rem,1.05rem+.9vw,1.5rem)]">{EYE_CARE.availableTitle}</h2>
             <p className="mt-3 text-[0.92rem] text-muted">
               These are the eye care guidance services currently offered through Avinya Diagnostics. Eye procedures and surgery
               are not offered through this website.
@@ -77,7 +77,7 @@ export default function EyeCarePage() {
       <section className="section-space bg-paper-50">
         <div className="container-site">
           <p className="eyebrow">Educational information</p>
-          <h2 className="display-title mt-2 text-[clamp(1.4rem,2.4vw,1.8rem)]">{EYE_CARE.educationTitle}</h2>
+          <h2 className="display-title mt-2 text-[clamp(1.25rem,1.05rem+.9vw,1.5rem)]">{EYE_CARE.educationTitle}</h2>
           <p className="mt-3 max-w-[64ch] text-[0.92rem] leading-relaxed text-muted">
             Educational content only — not a diagnosis or treatment advice. Discuss symptoms with a qualified eye care professional.
           </p>

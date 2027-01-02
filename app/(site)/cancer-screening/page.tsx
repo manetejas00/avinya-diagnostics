@@ -56,7 +56,7 @@ export default function CancerScreeningPage() {
 
       <section className="section-space bg-white">
         <div className="container-site">
-          <h2 className="display-title text-[clamp(1.5rem,2.6vw,2rem)]">Common cancer screening pathways</h2>
+          <h2 className="display-title text-[clamp(1.75rem,1.3rem+1.8vw,2.5rem)]">Common cancer screening pathways</h2>
           <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {CANCER_SCREENING.sections.map((s) => (
               <li key={s.title} className="flex flex-col rounded-[12px] border border-line bg-paper-50 p-5">
@@ -101,7 +101,7 @@ export default function CancerScreeningPage() {
 
       <section className="section-space bg-white">
         <div className="container-site">
-          <h2 className="display-title text-[clamp(1.5rem,2.6vw,2rem)]">{CANCER_SCREENING.markersTitle}</h2>
+          <h2 className="display-title text-[clamp(1.75rem,1.3rem+1.8vw,2.5rem)]">{CANCER_SCREENING.markersTitle}</h2>
           <p className="mt-4 max-w-[70ch] text-[0.98rem] leading-relaxed text-ink">{CANCER_SCREENING.markers}</p>
           <div className="mt-6 flex flex-wrap gap-2.5">
             <EnquiryButton context={{ kind: 'cancerScreening' }} label="Enquire about cancer screening tests" />
@@ -114,7 +114,7 @@ export default function CancerScreeningPage() {
 
       <section className="section-space bg-paper-50">
         <div className="container-site">
-          <h2 className="display-title text-[clamp(1.5rem,2.6vw,2rem)]">{CANCER_SCREENING.stagesTitle}</h2>
+          <h2 className="display-title text-[clamp(1.75rem,1.3rem+1.8vw,2.5rem)]">{CANCER_SCREENING.stagesTitle}</h2>
           <ol className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {CANCER_SCREENING.stages.map((stage, index) => (
               <li key={stage.name} className="rounded-[12px] border border-line bg-white p-5">

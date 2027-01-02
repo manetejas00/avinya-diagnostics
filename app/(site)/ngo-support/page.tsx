@@ -70,7 +70,7 @@ export default function NgoSupportPage() {
       <section className="section-space bg-white">
         <div className="container-site grid gap-8 lg:grid-cols-[1fr_1fr]">
           <div>
-            <h2 className="display-title text-[clamp(1.4rem,2.4vw,1.8rem)]">Healthcare initiatives &amp; patient assistance</h2>
+            <h2 className="display-title text-[clamp(1.25rem,1.05rem+.9vw,1.5rem)]">Healthcare initiatives &amp; patient assistance</h2>
             <ul className="mt-4 space-y-2 text-[0.95rem] leading-relaxed text-ink">
               <li>• Cancer awareness and early-screening initiatives.</li>
               <li>• Community health camps announced with confirmed details.</li>
@@ -104,7 +104,7 @@ export default function NgoSupportPage() {
 
       <section className="section-space bg-paper-50">
         <div className="container-site">
-          <h2 className="display-title text-[clamp(1.4rem,2.4vw,1.8rem)]">Foundation leadership and team</h2>
+          <h2 className="display-title text-[clamp(1.25rem,1.05rem+.9vw,1.5rem)]">Foundation leadership and team</h2>
           <p className="mt-2 text-[0.88rem] text-muted">
             Avinya Care Foundation trustees and advisors — clearly distinct from Avinya Diagnostics doctors or laboratory
             professionals.

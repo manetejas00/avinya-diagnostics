@@ -71,7 +71,7 @@ function Heading({ eyebrow, title, intro, id }: { eyebrow: string; title: string
   return (
     <div className="max-w-2xl">
       <p className="eyebrow">{eyebrow}</p>
-      <h2 id={id} className="display-title mt-2 text-[clamp(1.5rem,2.6vw,2rem)]">
+      <h2 id={id} className="display-title mt-2 text-[clamp(1.75rem,1.3rem+1.8vw,2.5rem)]">
         {title}
       </h2>
       {intro ? <p className="mt-3 text-[0.95rem] leading-relaxed text-muted">{intro}</p> : null}
@@ -107,7 +107,7 @@ export default function HomePage() {
         <div className="container-site grid items-start gap-10 py-10 md:py-14 lg:grid-cols-[1.15fr_0.85fr]">
           <div>
             <p className="eyebrow">{HERO.eyebrow}</p>
-            <h1 id="home-hero-title" className="display-title mt-3 text-[clamp(2rem,4.4vw,3.1rem)]">
+            <h1 id="home-hero-title" className="display-title mt-3 text-[clamp(2.25rem,1.35rem+3.8vw,4rem)]">
               {HERO.titleLines[0]}
               <br />
               <span className="text-teal-700">{HERO.titleLines[1]}</span>
@@ -191,7 +191,7 @@ export default function HomePage() {
         {/* Affordable cancer marker initiative (gated on verified pricing) */}
         <div className="mt-6 rounded-[14px] border border-teal-200 bg-teal-50 p-6">
           <p className="eyebrow">{CANCER_MARKER_INITIATIVE.eyebrow}</p>
-          <h3 className="display-title mt-2 text-[clamp(1.3rem,2.2vw,1.7rem)]">{CANCER_MARKER_INITIATIVE.title}</h3>
+          <h3 className="display-title mt-2 text-[clamp(1.25rem,1.1rem+.7vw,1.5rem)]">{CANCER_MARKER_INITIATIVE.title}</h3>
           <p className="mt-2 max-w-[62ch] text-[0.94rem] leading-relaxed text-ink">{CANCER_MARKER_INITIATIVE.intro}</p>
           <div className="mt-4 flex flex-wrap items-center gap-3">
             <EnquiryButton context={{ kind: 'cancerMarkers' }} label={CANCER_MARKER_INITIATIVE.ctaLabel} />

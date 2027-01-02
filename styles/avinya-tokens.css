@@ -1,0 +1,141 @@
+/*
+ * Avinya Shared Design Tokens v1
+ * -------------------------------
+ * Canonical source: design-system/AVINYA_DESIGN_SYSTEM.md
+ * This file is copied identically into the NGO and Diagnostics Next.js apps
+ * (styles/avinya-tokens.css). Two repositories consume one specification.
+ *
+ * 8-point spacing grid · fluid typography · 60-30-10 colour distribution ·
+ * 150-250ms motion · WCAG 2.2 AA contrast.
+ */
+
+:root {
+  /* 8-point spacing scale (8 → 96px) */
+  --space-1: 8px;
+  --space-2: 16px;
+  --space-3: 24px;
+  --space-4: 32px;
+  --space-5: 48px;
+  --space-6: 64px;
+  --space-7: 80px;
+  --space-8: 96px;
+
+  /* Fluid type scale (clamp, mobile → desktop) */
+  --text-hero: clamp(2.25rem, 1.4rem + 4vw, 4rem);        /* 36 → 64px */
+  --text-section: clamp(1.75rem, 1.35rem + 1.65vw, 2.5rem); /* 28 → 40px */
+  --text-subhead: clamp(1.25rem, 1.1rem + 0.65vw, 1.5rem); /* 20 → 24px */
+  --text-body: clamp(1rem, 0.96rem + 0.18vw, 1.125rem);   /* 16 → 18px */
+  --text-label: 0.875rem;                                  /* 14px */
+
+  /* Shape */
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-pill: 999px;
+
+  /* Elevation (light healthcare surfaces) */
+  --elev-1: 0 1px 2px rgba(11, 28, 63, 0.06), 0 2px 10px rgba(11, 28, 63, 0.05);
+  --elev-2: 0 8px 22px rgba(11, 28, 63, 0.09);
+  --elev-3: 0 18px 44px rgba(11, 28, 63, 0.15);
+
+  /* Motion */
+  --motion-fast: 150ms;
+  --motion-base: 200ms;
+  --motion-slow: 250ms;
+  --ease-healthcare: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Brand RGB helpers (same values across both brands) */
+  --brand-navy-rgb: 11, 28, 63;
+  --brand-blue-rgb: 11, 78, 162;
+  --brand-orange-rgb: 194, 82, 10;
+  --brand-green-rgb: 31, 107, 66;
+}
+
+/* Fluid typography helpers */
+.type-hero {
+  font-family: var(--font-display);
+  font-size: var(--text-hero);
+  line-height: 1.06;
+  letter-spacing: -0.028em;
+  font-weight: 800;
+  text-wrap: balance;
+}
+
+.type-section {
+  font-family: var(--font-display);
+  font-size: var(--text-section);
+  line-height: 1.14;
+  letter-spacing: -0.022em;
+  font-weight: 800;
+  text-wrap: balance;
+}
+
+.type-subhead {
+  font-size: var(--text-subhead);
+  line-height: 1.35;
+  font-weight: 700;
+  letter-spacing: -0.012em;
+}
+
+.type-body-lg {
+  font-size: var(--text-body);
+  line-height: 1.68;
+}
+
+/* Premium light card */
+.av-card {
+  background: #ffffff;
+  border: 1px solid var(--color-line, #e8dfd5);
+  border-radius: var(--radius-md);
+  box-shadow: var(--elev-1);
+  transition:
+    box-shadow var(--motion-base) var(--ease-healthcare),
+    transform var(--motion-base) var(--ease-healthcare),
+    border-color var(--motion-base) var(--ease-healthcare);
+}
+
+@media (hover: hover) {
+  .av-card-hover:hover {
+    box-shadow: var(--elev-2);
+    transform: translateY(-2px);
+  }
+}
+
+/* Unified micro-interaction for buttons/CTAs (150–250ms) */
+.pressable {
+  transition:
+    background-color var(--motion-fast) var(--ease-healthcare),
+    border-color var(--motion-fast) var(--ease-healthcare),
+    color var(--motion-fast) var(--ease-healthcare),
+    box-shadow var(--motion-base) var(--ease-healthcare),
+    transform var(--motion-fast) var(--ease-healthcare);
+  will-change: transform;
+}
+
+.pressable:active {
+  transform: scale(0.98);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .av-card-hover:hover,
+  .pressable:active {
+    transform: none;
+  }
+}
+
+/* Consistent 150–250ms motion curve across existing Tailwind transitions */
+@media (prefers-reduced-motion: no-preference) {
+  button,
+  [role='button'],
+  a[class*='rounded'] {
+    transition-timing-function: var(--ease-healthcare);
+  }
+}
+
+/* Touch targets: primary controls never below 44×44px */
+@media (pointer: coarse) {
+  .touch-target {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}

@@ -47,7 +47,7 @@ export default function AboutPage() {
       <section className="section-space bg-white">
         <div className="container-site grid gap-8 lg:grid-cols-[1fr_1fr]">
           <div>
-            <h2 className="display-title text-[clamp(1.4rem,2.4vw,1.8rem)]">What you can do here</h2>
+            <h2 className="display-title text-[clamp(1.25rem,1.05rem+.9vw,1.5rem)]">What you can do here</h2>
             <ul className="mt-4 space-y-2 text-[0.95rem] text-ink">
               <li>• Search diagnostic tests, prices and preparation instructions without an account.</li>
               <li>• Browse preventive health packages from the public catalogue.</li>
@@ -79,7 +79,7 @@ export default function AboutPage() {
 
       <section className="section-space bg-paper-50">
         <div className="container-site">
-          <h2 className="display-title text-[clamp(1.4rem,2.4vw,1.8rem)]">Foundation leadership</h2>
+          <h2 className="display-title text-[clamp(1.25rem,1.05rem+.9vw,1.5rem)]">Foundation leadership</h2>
           <p className="mt-2 text-[0.88rem] text-muted">Avinya Care Foundation trustees and advisors — not Avinya Diagnostics doctors or laboratory professionals.</p>
           <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {FOUNDATION_LEADERSHIP.map((person) => (
@@ -94,7 +94,7 @@ export default function AboutPage() {
 
       <section className="section-space bg-white">
         <div className="container-site">
-          <h2 className="display-title text-[clamp(1.4rem,2.4vw,1.8rem)]">Healthcare partners</h2>
+          <h2 className="display-title text-[clamp(1.25rem,1.05rem+.9vw,1.5rem)]">Healthcare partners</h2>
           <ul className="mt-6 grid gap-4 sm:grid-cols-3">
             {PARTNERS.map((p) => (
               <li key={p.name} className="rounded-[12px] border border-line bg-paper-50 p-5">

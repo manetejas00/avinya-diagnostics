@@ -44,7 +44,7 @@ export function ImagingDetail({ item, sibling }: { item: ImagingItem; sibling: I
       <section className="section-space bg-white">
         <div className="container-site">
           <p className="eyebrow">General educational information</p>
-          <h2 className="display-title mt-2 text-[clamp(1.4rem,2.4vw,1.8rem)]">About {item.name.toLowerCase()}</h2>
+          <h2 className="display-title mt-2 text-[clamp(1.25rem,1.05rem+.9vw,1.5rem)]">About {item.name.toLowerCase()}</h2>
           <p className="mt-3 max-w-[64ch] text-[0.92rem] leading-relaxed text-muted">
             This information is general educational content, not medical advice, a diagnosis or a statement of service
             availability. A qualified healthcare professional should recommend and interpret any imaging examination.
@@ -66,7 +66,7 @@ export function ImagingDetail({ item, sibling }: { item: ImagingItem; sibling: I
       <section className="section-space bg-paper-50">
         <div className="container-narrow mx-auto max-w-3xl">
           <p className="eyebrow">Frequently asked questions</p>
-          <h2 className="display-title mt-2 text-[clamp(1.4rem,2.4vw,1.8rem)]">{item.name} questions</h2>
+          <h2 className="display-title mt-2 text-[clamp(1.25rem,1.05rem+.9vw,1.5rem)]">{item.name} questions</h2>
           <div className="mt-6 divide-y divide-line rounded-[12px] border border-line bg-white">
             {item.faqs.map((faq) => (
               <details key={faq.question} className="group">

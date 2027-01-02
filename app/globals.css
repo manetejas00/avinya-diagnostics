@@ -1,8 +1,9 @@
 @import "tailwindcss";
+@import "../styles/avinya-tokens.css";
 
 @theme {
   --font-sans: var(--font-inter), "Inter", "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-display: var(--font-inter), "Inter", "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-display: var(--font-jakarta), var(--font-inter), "Inter", "Segoe UI", system-ui, sans-serif;
 
   /* Clinical blue — primary brand surfaces and headings */
   --color-navy-950: #0b1c3f;
@@ -107,6 +108,13 @@
   select,
   textarea {
     font-size: 1rem;
+  }
+
+  /* Custom clear button is rendered explicitly; avoid duplicate native icon */
+  input[type='search']::-webkit-search-cancel-button {
+    -webkit-appearance: none;
+    appearance: none;
+    display: none;
   }
 }
 

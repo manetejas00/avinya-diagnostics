@@ -36,7 +36,7 @@ export default function ConsultationPage() {
 
       <section className="section-space bg-white">
         <div className="container-site">
-          <h2 className="display-title text-[clamp(1.4rem,2.4vw,1.8rem)]">What can you ask about?</h2>
+          <h2 className="display-title text-[clamp(1.25rem,1.05rem+.9vw,1.5rem)]">What can you ask about?</h2>
           <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {CONSULTATION.categories.map((c) => (
               <li key={c.title} className="flex flex-col rounded-[12px] border border-line bg-paper-50 p-5">
