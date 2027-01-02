@@ -20,13 +20,13 @@ new Function('exports', 'require', 'module', outputText)(mod.exports, requireStu
 const { buildEnquiryMessage } = mod.exports;
 
 const patientFields = [
-  '* Name:',
-  '* Age:',
-  '* Gender:',
-  '* Location:',
-  '* Preferred Appointment Date:',
-  '* Home Collection Required:',
-  '* Additional Requirements:',
+  'Name:',
+  'Age:',
+  'Gender:',
+  'Location:',
+  'Preferred date:',
+  'Home collection needed:',
+  'Question:',
 ];
 
 test('single test enquiry uses the standard template without price data', () => {
@@ -36,10 +36,10 @@ test('single test enquiry uses the standard template without price data', () => 
   );
 
   assert.match(message, /^Hello, I would like to enquire about the following:/);
-  assert.match(message, /Enquiry Details \(Automatically Filled\)/);
-  assert.match(message, /\* Test\/Package\/Service Name: CBC/);
-  assert.match(message, /\* Service Category: Hematology/);
-  assert.match(message, /\* Website Page Link: https:\/\/diagnostics\.example\/tests\/cbc/);
+  assert.match(message, /1\. CBC/);
+  assert.match(message, /Patient details \(optional — edit before sending\):/);
+  assert.doesNotMatch(message, /Automatically Filled|Service Category|Hematology/);
+  assert.match(message, /Page: https:\/\/diagnostics\.example\/tests\/cbc/);
   for (const field of patientFields) assert.match(message, new RegExp(field.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
   assert.doesNotMatch(message, /₹|Listed Price:|discount|payment amount/i);
 });
@@ -55,9 +55,9 @@ test('package enquiry includes every included test', () => {
     'https://diagnostics.example/packages/cancer',
   );
 
-  assert.match(message, /\* Test\/Package\/Service Name: Cancer Package/);
-  assert.match(message, /\* Included Tests: PSA; CA-125/);
-  assert.match(message, /\* Website Page Link: https:\/\/diagnostics\.example\/packages\/cancer/);
+  assert.match(message, /1\. Cancer Package/);
+  assert.match(message, /Includes: PSA, CA-125/);
+  assert.match(message, /Page: https:\/\/diagnostics\.example\/packages\/cancer/);
   assert.doesNotMatch(message, /₹|Listed Price:/);
 });
 
@@ -66,15 +66,13 @@ test('multiple selected tests are aggregated without prices', () => {
     {
       kind: 'tests',
       category: 'Multiple tests',
-      items: [{ name: 'CBC' }, { name: 'TSH' }],
+       items: [{ name: 'CBC', includedTests: ['Haemoglobin', 'Haemoglobin'], price: 500 }, { name: 'TSH', price: 200 }],
     },
     'https://diagnostics.example/tests',
   );
 
-  assert.match(message, /\* Test\/Package\/Service Name: Multiple selected diagnostic tests \(2\)/);
-  assert.match(message, /\* Included Tests: CBC; TSH/);
-  assert.match(message, /\* Service Category: Multiple tests/);
-  assert.doesNotMatch(message, /₹|Listed Price:/);
+  assert.match(message, /1\. CBC\n   Includes: Haemoglobin\n2\. TSH/);
+  assert.doesNotMatch(message, /Service Category|Multiple tests|500|200|₹|price|GST/i);
 });
 
 test('service enquiries include the current page link and patient fields', () => {
@@ -83,8 +81,8 @@ test('service enquiries include the current page link and patient fields', () =>
     'https://diagnostics.example/insurance',
   );
 
-  assert.match(message, /\* Test\/Package\/Service Name: Health insurance/);
-  assert.match(message, /\* Service Category: Insurance & assistance/);
-  assert.match(message, /\* Website Page Link: https:\/\/diagnostics\.example\/insurance/);
+  assert.match(message, /1\. Health insurance/);
+  assert.doesNotMatch(message, /Service Category/);
+  assert.match(message, /Page: https:\/\/diagnostics\.example\/insurance/);
   assert.match(message, /Please share availability and further details\./);
 });

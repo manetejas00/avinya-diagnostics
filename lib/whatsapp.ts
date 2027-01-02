@@ -98,73 +98,34 @@ function resolveItems(context: EnquiryContext): { items: EnquiryItem[]; category
   };
 }
 
-function enquiryDetails(context: EnquiryContext): {
-  names: string[];
-  includedTests: string[];
-  category?: string;
-  pageUrl?: string;
-} {
-  const { items, category, pageUrl } = resolveItems(context);
-  const names = unique(items.map((item) => item.name));
-  const includedTests = unique(items.flatMap((item) => item.includedTests ?? []));
-  const categories = unique(
-    [category, ...items.map((item) => item.category)].filter((value): value is string => Boolean(value)),
-  );
-
-  if (context.kind === 'tests' && names.length > 1) {
-    return {
-      names: [`Multiple selected diagnostic tests (${names.length})`],
-      includedTests: names,
-      category: categories.join(' / ') || undefined,
-      pageUrl,
-    };
-  }
-
-  return {
-    names,
-    includedTests,
-    category: categories.join(' / ') || undefined,
-    pageUrl,
-  };
-}
-
 /**
  * Builds the standard, editable WhatsApp enquiry template. Patient fields are
  * intentionally blank so the sender can complete them before pressing send.
  */
 export function buildEnquiryMessage(context: EnquiryContext, pageUrl?: string): string {
-  const details = enquiryDetails(context);
+  const details = resolveItems(context);
   const effectivePageUrl = details.pageUrl || pageUrl;
+  const lines = [HEADER, ''];
+  details.items.forEach((item, index) => {
+    lines.push(`${index + 1}. ${item.name}`);
+    const included = unique(item.includedTests ?? []);
+    if (included.length) lines.push(`   Includes: ${included.join(', ')}`);
+  });
 
-  const lines = [
-    HEADER,
-    '',
-    'Enquiry Details (Automatically Filled)',
-    '',
-    `* Test/Package/Service Name: ${details.names.join('; ')}`,
-  ];
-
-  if (details.includedTests.length > 0) {
-    lines.push(`* Included Tests: ${details.includedTests.join('; ')}`);
-  }
-  if (details.category) {
-    lines.push(`* Service Category: ${details.category}`);
-  }
   if (effectivePageUrl) {
-    lines.push(`* Website Page Link: ${effectivePageUrl}`);
+    lines.push('', `Page: ${effectivePageUrl}`);
   }
 
   lines.push(
     '',
-    'Patient Details (User Can Fill)',
-    '',
-    '* Name:',
-    '* Age:',
-    '* Gender:',
-    '* Location:',
-    '* Preferred Appointment Date:',
-    '* Home Collection Required:',
-    '* Additional Requirements:',
+    'Patient details (optional — edit before sending):',
+    'Name:',
+    'Age:',
+    'Gender:',
+    'Location:',
+    'Preferred date:',
+    'Home collection needed:',
+    'Question:',
     '',
     FOOTER,
   );

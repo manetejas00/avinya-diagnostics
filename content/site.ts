@@ -60,13 +60,13 @@ export const HERO = {
   eyebrow: 'Avinya Diagnostics · Maharashtra & Goa',
   titleLines: ['Precision in Every', 'Diagnosis.'],
   message:
-    'Avinya Diagnostics is an accessible diagnostic healthcare platform focused on cancer-related diagnostics and preventive healthcare — making test information, preparation guidance and enquiries simple to find.',
+    'Explore cancer-related testing and affordable diagnostic test options for Maharashtra and Goa. Compare listed prices and ask about availability for your location. A qualified clinician should guide test selection and interpretation.',
   image: '/images/hero/home-sample-collection-hero.jpg',
   imageAlt: 'Illustrative sample collection photograph',
   highlights: [
     'Search tests, packages and prices directly on this page',
     'Cancer screening and tumour marker information',
-    'Enquiries and appointment guidance for Maharashtra & Goa',
+    'Maharashtra & Goa enquiries — availability confirmed for your location',
   ],
 } as const;
 
@@ -326,8 +326,8 @@ export const SERVICE_AREAS = {
   title: 'Maharashtra & Goa.',
   intro:
     'Avinya Diagnostics focuses on Maharashtra and Goa. Specific city availability depends on confirmed operations and partner laboratory access.',
-  confirmedTitle: 'Confirmed coverage',
-  confirmed: ['Maharashtra', 'Goa (availability by enquiry)'],
+  confirmedTitle: 'Check availability for your location',
+  confirmed: ['Maharashtra (availability by enquiry)', 'Goa (availability by enquiry)'],
   pendingNote:
     'Contact us to confirm service availability in your area. City-level availability is not listed until confirmed.',
   topic: 'serviceArea' as const,
@@ -358,7 +358,7 @@ export const AFFORDABLE = {
   eyebrow: 'Affordable healthcare initiatives',
   title: 'Care that stays within reach.',
   cards: [
-    { title: 'Affordable diagnostics', text: 'Selected cancer marker and preventive tests are part of affordable care initiatives, subject to verified pricing and availability.' },
+    { title: 'Affordable test options', text: 'Explore listed prices for cancer-related and other diagnostic tests. Ask about options for your budget and location in Maharashtra or Goa; availability and final charges are confirmed on enquiry.' },
     { title: 'Cancer screening focus', text: 'Awareness and screening guidance help people get the right test at the right time.' },
     { title: 'Guidance and assistance', text: 'Ask the team about healthcare scheme guidance and patient support, in collaboration with Avinya Care Foundation.' },
   ],
@@ -430,7 +430,7 @@ export const FAQS = [
   {
     category: 'Enquiries',
     question: 'How do I enquire about a test or package?',
-    answer: 'Open the test or package page and tap the enquiry button. Your test name, listed price (if available) and category are added to the message automatically. You can also call the team.',
+    answer: 'Select tests or open a test or package page and tap the enquiry button. The editable message lists the selected names and included tests where supplied, without prices. You can optionally add patient details and your question before sending, or call the team.',
   },
   {
     category: 'Enquiries',
@@ -440,7 +440,7 @@ export const FAQS = [
   {
     category: 'Tests & reports',
     question: 'Are test prices final?',
-    answer: 'Listed prices are shown where verified. Availability, final pricing and any additional charges are confirmed by the team before an appointment. Where a price is not verified, the team confirms it on enquiry.',
+    answer: 'Listed prices are shown with “+ GST, if applicable”. This does not mean every test is taxable. The team confirms any applicable tax, additional charges and the final amount before an appointment. Where a price is not listed, please enquire.',
   },
   {
     category: 'Tests & reports',
@@ -483,7 +483,7 @@ export const ABOUT = {
   title: 'About Avinya Diagnostics',
   lead: 'Precision in Every Diagnosis.',
   paragraphs: [
-    'Avinya Diagnostics is an accessible diagnostic healthcare platform serving Maharashtra and Goa, with a focus on cancer-related diagnostic services and preventive healthcare.',
+    'Avinya Diagnostics focuses on cancer-related testing information and affordable diagnostic test options for Maharashtra and Goa. Availability depends on your location and is confirmed on enquiry.',
     'The website helps you find test information, preparation instructions, pricing and enquiry guidance directly — without needing an account or form.',
     'Avinya Diagnostics is a separate diagnostic healthcare service from Avinya Care Foundation, a registered public charitable trust. Medical records, bookings, reports and payments remain separate in each organisation.',
   ],

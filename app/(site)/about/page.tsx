@@ -9,7 +9,7 @@ export const metadata: Metadata = {
   ...pageMeta({
     title: 'About Avinya Diagnostics | Precision in Every Diagnosis',
     description:
-      'About Avinya Diagnostics — an accessible diagnostic healthcare platform serving Maharashtra and Goa, focused on cancer-related diagnostics and preventive healthcare.',
+      'About Avinya Diagnostics — cancer-related testing information and affordable diagnostic test options for Maharashtra and Goa, with location availability confirmed on enquiry.',
     path: '/about',
   }),
   keywords: 'about Avinya Diagnostics, diagnostic platform Maharashtra, cancer diagnostics Goa, preventive healthcare',

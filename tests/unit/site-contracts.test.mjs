@@ -31,13 +31,11 @@ test('WhatsApp enquiries use the standard editable template without prices', asy
   assert.match(lib, /WHATSAPP_NUMBER/);
   assert.match(lib, /NEXT_PUBLIC_WHATSAPP_NUMBER/);
   assert.match(lib, /Hello, I would like to enquire about the following:/);
-  assert.match(lib, /Enquiry Details \(Automatically Filled\)/);
-  assert.match(lib, /\* Test\/Package\/Service Name:/);
-  assert.match(lib, /\* Included Tests:/);
-  assert.match(lib, /\* Service Category:/);
-  assert.match(lib, /\* Website Page Link:/);
-  assert.match(lib, /Patient Details \(User Can Fill\)/);
-  assert.match(lib, /\* Home Collection Required:/);
+  assert.doesNotMatch(lib, /Automatically Filled|Service Category:/);
+  assert.match(lib, /Includes:/);
+  assert.match(lib, /Page:/);
+  assert.match(lib, /Patient details \(optional — edit before sending\)/);
+  assert.match(lib, /Home collection needed:/);
   assert.match(lib, /Please share availability and further details\./);
   assert.doesNotMatch(lib, /Listed Price:|₹\$\{|context\.price|price\s*\}/);
   assert.match(lib, /return \{ href: SITE\.phoneTel, channel: 'phone', message \};/);

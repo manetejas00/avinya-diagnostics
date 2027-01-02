@@ -272,15 +272,30 @@ export function CatalogueBrowser({ tests, categories, turnarounds, homeCollectio
 
       {selectedTests.length > 0 ? (
         <div
-          className="sticky bottom-24 z-30 mb-5 flex flex-col gap-3 rounded-[14px] border border-teal-200 bg-white/95 p-4 shadow-lift backdrop-blur md:bottom-5 md:flex-row md:items-center md:justify-between"
+          className="mt-4 mb-5 flex flex-col gap-3 rounded-[14px] border border-orange-200 bg-white p-4 shadow-soft"
           role="region"
           aria-label="Selected tests enquiry"
         >
           <div>
-            <p className="text-[0.92rem] font-extrabold text-navy-900">
+            <p className="text-[0.92rem] font-extrabold text-navy-900" role="status">
               {selectedTests.length} {selectedTests.length === 1 ? 'test' : 'tests'} selected
             </p>
             <p className="text-[0.8rem] text-muted">The WhatsApp message will list every selected test without prices.</p>
+            <ul className="mt-3 grid gap-2 sm:grid-cols-2">
+              {selectedTests.map((test) => (
+                <li key={test.id} className="flex min-w-0 items-center justify-between gap-2 rounded-[10px] bg-paper-50 pl-3">
+                  <span className="min-w-0 break-words text-[0.86rem] font-semibold text-navy-900">{test.name}</span>
+                  <button
+                    type="button"
+                    onClick={() => toggleTestSelection(test)}
+                    aria-label={`Remove ${test.name} from enquiry`}
+                    className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-[10px] text-muted hover:bg-orange-50 hover:text-orange-800"
+                  >
+                    <X className="h-4 w-4" aria-hidden="true" />
+                  </button>
+                </li>
+              ))}
+            </ul>
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <EnquiryButton
@@ -295,7 +310,7 @@ export function CatalogueBrowser({ tests, categories, turnarounds, homeCollectio
             <button
               type="button"
               onClick={() => setSelected({})}
-              className="inline-flex h-10 items-center rounded-[10px] border border-line bg-white px-4 text-[0.84rem] font-bold text-navy-900 hover:bg-paper-100"
+               className="inline-flex min-h-11 items-center rounded-[10px] border border-line bg-white px-4 text-[0.84rem] font-bold text-navy-900 hover:bg-paper-100"
             >
               Clear selection
             </button>
@@ -377,7 +392,7 @@ export function CatalogueBrowser({ tests, categories, turnarounds, homeCollectio
                   <EnquiryButton
                     context={{ kind: 'test', name: t.name, category: t.category_name }}
                     size="sm"
-                    variant="link"
+                    variant="primary"
                     label="Enquire"
                     showIcon={false}
                   />

@@ -8,7 +8,7 @@ export const metadata: Metadata = {
   ...pageMeta({
     title: 'Service Areas — Maharashtra & Goa | Avinya Diagnostics',
     description:
-      'Avinya Diagnostics serves Maharashtra and Goa. City-level availability is confirmed by enquiry — contact us to confirm service availability in your area.',
+      'Enquire about cancer-related testing and diagnostic test options in Maharashtra and Goa. Availability for your location is confirmed on enquiry.',
     path: '/service-areas',
   }),
   keywords: 'diagnostic services Maharashtra, diagnostic services Goa, service availability Maharashtra, Avinya Diagnostics locations',

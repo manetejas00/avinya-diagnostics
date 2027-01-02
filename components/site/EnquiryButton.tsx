@@ -20,9 +20,9 @@ const base =
   'inline-flex items-center justify-center gap-2 rounded-[10px] font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-2';
 
 const variants = {
-  primary: 'bg-teal-700 text-white shadow-[0_6px_16px_rgba(194,82,10,.22)] hover:bg-teal-600',
-  outline: 'border border-blue-700/30 bg-white text-blue-800 hover:border-blue-700 hover:bg-blue-50',
-  link: 'text-blue-700 underline-offset-4 hover:underline',
+  primary: 'bg-orange-700 text-white shadow-[0_6px_16px_rgba(194,82,10,.22)] hover:bg-orange-800 active:bg-orange-800',
+  outline: 'border border-orange-700/30 bg-white text-orange-800 hover:border-orange-700 hover:bg-orange-50',
+  link: 'text-orange-700 underline-offset-4 hover:underline',
 } as const;
 
 const sizes = {

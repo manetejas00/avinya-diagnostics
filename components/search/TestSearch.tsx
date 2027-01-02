@@ -148,7 +148,7 @@ export function TestSearch({ tests, size = 'hero', idPrefix = 'test-search', aut
                         {entry.category_name || 'Diagnostic test'}
                       </span>
                     </span>
-                    <span className="price-num shrink-0 text-[0.86rem] font-bold text-teal-700">
+                    <span className="price-num w-28 shrink-0 whitespace-normal text-right text-[0.8rem] font-bold leading-relaxed text-teal-700">
                       {formatRupees(entry.price) ?? 'Enquire'}
                     </span>
                   </button>

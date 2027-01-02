@@ -8,7 +8,7 @@ export const metadata: Metadata = {
   ...pageMeta({
     title: 'Diagnostic Tests | Avinya Diagnostics',
     description:
-      'Search and browse diagnostic tests from Avinya Diagnostics with listed prices, categories, sample types and preparation guidance. Serving Maharashtra and Goa.',
+      'Explore affordable diagnostic test options and cancer-related tests with listed prices and preparation guidance. Maharashtra and Goa availability is confirmed on enquiry.',
     path: '/tests',
   }),
   keywords: 'diagnostic tests list, blood test prices, pathology tests Maharashtra, diagnostic tests Goa, Avinya Diagnostics tests',

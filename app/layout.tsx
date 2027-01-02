@@ -10,7 +10,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE.siteUrl),
   title: `${SITE.name} | ${SITE.slogan}`,
   description:
-    'Avinya Diagnostics is an accessible diagnostic healthcare platform serving Maharashtra and Goa, focused on cancer-related diagnostics, preventive healthcare, eye care guidance and patient support.',
+    'Explore cancer-related testing and affordable diagnostic test options for Maharashtra and Goa. Availability is confirmed for your location on enquiry.',
   manifest: '/manifest.webmanifest',
   applicationName: SITE.name,
   appleWebApp: {

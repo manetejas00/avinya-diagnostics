@@ -9,7 +9,7 @@ export const metadata: Metadata = {
   ...pageMeta({
     title: 'Preventive Health Packages | Avinya Diagnostics',
     description:
-      'Active preventive health checkup packages from Avinya Diagnostics with verified pricing, included tests and enquiry details. Serving Maharashtra and Goa.',
+      'Explore health packages from Avinya Diagnostics with listed pricing, included tests and enquiry details. Maharashtra and Goa availability is confirmed on enquiry.',
     path: '/health-packages',
   }),
   keywords: 'health checkup packages, preventive health packages Maharashtra, full body checkup, Avinya Diagnostics packages',
